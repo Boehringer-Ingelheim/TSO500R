@@ -254,6 +254,7 @@ get_run_qc_metrics.combined.quality.metrics.output <- function(qmo_obj, ...) {
 #'
 #' @importFrom dplyr rename mutate across
 #' @importFrom tidyr pivot_longer pivot_wider
+#' @importFrom tidyselect where
 #' @importFrom rlang .data
 get_analysis_status.combined.quality.metrics.output <- function(qmo_obj, ...) {
   suppressWarnings(
@@ -262,7 +263,7 @@ get_analysis_status.combined.quality.metrics.output <- function(qmo_obj, ...) {
     } else {
       analysis_status_df <- qmo_obj$analysis_status |>
         rename(metric = "x") |>
-        mutate(across(is.logical, ~ as.character(.x))) |> # otherwise pivot_longer will fail due to logical + character
+        mutate(across(where(is.logical), ~ as.character(.x))) |> # otherwise pivot_longer will fail due to logical + character
         pivot_longer(!"metric", names_to = "sample_id") |>
         pivot_wider(names_from = "metric", values_from = "value")
     }

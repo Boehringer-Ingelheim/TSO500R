@@ -576,7 +576,7 @@ get_metrics_df <- function(cvo_data) {
   msi_df <- extract_metrics(cvo_data, category = "msi")
 
   metrics_df <- bind_cols(tmb_df, msi_df) |>
-    mutate(sample_id = map_chr(cvo_data, ~ ifelse(is.null(.x$analysis_details$pair_id),
+    mutate(sample_id = map_chr(unname(cvo_data), ~ ifelse(is.null(.x$analysis_details$pair_id),
       .x$analysis_details$dna_sample_id,
       .x$analysis_details$pair_id
     ))) |>
@@ -600,7 +600,7 @@ get_metrics_df <- function(cvo_data) {
 get_analysis_details_df <- function(cvo_data) {
   analysis_details <- extract_metrics(cvo_data, category = "analysis_details")
   analysis_details_df <- analysis_details |>
-    mutate(sample_id = map_chr(cvo_data, ~ ifelse(is.null(.x$analysis_details$pair_id),
+    mutate(sample_id = map_chr(unname(cvo_data), ~ ifelse(is.null(.x$analysis_details$pair_id),
       .x$analysis_details$dna_sample_id,
       .x$analysis_details$pair_id
     ))) |>
@@ -624,7 +624,7 @@ get_analysis_details_df <- function(cvo_data) {
 get_sequencing_run_details_df <- function(cvo_data) {
   sequencing_run_details <- extract_metrics(cvo_data, category = "sequencing_run_details")
   sequencing_run_details_df <- sequencing_run_details |>
-    mutate(sample_id = map_chr(cvo_data, ~ ifelse(is.null(.x$analysis_details$pair_id),
+    mutate(sample_id = map_chr(unname(cvo_data), ~ ifelse(is.null(.x$analysis_details$pair_id),
       .x$analysis_details$dna_sample_id,
       .x$analysis_details$pair_id
     ))) |>
@@ -673,7 +673,7 @@ get_count_df <- function(cvo_data) {
   # most of the following steps are taken to make sure that we get numbers for all samples and
   # variant types
   default_df <- extract_metrics(cvo_data, category = "sequencing_run_details") |>
-    mutate(sample_id = map_chr(cvo_data, ~ ifelse(is.null(.x$analysis_details$pair_id),
+    mutate(sample_id = map_chr(unname(cvo_data), ~ ifelse(is.null(.x$analysis_details$pair_id),
       .x$analysis_details$dna_sample_id,
       .x$analysis_details$pair_id
     ))) |>
@@ -724,9 +724,10 @@ get_count_df <- function(cvo_data) {
 #' @export
 #'
 #' @importFrom tidyr pivot_wider
+#' @importFrom dplyr all_of
 prepare_dataframe_for_oncoprint <- function(variant_data_frame, id_column = "sample_id", gene_column = "gene", variant_type_column = "consequence_s") {
   oncoprint_df <- variant_data_frame |>
-    pivot_wider(id_cols = id_column, names_from = gene_column, values_from = variant_type_column, values_fn = function(x) paste(x, collapse = ";"))
+    pivot_wider(id_cols = all_of(id_column), names_from = all_of(gene_column), values_from = all_of(variant_type_column), values_fn = function(x) paste(x, collapse = ";"))
 
   oncoprint_matrix <- as.matrix(oncoprint_df)
   oncoprint_matrix[is.na(oncoprint_matrix)] <- ""

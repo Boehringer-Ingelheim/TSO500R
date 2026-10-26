@@ -176,5 +176,5 @@ ${tso500_data}"
   tso500_data_string <- stringr::str_interp(dragen_samplesheet_tso500_data, list(tso500_data = str_sub(tso500_data, end = -2)))
 
   # write csv file
-  cat(paste(dragen_header_string, dragen_samplesheet_reads, bclconvert_string, bclconvert_data_string, tso500_data_string, sep = "\n"), file = outfile)
+  cat(paste0(paste(dragen_header_string, dragen_samplesheet_reads, bclconvert_string, bclconvert_data_string, tso500_data_string, sep = "\n"), "\n"), file = outfile)
 }

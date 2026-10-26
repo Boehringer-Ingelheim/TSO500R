@@ -27,3 +27,36 @@ test_that("read_tmb_details_data_csv does not recurse by default", {
 
     expect_warning(read_tmb_details_data_csv(root), "No TMB metrics CSV files")
 })
+
+test_that("tmb reads a single TMB trace file", {
+    root <- local_file_tree("s1_TMB_Trace.tsv", trace_content)
+
+    tmb_obj <- tmb(file.path(root, "s1_TMB_Trace.tsv"))
+    expect_s3_class(tmb_obj, "tmb.variant.output")
+    expect_equal(tmb_obj$Chromosome, "chr1")
+})
+
+test_that("read_tmb_details_data parses tmb.json files", {
+    root <- local_file_tree(
+        c("S1.tmb.json", "S2.tmb.json"),
+        '{"TmbPerMb": 5.5, "Settings": {"MinVaf": 0.05, "MinDepth": 50}}'
+    )
+
+    tmb_details <- read_tmb_details_data(root)
+    expect_equal(tmb_details$sample_id, c("S1", "S2"))
+    expect_equal(tmb_details$TmbPerMb, c(5.5, 5.5))
+    expect_equal(tmb_details$MinVaf, c(0.05, 0.05))
+    expect_equal(nrow(read_tmb_details_data(root, pattern = "^S2")), 1)
+})
+
+test_that("read_tmb_details_data_csv parses tmb.metrics.csv files", {
+    root <- local_file_tree(
+        "S1.tmb.metrics.csv",
+        c("TMB SUMMARY,,Eligible variants,10", "TMB SUMMARY,,TMB,5.5")
+    )
+
+    tmb_metrics <- read_tmb_details_data_csv(root)
+    expect_equal(tmb_metrics$sample_id, "S1")
+    expect_equal(tmb_metrics$TMB, 5.5)
+    expect_equal(tmb_metrics[["Eligible variants"]], 10)
+})

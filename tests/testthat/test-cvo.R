@@ -1,0 +1,101 @@
+test_that("cvo parses a DRAGEN CombinedVariantOutput file", {
+    root <- local_tempdir()
+    cvo_obj <- cvo(write_cvo(file.path(root, "S1_CombinedVariantOutput.tsv"), "S1"))
+
+    expect_s3_class(cvo_obj, "combined.variant.output")
+    expect_named(cvo_obj, c(
+        "analysis_details", "sequencing_run_details", "tmb", "msi",
+        "gene_amplifications", "splice_variants", "fusions", "exon_level_cnvs", "small_variants"
+    ))
+    expect_equal(cvo_obj$analysis_details$pair_id, "S1")
+    expect_equal(cvo_obj$analysis_details$dna_sample_id, "S1-DNA")
+    expect_true(is.na(cvo_obj$analysis_details$rna_sample_id))
+    expect_equal(cvo_obj$sequencing_run_details$dna_sequencing_run_name, "RUN1")
+    expect_named(cvo_obj$tmb, c("total_tmb", "coding_region_size_in_megabases", "number_of_passing_eligible_variants"))
+    expect_named(cvo_obj$msi, c("usable_msi_sites", "total_msi_sites_unstable", "percent_unstable_msi_sites"))
+})
+
+test_that("cvo tables are parsed with clean column names", {
+    root <- local_tempdir()
+    cvo_obj <- cvo(write_cvo(file.path(root, "S1_CombinedVariantOutput.tsv"), "S1"))
+
+    expect_equal(cvo_obj$gene_amplifications$gene, "MYC")
+    expect_equal(cvo_obj$gene_amplifications$fold_change, 2.5)
+    expect_equal(nrow(cvo_obj$fusions), 0)
+    expect_equal(cvo_obj$small_variants$gene, c("TP53", "KRAS"))
+    expect_true(all(c(
+        "genomic_position", "reference_call", "alternative_call", "allele_frequency",
+        "depth", "p_dot_notation", "consequence_s"
+    ) %in% names(cvo_obj$small_variants)))
+})
+
+test_that("cvo handles local app and ctDNA table layouts", {
+    root <- local_tempdir()
+
+    local_obj <- cvo(write_cvo(file.path(root, "local.tsv"), "S1", local_app_cvo_tables), local_app = TRUE)
+    expect_named(local_obj, c(
+        "analysis_details", "sequencing_run_details", "tmb", "msi",
+        "gene_amplifications", "splice_variants", "fusions", "small_variants"
+    ))
+
+    ctdna_obj <- cvo(write_cvo(file.path(root, "ctdna.tsv"), "S1", ctdna_cvo_tables), ctdna = TRUE)
+    expect_named(ctdna_obj, c(
+        "analysis_details", "sequencing_run_details", "tmb", "msi",
+        "copy_number_variants", "dna_fusions", "small_variants"
+    ))
+    expect_equal(get_gene_amplifications(ctdna_obj)$gene, "MYC")
+    expect_equal(nrow(get_fusions(ctdna_obj)), 0)
+})
+
+test_that("cvo getters add sample_id as first column", {
+    root <- local_tempdir()
+    cvo_obj <- cvo(write_cvo(file.path(root, "S1_CombinedVariantOutput.tsv"), "S1"))
+
+    small_variants <- get_small_variants(cvo_obj)
+    expect_equal(names(small_variants)[1], "sample_id")
+    expect_equal(unique(small_variants$sample_id), "S1")
+    expect_equal(get_gene_amplifications(cvo_obj)$sample_id, "S1")
+    expect_equal(nrow(get_fusions(cvo_obj)), 0)
+    expect_equal(nrow(get_splice_variants(cvo_obj)), 0)
+})
+
+test_that("read_cvo_data names objects by pair ID, or DNA sample ID for ctDNA", {
+    root <- local_tempdir()
+    write_cvo(file.path(root, "runA", "S1_CombinedVariantOutput.tsv"), "S1")
+    write_cvo(file.path(root, "runB", "S2_CombinedVariantOutput.tsv"), "S2")
+
+    expect_named(read_cvo_data(root), c("S1", "S2"))
+    expect_named(read_cvo_data(root, pattern = "^runB/"), "S2")
+
+    ctdna_root <- local_tempdir()
+    write_cvo(file.path(ctdna_root, "S1_CombinedVariantOutput.tsv"), "S1", ctdna_cvo_tables)
+    expect_named(read_cvo_data(ctdna_root, ctdna = TRUE), "S1-DNA")
+})
+
+test_that("summary helpers combine data across samples", {
+    root <- local_tempdir()
+    write_cvo(file.path(root, "S1_CombinedVariantOutput.tsv"), "S1")
+    write_cvo(file.path(root, "S2_CombinedVariantOutput.tsv"), "S2")
+    cvo_data <- read_cvo_data(root)
+
+    small_variants <- read_small_variants(cvo_data)
+    expect_equal(nrow(small_variants), 4)
+    expect_setequal(small_variants$sample_id, c("S1", "S2"))
+    expect_equal(nrow(read_gene_amplifications(cvo_data)), 2)
+    expect_equal(nrow(read_fusions(cvo_data)), 0)
+    expect_equal(nrow(read_splice_variants(cvo_data)), 0)
+
+    metrics <- get_metrics_df(cvo_data)
+    expect_equal(metrics$sample_id, c("S1", "S2"))
+    expect_true(all(c("total_tmb", "percent_unstable_msi_sites") %in% names(metrics)))
+
+    expect_equal(get_analysis_details_df(cvo_data)$dna_sample_id, c("S1-DNA", "S2-DNA"))
+    expect_equal(get_sequencing_run_details_df(cvo_data)$dna_sequencing_run_name, c("RUN1", "RUN1"))
+
+    counts <- get_count_df(cvo_data)
+    expect_equal(counts$sample_id, c("S1", "S2"))
+    expect_equal(as.numeric(counts$number_of_amplifications), c(1, 1))
+    expect_equal(as.numeric(counts$number_of_small_variants), c(2, 2))
+    expect_equal(as.numeric(counts$number_of_fusions), c(0, 0))
+    expect_equal(as.numeric(counts$number_of_splice_variants), c(0, 0))
+})
