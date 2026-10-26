@@ -76,18 +76,22 @@ validate_tso500 <- function() {}
 #' @param cvo_directory a file path to a directory containing one of more CombinedVariantOutput.tsv files
 #' @param local_app specifies whether data has been generated using the local app
 #' @param ctdna specifies whether data has been generated using ctdna workflow
+#' @param recursive whether to search subdirectories of `cvo_directory` (default: TRUE)
+#' @param pattern optional regular expression to further restrict the files read.
+#' It is matched against the file path relative to `cvo_directory` (e.g. `"run1/"`).
+#' Use [utils::glob2rx()] to convert glob patterns.
 #'
 #' @return A named list of combined.variant.output objects
 #'
 #' @export
 #'
 #' @importFrom purrr map
-read_cvo_data <- function(cvo_directory, local_app = FALSE, ctdna = FALSE) {
-  cvo_files <- list.files(
-    path = cvo_directory,
-    pattern = "*CombinedVariantOutput\\.tsv$",
-    recursive = TRUE,
-    full.names = TRUE
+read_cvo_data <- function(cvo_directory, local_app = FALSE, ctdna = FALSE, recursive = TRUE, pattern = NULL) {
+  cvo_files <- list_tso500_files(
+    directory = cvo_directory,
+    default_pattern = "*CombinedVariantOutput\\.tsv$",
+    recursive = recursive,
+    pattern = pattern
   )
   cvo_data <- map(cvo_files, cvo, local_app, ctdna)
   names(cvo_data) <- map(cvo_data, ~ ifelse(ctdna, .x$analysis_details$dna_sample_id,
@@ -170,7 +174,7 @@ get_small_variants.combined.variant.output <- function(cvo_obj, ...) {
           cvo_obj$analysis_details$dna_sample_id,
           cvo_obj$analysis_details$pair_id
         )) |>
-        select(.data$sample_id, everything())
+        select("sample_id", everything())
     }
   )
   return(small_variant_df)
@@ -204,7 +208,7 @@ get_gene_amplifications.combined.variant.output <- function(cvo_obj, ...) {
           cvo_obj$analysis_details$dna_sample_id,
           cvo_obj$analysis_details$pair_id
         )) |>
-        select(.data$sample_id, everything())
+        select("sample_id", everything())
     }
   )
   return(gene_amplification_df)
@@ -232,7 +236,7 @@ get_splice_variants.combined.variant.output <- function(cvo_obj, ...) {
           cvo_obj$analysis_details$dna_sample_id,
           cvo_obj$analysis_details$pair_id
         )) |>
-        select(.data$sample_id, everything())
+        select("sample_id", everything())
     }
   )
   return(splice_variant_df)
@@ -266,7 +270,7 @@ get_fusions.combined.variant.output <- function(cvo_obj, ...) {
           cvo_obj$analysis_details$dna_sample_id,
           cvo_obj$analysis_details$pair_id
         )) |>
-        select(.data$sample_id, everything())
+        select("sample_id", everything())
     }
   )
   return(fusion_df)

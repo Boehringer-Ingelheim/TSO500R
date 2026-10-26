@@ -1,3 +1,16 @@
+# TSO500R (development version)
+
+## New features
+- All directory readers (`read_cvo_data()`, `read_qmo_data()`, `read_cnv_data()`,
+  `summarize_cnv_data()`, `read_tmb_trace_data()`, `read_tmb_details_data()`,
+  `read_tmb_details_data_csv()`) gain `recursive` and `pattern` arguments.
+  `recursive` controls whether subdirectories are searched (defaults unchanged).
+  `pattern` is a regular expression matched against the file path relative to the
+  input directory and further restricts the built-in file name pattern;
+  use `utils::glob2rx()` for glob patterns.
+- `read_qmo_data()` and `read_cnv_data()` name list elements by relative file path
+  if file names are not unique (e.g. when reading recursively).
+
 # TSO500R 0.2.0 "Bubo Scandiacus"
 
 *Initial public release - December 2025*

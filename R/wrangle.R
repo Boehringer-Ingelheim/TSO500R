@@ -536,10 +536,10 @@ add_tmb_variant_data <- function(small_variant_df, tmb_variant_df) {
 add_amplification_data <- function(small_variant_df, amplification_df) {
   prepared_amplification_df <- amplification_df |>
     mutate(variant_type = if_else(.data$fold_change < 1.0, "DEL", "DUP")) |>
-    select(-.data$fold_change)
+    select(-"fold_change")
 
   joined_data <- small_variant_df |>
-    rename(variant_type = .data$consequence_s) |>
+    rename(variant_type = "consequence_s") |>
     bind_rows(prepared_amplification_df)
   return(joined_data)
 }
@@ -580,7 +580,7 @@ get_metrics_df <- function(cvo_data) {
       .x$analysis_details$dna_sample_id,
       .x$analysis_details$pair_id
     ))) |>
-    select(.data$sample_id, everything())
+    select("sample_id", everything())
   return(metrics_df)
 }
 
@@ -604,7 +604,7 @@ get_analysis_details_df <- function(cvo_data) {
       .x$analysis_details$dna_sample_id,
       .x$analysis_details$pair_id
     ))) |>
-    select(.data$sample_id, everything())
+    select("sample_id", everything())
   return(analysis_details_df)
 }
 
@@ -628,7 +628,7 @@ get_sequencing_run_details_df <- function(cvo_data) {
       .x$analysis_details$dna_sample_id,
       .x$analysis_details$pair_id
     ))) |>
-    select(.data$sample_id, everything())
+    select("sample_id", everything())
   return(sequencing_run_details_df)
 }
 
@@ -647,7 +647,7 @@ get_summarised_statistics_df <- function(data_df, column_name) {
     summarized_data_df <- data_df |>
       group_by(.data$sample_id) |>
       summarise({{ column_name }} := n()) |>
-      select(.data$sample_id, {{ column_name }})
+      select("sample_id", {{ column_name }})
   } else {
     summarized_data_df <- data_df |>
       add_column(sample_id = "") |>
@@ -677,7 +677,7 @@ get_count_df <- function(cvo_data) {
       .x$analysis_details$dna_sample_id,
       .x$analysis_details$pair_id
     ))) |>
-    select(.data$sample_id) |>
+    select("sample_id") |>
     add_column(number_of_amplifications = NA) |>
     add_column(number_of_small_variants = NA) |>
     add_column(number_of_fusions = NA) |>
@@ -701,7 +701,7 @@ get_count_df <- function(cvo_data) {
     mutate(number_of_fusions = coalesce(.data$number_of_fusions.x, .data$number_of_fusions.y)) |>
     full_join(splice_variants, by = "sample_id") |>
     mutate(number_of_splice_variants = coalesce(.data$number_of_splice_variants.x, .data$number_of_splice_variants.y)) |>
-    select(.data$sample_id, .data$number_of_amplifications, .data$number_of_small_variants, .data$number_of_fusions, .data$number_of_splice_variants) |>
+    select("sample_id", "number_of_amplifications", "number_of_small_variants", "number_of_fusions", "number_of_splice_variants") |>
     mutate(
       number_of_amplifications = ifelse(is.na(.data$number_of_amplifications), 0, .data$number_of_amplifications),
       number_of_fusions = ifelse(is.na(.data$number_of_fusions), 0, .data$number_of_fusions),
@@ -768,14 +768,14 @@ parse_illumina_samplesheet <- function(samplesheet) {
   end_header <- which(grepl(CHEMISTRY_STRING, split_samplesheet_string))
   header <- read_csv(I(split_samplesheet_string[start_header:end_header]), col_names = FALSE) |>
     discard(~ all(is.na(.))) |>
-    pivot_wider(names_from = .data$X1, values_from = .data$X2)
+    pivot_wider(names_from = "X1", values_from = "X2")
 
   # parse settings part of provided sample sheet
   start_settings <- pmatch(SETTINGS_STRING, split_samplesheet_string) + 1
   end_settings <- which(grepl(OVERRIDE_CYCLES_STRING, split_samplesheet_string))
   settings <- read_csv(I(split_samplesheet_string[start_settings:end_settings]), col_names = FALSE) |>
     discard(~ all(is.na(.))) |>
-    pivot_wider(names_from = .data$X1, values_from = .data$X2)
+    pivot_wider(names_from = "X1", values_from = "X2")
 
   # prase data part of provided sample sheet
   start_data <- pmatch(DATA_STRING, split_samplesheet_string) + 1

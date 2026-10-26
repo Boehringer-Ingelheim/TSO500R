@@ -53,6 +53,10 @@ get_tmb_data.tmb.variant.output <- function(tmb_obj, ...) {
 #'
 #' @param tmb_directory a file path to a directory containing one of more
 #' TMB_trace.tsv files
+#' @param recursive whether to search subdirectories of `tmb_directory` (default: TRUE)
+#' @param pattern optional regular expression to further restrict the files read.
+#' It is matched against the file path relative to `tmb_directory` (e.g. `"run1/"`).
+#' Use [utils::glob2rx()] to convert glob patterns.
 #'
 #' @return A named list of data frame objects
 #'
@@ -64,12 +68,12 @@ get_tmb_data.tmb.variant.output <- function(tmb_obj, ...) {
 #' @importFrom stringr str_replace
 #' @importFrom tibble tibble
 #' @importFrom rlang .data
-read_tmb_trace_data <- function(tmb_directory) {
-  tmb_files <- list.files(
-    path = tmb_directory,
-    pattern = "*TMB_Trace\\.tsv$|tmb.trace\\.tsv$",
-    recursive = TRUE,
-    full.names = TRUE
+read_tmb_trace_data <- function(tmb_directory, recursive = TRUE, pattern = NULL) {
+  tmb_files <- list_tso500_files(
+    directory = tmb_directory,
+    default_pattern = "*TMB_Trace\\.tsv$|tmb.trace\\.tsv$",
+    recursive = recursive,
+    pattern = pattern
   )
 
   if (length(tmb_files) == 0) {
@@ -79,10 +83,10 @@ read_tmb_trace_data <- function(tmb_directory) {
 
   tmb_data <- tibble(file = tmb_files) |>
     mutate(data = lapply(.data$file, read_tsv)) |>
-    unnest(.data$data) |>
+    unnest("data") |>
     mutate(sample_id = str_replace(basename(.data$file), "_TMB_Trace\\.tsv|.tmb.trace\\.tsv", "")) |>
-    select(-.data$file) |>
-    relocate(.data$sample_id)
+    select(-"file") |>
+    relocate("sample_id")
 
   tmb_data
 }
@@ -91,6 +95,10 @@ read_tmb_trace_data <- function(tmb_directory) {
 #'
 #' @param tmb_directory a file path to a directory containing one of more
 #' *tmb.json files
+#' @param recursive whether to search subdirectories of `tmb_directory` (default: FALSE)
+#' @param pattern optional regular expression to further restrict the files read.
+#' It is matched against the file path relative to `tmb_directory` (e.g. `"run1/"`).
+#' Use [utils::glob2rx()] to convert glob patterns.
 #'
 #' @return A named list of data frame objects
 #'
@@ -102,11 +110,12 @@ read_tmb_trace_data <- function(tmb_directory) {
 #' @importFrom stringr str_replace
 #' @importFrom tibble tibble
 #' @importFrom rlang .data
-read_tmb_details_data <- function(tmb_directory) {
-  tmb_files <- list.files(
-    path = tmb_directory,
-    pattern = "*tmb.json",
-    full.names = TRUE
+read_tmb_details_data <- function(tmb_directory, recursive = FALSE, pattern = NULL) {
+  tmb_files <- list_tso500_files(
+    directory = tmb_directory,
+    default_pattern = "*tmb.json",
+    recursive = recursive,
+    pattern = pattern
   )
 
   if (length(tmb_files) == 0) {
@@ -116,11 +125,11 @@ read_tmb_details_data <- function(tmb_directory) {
 
   tmb_data <- tibble(file = tmb_files) |>
     mutate(data = lapply(tmb_files, read_json)) |>
-    unnest_wider(.data$data) |>
-    unnest_wider(.data$Settings) |>
+    unnest_wider("data") |>
+    unnest_wider("Settings") |>
     mutate(sample_id = str_replace(basename(.data$file), "\\.tmb\\.json", "")) |>
-    select(-.data$file) |>
-    relocate(.data$sample_id)
+    select(-"file") |>
+    relocate("sample_id")
 
   tmb_data
 }
@@ -129,6 +138,10 @@ read_tmb_details_data <- function(tmb_directory) {
 #'
 #' @param tmb_directory a file path to a directory containing one of more
 #' *tmb.metrics.csv files
+#' @param recursive whether to search subdirectories of `tmb_directory` (default: FALSE)
+#' @param pattern optional regular expression to further restrict the files read.
+#' It is matched against the file path relative to `tmb_directory` (e.g. `"run1/"`).
+#' Use [utils::glob2rx()] to convert glob patterns.
 #'
 #' @return A data frame with TMB metrics data
 #'
@@ -139,11 +152,12 @@ read_tmb_details_data <- function(tmb_directory) {
 #' @importFrom tibble tibble
 #' @importFrom stringr str_replace
 #' @importFrom rlang .data
-read_tmb_details_data_csv <- function(tmb_directory) {
-  tmb_files <- list.files(
-    path = tmb_directory,
-    pattern = "*tmb.metrics.csv",
-    full.names = TRUE
+read_tmb_details_data_csv <- function(tmb_directory, recursive = FALSE, pattern = NULL) {
+  tmb_files <- list_tso500_files(
+    directory = tmb_directory,
+    default_pattern = "*tmb.metrics.csv",
+    recursive = recursive,
+    pattern = pattern
   )
 
   if (length(tmb_files) == 0) {
@@ -153,13 +167,13 @@ read_tmb_details_data_csv <- function(tmb_directory) {
 
   tmb_data <- tibble(file = tmb_files) |>
     mutate(data = lapply(tmb_files, read.table, header = FALSE, sep = ",")) |>
-    unnest_longer(.data$data) |>
-    unnest(.data$data) |>
-    select(-c(.data$V1, .data$V2)) |>
-    pivot_wider(names_from = .data$V3, values_from = .data$V4) |>
+    unnest_longer("data") |>
+    unnest("data") |>
+    select(-c("V1", "V2")) |>
+    pivot_wider(names_from = "V3", values_from = "V4") |>
     mutate(sample_id = str_replace(basename(.data$file), "\\.tmb\\.metrics\\.csv", "")) |>
-    select(-.data$file) |>
-    relocate(.data$sample_id)
+    select(-"file") |>
+    relocate("sample_id")
 
   tmb_data
 }

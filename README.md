@@ -164,6 +164,16 @@ cvo_data_dir <- "/path/to/your/TSO500/analysis/output/data/"
 cvo_data <- read_cvo_data(cvo_data_dir, ctdna=TRUE)
 ```
 
+All functions reading a directory accept `recursive` (search subdirectories) and `pattern` arguments. `pattern` is a regular expression matched against the file path relative to the given directory and is applied in addition to the built-in file name pattern, e.g. to select specific runs or cohorts in a nested folder structure:
+
+```r
+# only read files located below folders starting with "Run_2024"
+cvo_data <- read_cvo_data(cvo_data_dir, recursive=TRUE, pattern="^Run_2024")
+
+# read MetricsOutput.tsv files from all subdirectories, using a glob pattern
+qmo_data <- read_qmo_data(cvo_data_dir, recursive=TRUE, pattern=glob2rx("*cohortA/*"))
+```
+
 This will produce a list of `combined.variant.output` objects, which can be further processed and contain all the information as given in the parsed files. Each section in the `CombinedVariantOutput` file can be accessed with standard list indexing. The individual `combined.variant.output` objects in the list can be accessed via the `PairID` as given in the `CombinedVariantOutput.tsv` file.
 
 ```r

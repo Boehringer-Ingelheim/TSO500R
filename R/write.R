@@ -94,7 +94,7 @@ write_multiqc_data <- function(analysis_details_frame, sequencing_run_details_fr
 #'
 #' @export
 #'
-#' @importFrom dplyr mutate mutate_all select
+#' @importFrom dplyr mutate mutate_all select all_of
 #' @importFrom tibble add_column
 #' @importFrom readr format_csv
 #' @importFrom stringr str_sub str_interp str_replace_all
@@ -141,7 +141,7 @@ ${tso500_data}"
   # transform bclconvert data
   bclconvert_data <- samplesheet_data$data |>
     mutate(Sample_ID = paste(.data$Sample_ID, .data$Index_ID, sep = "_")) |>
-    select(c(.data$Sample_ID, .data$index, .data$index2)) |>
+    select(c("Sample_ID", "index", "index2")) |>
     add_column(
       col_name1 = "",
       col_name2 = "",
@@ -153,7 +153,7 @@ ${tso500_data}"
 
   # transform tso500 data
   tso500_data <- samplesheet_data$data |>
-    select(c(.data$Sample_ID, .data$Index_ID, .data$Sample_Plate, .data$Sample_Well, .data$Sample_Type, .data[[patient_column]])) |>
+    select(c("Sample_ID", "Index_ID", "Sample_Plate", "Sample_Well", "Sample_Type", all_of(patient_column))) |>
     mutate(Sample_ID = paste(.data$Sample_ID, .data$Index_ID, sep = "_")) |>
     mutate(Pair_ID = .data$Sample_ID) |>
     add_column(Sample_Feature = "") |>

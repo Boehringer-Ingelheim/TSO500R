@@ -4,11 +4,17 @@
 \alias{read_tmb_details_data_csv}
 \title{Read in a batch of *tmb.metrics.csv files into a list}
 \usage{
-read_tmb_details_data_csv(tmb_directory)
+read_tmb_details_data_csv(tmb_directory, recursive = FALSE, pattern = NULL)
 }
 \arguments{
 \item{tmb_directory}{a file path to a directory containing one of more
 *tmb.metrics.csv files}
+
+\item{recursive}{whether to search subdirectories of \code{tmb_directory} (default: FALSE)}
+
+\item{pattern}{optional regular expression to further restrict the files read.
+It is matched against the file path relative to \code{tmb_directory} (e.g. \code{"run1/"}).
+Use \code{\link[utils:glob2rx]{utils::glob2rx()}} to convert glob patterns.}
 }
 \value{
 A data frame with TMB metrics data

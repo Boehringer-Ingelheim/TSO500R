@@ -78,22 +78,27 @@ validate_tso500_qc <- function() {}
 #' MetricsOutput.tsv files
 #' @param local_app specifies whether quality metrics are coming from local app (default: FALSE)
 #' @param ctdna specifies whether quality metrics have been generated using ctdna workflow
+#' @param recursive whether to search subdirectories of `qmo_directory` (default: FALSE)
+#' @param pattern optional regular expression to further restrict the files read.
+#' It is matched against the file path relative to `qmo_directory` (e.g. `"run1/"`).
+#' Use [utils::glob2rx()] to convert glob patterns.
 #'
-#' @return A named list of combined.quality.metrics.output objects
+#' @return A named list of combined.quality.metrics.output objects. Names are
+#' derived from the file names, or from the relative file paths if file names are not unique.
 #'
 #' @export
 #'
 #' @importFrom purrr map set_names
-#' @importFrom stringr str_remove
-read_qmo_data <- function(qmo_directory, local_app = FALSE, ctdna = FALSE) {
-  qmo_files <- list.files(
-    path = qmo_directory,
-    pattern = "*MetricsOutput\\.tsv$",
-    full.names = TRUE
+read_qmo_data <- function(qmo_directory, local_app = FALSE, ctdna = FALSE, recursive = FALSE, pattern = NULL) {
+  qmo_files <- list_tso500_files(
+    directory = qmo_directory,
+    default_pattern = "*MetricsOutput\\.tsv$",
+    recursive = recursive,
+    pattern = pattern
   )
 
   qmo_data <- map(qmo_files, qualitymetrics, local_app, ctdna) |>
-    set_names(str_remove(basename(qmo_files), "\\.tsv$"))
+    set_names(name_tso500_files(qmo_files, qmo_directory, "\\.tsv$"))
 
   qmo_data
 }
@@ -232,7 +237,7 @@ get_run_qc_metrics.combined.quality.metrics.output <- function(qmo_obj, ...) {
       run_qc_metrics_df <- data.frame()
     } else {
       run_qc_metrics_df <- qmo_obj$run_qc_metrics |>
-        select(.data$metric_uom, .data$lsl_guideline, .data$usl_guideline, .data$value)
+        select("metric_uom", "lsl_guideline", "usl_guideline", "value")
     }
   )
   return(run_qc_metrics_df)
@@ -256,10 +261,10 @@ get_analysis_status.combined.quality.metrics.output <- function(qmo_obj, ...) {
       analysis_status_df <- data.frame()
     } else {
       analysis_status_df <- qmo_obj$analysis_status |>
-        rename(metric = .data$x) |>
+        rename(metric = "x") |>
         mutate(across(is.logical, ~ as.character(.x))) |> # otherwise pivot_longer will fail due to logical + character
-        pivot_longer(!.data$metric, names_to = "sample_id") |>
-        pivot_wider(names_from = .data$metric, values_from = .data$value)
+        pivot_longer(!"metric", names_to = "sample_id") |>
+        pivot_wider(names_from = "metric", values_from = "value")
     }
   )
   return(analysis_status_df)
@@ -282,8 +287,8 @@ get_dna_qc_metrics.combined.quality.metrics.output <- function(qmo_obj, ...) {
       dna_qc_metrics_df <- data.frame()
     } else {
       dna_qc_metrics_df <- qmo_obj$dna_qc_metrics |>
-        pivot_longer(!.data$metric_uom, names_to = "sample_id") |>
-        pivot_wider(names_from = .data$metric_uom)
+        pivot_longer(!"metric_uom", names_to = "sample_id") |>
+        pivot_wider(names_from = "metric_uom")
     }
   )
   return(dna_qc_metrics_df)
@@ -306,8 +311,8 @@ get_dna_qc_metrics_snvtmb.combined.quality.metrics.output <- function(qmo_obj, .
       dna_qc_metrics_snvtmb_df <- data.frame()
     } else {
       dna_qc_metrics_snvtmb_df <- qmo_obj$dna_qc_metrics_snvtmb |>
-        pivot_longer(!.data$metric_uom, names_to = "sample_id") |>
-        pivot_wider(names_from = .data$metric_uom)
+        pivot_longer(!"metric_uom", names_to = "sample_id") |>
+        pivot_wider(names_from = "metric_uom")
     }
   )
   return(dna_qc_metrics_snvtmb_df)
@@ -330,8 +335,8 @@ get_dna_qc_metrics_msi.combined.quality.metrics.output <- function(qmo_obj, ...)
       dna_qc_metrics_msi_df <- data.frame()
     } else {
       dna_qc_metrics_msi_df <- qmo_obj$dna_qc_metrics_msi |>
-        pivot_longer(!.data$metric_uom, names_to = "sample_id") |>
-        pivot_wider(names_from = .data$metric_uom)
+        pivot_longer(!"metric_uom", names_to = "sample_id") |>
+        pivot_wider(names_from = "metric_uom")
     }
   )
   return(dna_qc_metrics_msi_df)
@@ -354,8 +359,8 @@ get_dna_qc_metrics_cnv.combined.quality.metrics.output <- function(qmo_obj, ...)
       dna_qc_metrics_cnv_df <- data.frame()
     } else {
       dna_qc_metrics_cnv_df <- qmo_obj$dna_qc_metrics_cnv |>
-        pivot_longer(!.data$metric_uom, names_to = "sample_id") |>
-        pivot_wider(names_from = .data$metric_uom)
+        pivot_longer(!"metric_uom", names_to = "sample_id") |>
+        pivot_wider(names_from = "metric_uom")
     }
   )
   return(dna_qc_metrics_cnv_df)
@@ -378,8 +383,8 @@ get_dna_expanded_metrics.combined.quality.metrics.output <- function(qmo_obj, ..
       dna_expanded_metrics_df <- data.frame()
     } else {
       dna_expanded_metrics_df <- qmo_obj$dna_expanded_metrics |>
-        pivot_longer(!.data$metric_uom, names_to = "sample_id") |>
-        pivot_wider(names_from = .data$metric_uom)
+        pivot_longer(!"metric_uom", names_to = "sample_id") |>
+        pivot_wider(names_from = "metric_uom")
     }
   )
   return(dna_expanded_metrics_df)
@@ -402,8 +407,8 @@ get_rna_qc_metrics.combined.quality.metrics.output <- function(qmo_obj, ...) {
       rna_qc_metrics_df <- data.frame()
     } else {
       rna_qc_metrics_df <- qmo_obj$rna_qc_metrics |>
-        pivot_longer(!.data$metric_uom, names_to = "sample_id") |>
-        pivot_wider(names_from = .data$metric_uom)
+        pivot_longer(!"metric_uom", names_to = "sample_id") |>
+        pivot_wider(names_from = "metric_uom")
     }
   )
   return(rna_qc_metrics_df)
@@ -426,8 +431,8 @@ get_rna_expanded_metrics.combined.quality.metrics.output <- function(qmo_obj, ..
       rna_expanded_metrics_df <- data.frame()
     } else {
       rna_expanded_metrics_df <- qmo_obj$rna_expanded_metrics |>
-        pivot_longer(!.data$metric_uom, names_to = "sample_id") |>
-        pivot_wider(names_from = .data$metric_uom)
+        pivot_longer(!"metric_uom", names_to = "sample_id") |>
+        pivot_wider(names_from = "metric_uom")
     }
   )
   return(rna_expanded_metrics_df)
