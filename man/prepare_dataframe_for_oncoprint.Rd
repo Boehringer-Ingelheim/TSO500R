@@ -24,5 +24,5 @@ prepare_dataframe_for_oncoprint(
 data frame as needed for onocprint plot
 }
 \description{
-Transforms data frame holding variant information to a matrix that can be used as OncoPrint input
+Variants without a gene (e.g. intergenic variants) are skipped.
 }

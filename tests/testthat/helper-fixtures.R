@@ -37,11 +37,11 @@ cvo_table_section <- function(name) {
     c(paste0("[", name, "]\t\t"), body, "\t\t")
 }
 
-write_cvo <- function(path, pair_id, tables = dragen_cvo_tables) {
+write_cvo <- function(path, pair_id, tables = dragen_cvo_tables, dna_sample_id = paste0(pair_id, "-DNA")) {
     lines <- c(
         "[Analysis Details]\t\t",
-        paste0("Pair ID\t", pair_id, "\t"),
-        paste0("DNA Sample ID\t", pair_id, "-DNA\t"),
+        if (!is.null(pair_id)) paste0("Pair ID\t", pair_id, "\t"),
+        paste0("DNA Sample ID\t", dna_sample_id, "\t"),
         "RNA Sample ID\tNA\t",
         "\t\t",
         "[Sequencing Run Details]\t\t",
@@ -119,7 +119,7 @@ write_cnv_vcf <- function(path, sample_id) {
     write_lines_raw(lines, path)
 }
 
-write_samplesheet <- function(path) {
+write_samplesheet <- function(path, eol = "\r\n") {
     lines <- c(
         "[Header],,,,,,,,",
         "IEMFileVersion,4,,,,,,,",
@@ -138,5 +138,5 @@ write_samplesheet <- function(path) {
         "S1,S1,,,UDP0001,ATGTTGTTGG,TCATAGATTG,DNA,P1",
         "S2,S2,,,UDP0002,GCACCACCAA,ATCAGTACCA,DNA,P2"
     )
-    write_lines_raw(lines, path, eol = "\r\n")
+    write_lines_raw(lines, path, eol = eol)
 }

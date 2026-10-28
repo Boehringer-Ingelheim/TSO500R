@@ -714,6 +714,8 @@ get_count_df <- function(cvo_data) {
 
 #' Transforms data frame holding variant information to a matrix that can be used as OncoPrint input
 #'
+#' @description Variants without a gene (e.g. intergenic variants) are skipped.
+#'
 #' @param variant_data_frame Data frame holding variant information
 #' @param id_column Column holding identifiers
 #' @param gene_column Column holding genes
@@ -724,15 +726,17 @@ get_count_df <- function(cvo_data) {
 #' @export
 #'
 #' @importFrom tidyr pivot_wider
-#' @importFrom dplyr all_of
+#' @importFrom dplyr all_of filter
+#' @importFrom rlang .data
 prepare_dataframe_for_oncoprint <- function(variant_data_frame, id_column = "sample_id", gene_column = "gene", variant_type_column = "consequence_s") {
   oncoprint_df <- variant_data_frame |>
+    filter(!is.na(.data[[gene_column]]) & .data[[gene_column]] != "") |>
     pivot_wider(id_cols = all_of(id_column), names_from = all_of(gene_column), values_from = all_of(variant_type_column), values_fn = function(x) paste(x, collapse = ";"))
 
   oncoprint_matrix <- as.matrix(oncoprint_df)
   oncoprint_matrix[is.na(oncoprint_matrix)] <- ""
   rownames(oncoprint_matrix) <- oncoprint_matrix[, 1]
-  oncoprint_matrix <- oncoprint_matrix[, -1]
+  oncoprint_matrix <- oncoprint_matrix[, -1, drop = FALSE]
   oncoprint_matrix <- t(as.matrix(oncoprint_matrix))
 
   return(oncoprint_matrix)
@@ -761,7 +765,7 @@ parse_illumina_samplesheet <- function(samplesheet) {
 
   # Read text file into string
   samplesheet_file <- readr::read_file(samplesheet)
-  split_samplesheet_string <- stringr::str_split(string = samplesheet_file, pattern = "\r\n") |>
+  split_samplesheet_string <- stringr::str_split(string = samplesheet_file, pattern = "\r?\n") |>
     unlist()
 
   # parse header part of provided sample sheet

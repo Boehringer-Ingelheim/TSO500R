@@ -81,11 +81,12 @@ validate_tso500 <- function() {}
 #' It is matched against the file path relative to `cvo_directory` (e.g. `"run1/"`).
 #' Use [utils::glob2rx()] to convert glob patterns.
 #'
-#' @return A named list of combined.variant.output objects
+#' @return A list of combined.variant.output objects named by Pair ID, or by
+#' DNA Sample ID for ctDNA data or if the Pair ID is missing
 #'
 #' @export
 #'
-#' @importFrom purrr map
+#' @importFrom purrr map map_chr
 read_cvo_data <- function(cvo_directory, local_app = FALSE, ctdna = FALSE, recursive = TRUE, pattern = NULL) {
   cvo_files <- list_tso500_files(
     directory = cvo_directory,
@@ -94,9 +95,13 @@ read_cvo_data <- function(cvo_directory, local_app = FALSE, ctdna = FALSE, recur
     pattern = pattern
   )
   cvo_data <- map(cvo_files, cvo, local_app, ctdna)
-  names(cvo_data) <- map(cvo_data, ~ ifelse(ctdna, .x$analysis_details$dna_sample_id,
-    .x$analysis_details$pair_id
-  ))
+  names(cvo_data) <- map_chr(cvo_data, function(x) {
+    id <- x$analysis_details$pair_id
+    if (ctdna || is.null(id) || is.na(id)) {
+      id <- x$analysis_details$dna_sample_id
+    }
+    as.character(id)
+  })
   cvo_data
 }
 
@@ -297,7 +302,8 @@ parse_cvo_record <- function(record_string) {
     # replace all string NAs with NA to avoid warnings from as.numeric
     rapply(function(x) ifelse(x == "NA", NA, x), how = "replace")
 
-  if (str_detect(record_string, "\\[TMB\\]|\\[MSI\\]")) {
+  # the leading "[" of the section header was consumed when splitting the file
+  if (str_detect(record_string, "^(TMB|MSI)\\]")) {
     record <- map(intermediate, ~ as.numeric(.x[2]))
   } else {
     record <- map(intermediate, ~ .x[2])
@@ -350,7 +356,7 @@ handle_empty_cvo_table_values <- function(intermediate_tbl) {
     cleaned_string <- str_replace(intermediate_tbl, "\\nNA", "")
     if (str_length(cleaned_string) > 0) {
       df <- read.table(text = cleaned_string, sep = "\t", header = TRUE, fill = TRUE)
-      return(df)
+      return(clean_names(df))
     } else {
       return(NA)
     }

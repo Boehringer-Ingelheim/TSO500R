@@ -11,6 +11,17 @@ test_that("parse_illumina_samplesheet reads header, settings and data sections",
     expect_equal(parsed$data$Pat_ID, c("P1", "P2"))
 })
 
+test_that("parse_illumina_samplesheet handles LF line endings", {
+    root <- local_tempdir()
+    crlf <- parse_illumina_samplesheet(write_samplesheet(file.path(root, "crlf.csv")))
+    lf <- parse_illumina_samplesheet(write_samplesheet(file.path(root, "lf.csv"), eol = "\n"))
+
+    expect_equal(lf$header, crlf$header)
+    expect_equal(lf$settings, crlf$settings)
+    expect_equal(names(lf$data), names(crlf$data))
+    expect_equal(lf$data$Sample_ID, crlf$data$Sample_ID)
+})
+
 test_that("generate_dragen_samplesheet writes all DRAGEN sections", {
     root <- local_tempdir()
     samplesheet <- write_samplesheet(file.path(root, "SampleSheet.csv"))

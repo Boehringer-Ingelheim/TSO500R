@@ -26,7 +26,8 @@ It is matched against the file path relative to \code{cvo_directory} (e.g. \code
 Use \code{\link[utils:glob2rx]{utils::glob2rx()}} to convert glob patterns.}
 }
 \value{
-A named list of combined.variant.output objects
+A list of combined.variant.output objects named by Pair ID, or by
+DNA Sample ID for ctDNA data or if the Pair ID is missing
 }
 \description{
 Read in a batch of CombinedVariantOutput.tsv files into a list

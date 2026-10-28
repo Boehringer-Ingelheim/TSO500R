@@ -13,6 +13,9 @@ test_that("cvo parses a DRAGEN CombinedVariantOutput file", {
     expect_equal(cvo_obj$sequencing_run_details$dna_sequencing_run_name, "RUN1")
     expect_named(cvo_obj$tmb, c("total_tmb", "coding_region_size_in_megabases", "number_of_passing_eligible_variants"))
     expect_named(cvo_obj$msi, c("usable_msi_sites", "total_msi_sites_unstable", "percent_unstable_msi_sites"))
+    expect_identical(cvo_obj$tmb$total_tmb, 5.5)
+    expect_identical(cvo_obj$tmb$number_of_passing_eligible_variants, 7)
+    expect_identical(cvo_obj$msi$percent_unstable_msi_sites, 2.5)
 })
 
 test_that("cvo tables are parsed with clean column names", {
@@ -22,6 +25,7 @@ test_that("cvo tables are parsed with clean column names", {
     expect_equal(cvo_obj$gene_amplifications$gene, "MYC")
     expect_equal(cvo_obj$gene_amplifications$fold_change, 2.5)
     expect_equal(nrow(cvo_obj$fusions), 0)
+    expect_named(cvo_obj$fusions, c("gene", "details"))
     expect_equal(cvo_obj$small_variants$gene, c("TP53", "KRAS"))
     expect_true(all(c(
         "genomic_position", "reference_call", "alternative_call", "allele_frequency",
@@ -72,6 +76,14 @@ test_that("read_cvo_data names objects by pair ID, or DNA sample ID for ctDNA", 
     expect_named(read_cvo_data(ctdna_root, ctdna = TRUE), "S1-DNA")
 })
 
+test_that("read_cvo_data falls back to DNA sample ID if pair ID is missing", {
+    root <- local_tempdir()
+    write_cvo(file.path(root, "S1_CombinedVariantOutput.tsv"), "S1")
+    write_cvo(file.path(root, "S2_CombinedVariantOutput.tsv"), NULL, dna_sample_id = "S2-DNA")
+
+    expect_named(read_cvo_data(root), c("S1", "S2-DNA"))
+})
+
 test_that("summary helpers combine data across samples", {
     root <- local_tempdir()
     write_cvo(file.path(root, "S1_CombinedVariantOutput.tsv"), "S1")
@@ -88,6 +100,7 @@ test_that("summary helpers combine data across samples", {
     metrics <- get_metrics_df(cvo_data)
     expect_equal(metrics$sample_id, c("S1", "S2"))
     expect_true(all(c("total_tmb", "percent_unstable_msi_sites") %in% names(metrics)))
+    expect_type(metrics$total_tmb, "double")
 
     expect_equal(get_analysis_details_df(cvo_data)$dna_sample_id, c("S1-DNA", "S2-DNA"))
     expect_equal(get_sequencing_run_details_df(cvo_data)$dna_sequencing_run_name, c("RUN1", "RUN1"))

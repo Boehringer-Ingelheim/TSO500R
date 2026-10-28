@@ -93,6 +93,30 @@ test_that("prepare_dataframe_for_oncoprint creates a gene x sample matrix", {
     expect_equal(m["KRAS", "S2"], "missense_variant")
 })
 
+test_that("prepare_dataframe_for_oncoprint skips variants without gene", {
+    variants <- data.frame(
+        sample_id = c("S1", "S1", "S2", "S2"),
+        gene = c("TP53", "", NA, "KRAS"),
+        consequence_s = c("missense_variant", "", "", "missense_variant")
+    )
+
+    m <- prepare_dataframe_for_oncoprint(variants)
+    expect_equal(rownames(m), c("TP53", "KRAS"))
+    expect_equal(colnames(m), c("S1", "S2"))
+})
+
+test_that("prepare_dataframe_for_oncoprint keeps a gene x sample matrix for one gene or sample", {
+    one_gene <- prepare_dataframe_for_oncoprint(
+        data.frame(sample_id = c("S1", "S2"), gene = "TP53", consequence_s = "missense_variant")
+    )
+    expect_equal(dimnames(one_gene), list("TP53", c("S1", "S2")))
+
+    one_sample <- prepare_dataframe_for_oncoprint(
+        data.frame(sample_id = "S1", gene = c("TP53", "KRAS"), consequence_s = "missense_variant")
+    )
+    expect_equal(dimnames(one_sample), list(c("TP53", "KRAS"), "S1"))
+})
+
 test_that("get_summarised_statistics_df counts rows per sample", {
     df <- data.frame(sample_id = c("S1", "S1", "S2"))
 

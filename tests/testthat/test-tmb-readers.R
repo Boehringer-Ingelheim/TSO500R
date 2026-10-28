@@ -34,6 +34,8 @@ test_that("tmb reads a single TMB trace file", {
     tmb_obj <- tmb(file.path(root, "s1_TMB_Trace.tsv"))
     expect_s3_class(tmb_obj, "tmb.variant.output")
     expect_equal(tmb_obj$Chromosome, "chr1")
+    expect_s3_class(get_tmb_data(tmb_obj), "data.frame")
+    expect_equal(get_tmb_data(tmb_obj)$Position, 100)
 })
 
 test_that("read_tmb_details_data parses tmb.json files", {

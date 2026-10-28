@@ -23,17 +23,17 @@ cnv <- function(cnv_file_path, local_app = FALSE) {
 #' @importFrom tibble tibble
 #' @importFrom dplyr mutate select relocate
 #' @importFrom tidyr unnest
-#' @importFrom stringr str_replace
+#' @importFrom stringr str_remove
 #' @importFrom rlang .data
 new_cnv_output <- function(cnv_file_path, local_app = FALSE) {
   cnv_data <- tibble(file = cnv_file_path) |>
     mutate(data = lapply(.data$file, parse_vcf_to_df)) |>
     unnest("data") |>
-    mutate(sample_id = str_replace(basename(.data$file), "_CopyNumberVariants.vcf", "")) |>
+    mutate(sample_id = str_remove(basename(.data$file), "(_CopyNumberVariants|[._]cnv)\\.vcf$")) |>
     select(-"file") |>
     relocate("sample_id")
 
-  return(structure(cnv_data, class = "combined.cnv.output"))
+  return(structure(cnv_data, class = c("combined.cnv.output", class(cnv_data))))
 }
 
 #' Read in a batch of *CopyNumberVariants.vcf files into a list of CNV objects
@@ -77,7 +77,7 @@ read_cnv_data <- function(cnv_directory, local_app = FALSE, recursive = TRUE, pa
 #' @export
 #'
 #' @importFrom tibble tibble
-#' @importFrom stringr str_replace
+#' @importFrom stringr str_remove
 #' @importFrom tidyr unnest
 #' @importFrom dplyr relocate mutate select
 #' @importFrom rlang .data
@@ -92,7 +92,7 @@ summarize_cnv_data <- function(cnv_directory, recursive = TRUE, pattern = NULL) 
   cnv_data <- tibble(file = cnv_files) |>
     mutate(data = lapply(.data$file, parse_vcf_to_df)) |>
     unnest("data") |>
-    mutate(sample_id = str_replace(basename(.data$file), "_CopyNumberVariants\\.vcf$", "")) |>
+    mutate(sample_id = str_remove(basename(.data$file), "(_CopyNumberVariants|[._]cnv)\\.vcf$")) |>
     select(-"file") |>
     relocate("sample_id")
 

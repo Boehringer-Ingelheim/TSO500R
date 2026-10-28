@@ -21,7 +21,7 @@ tmb <- function(tmb_file_path) {
 #' @importFrom readr read_tsv
 new_tmb_variant_output <- function(tmb_file_path) {
   tmb_data <- read_tsv(tmb_file_path)
-  return(structure(tmb_data, class = "tmb.variant.output"))
+  return(structure(tmb_data, class = c("tmb.variant.output", class(tmb_data))))
 }
 
 #' Extract TMB data from tmb.variant.output object

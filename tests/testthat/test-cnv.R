@@ -3,6 +3,7 @@ test_that("cnv parses a CopyNumberVariants VCF", {
     cnv_obj <- cnv(write_cnv_vcf(file.path(root, "S1_CopyNumberVariants.vcf"), "S1"))
 
     expect_s3_class(cnv_obj, "combined.cnv.output")
+    expect_s3_class(cnv_obj, "data.frame")
     expect_equal(names(cnv_obj)[1], "sample_id")
     expect_equal(cnv_obj$sample_id, "S1")
     expect_equal(cnv_obj$POS, 127735434)
@@ -21,4 +22,14 @@ test_that("read_cnv_data and summarize_cnv_data honour recursive and pattern", {
     summary <- summarize_cnv_data(root)
     expect_equal(summary$sample_id, c("S1", "S2"))
     expect_equal(summarize_cnv_data(root, pattern = "^runB/")$sample_id, "S2")
+})
+
+test_that("sample_id is derived from DRAGEN-style *.cnv.vcf file names", {
+    root <- local_tempdir()
+    write_cnv_vcf(file.path(root, "S1.cnv.vcf"), "S1")
+    write_cnv_vcf(file.path(root, "S2_CopyNumberVariants.vcf"), "S2")
+
+    expect_equal(cnv(file.path(root, "S1.cnv.vcf"))$sample_id, "S1")
+    expect_equal(summarize_cnv_data(root)$sample_id, c("S1", "S2"))
+    expect_named(read_cnv_data(root), c("S1.cnv", "S2_CopyNumberVariants"))
 })
