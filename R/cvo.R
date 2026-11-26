@@ -23,7 +23,7 @@ cvo <- function(cvo_file_path, local_app = FALSE, ctdna = FALSE) {
 #' @return A combined.variant.output object
 #'
 #' @importFrom readr read_file
-#' @importFrom stringr str_split
+#' @importFrom stringr str_split str_extract
 #' @importFrom purrr map
 #' @importFrom stats na.omit
 new_combined_variant_output <- function(cvo_file_path, local_app = FALSE, ctdna = FALSE) {
@@ -33,43 +33,71 @@ new_combined_variant_output <- function(cvo_file_path, local_app = FALSE, ctdna 
 
   cvo_file <- read_file(cvo_file_path)
   split_cvo_string <- str_split(string = cvo_file, pattern = "\\[") |> unlist()
+  section_titles <- str_extract(split_cvo_string, "^[^\\]]*")
 
   # parse analysis details, sequencing run details, TMB, and MSI part of provided CombinedVariantOutput file
   start_info <- which(grepl(ANALYSIS_DETAILS_STRING, split_cvo_string))
   end_info <- which(grepl(PERCENT_MSI_STRING, split_cvo_string))
+  record_indices <- start_info:end_info
 
   # handle the parts of the file that are structured as key-value pairs
   # i.e. metadata and TMB/MSI sections
-  records <- map(split_cvo_string[start_info:end_info], parse_cvo_record)
-  names(records) <- c("analysis_details", "sequencing_run_details", "tmb", "msi")
+  records <- map(split_cvo_string[record_indices], parse_cvo_record)
+  names(records) <- c("analysis_details", "sequencing_run_details", "tmb", "msi")[seq_along(records)]
 
   # handle the parts of the file that are structured as tabular data
   # i.e. gene amplifications, splice variants, fusions, and small variants
   start_data <- na.omit(pmatch(GENE_AMP_STRING, split_cvo_string))
   end_data <- length(split_cvo_string)
+  table_indices <- start_data:end_data
 
-  tables <- map(split_cvo_string[start_data:end_data], parse_cvo_table)
+  tables <- map(split_cvo_string[table_indices], parse_cvo_table)
 
   # the number of tables is different between local app and DRAGEN analysis pipeline
   if (local_app) {
-    names(tables) <- c("gene_amplifications", "splice_variants", "fusions", "small_variants")
+    table_names <- c("gene_amplifications", "splice_variants", "fusions", "small_variants")
   } else {
     if (ctdna) {
-      names(tables) <- c("copy_number_variants", "dna_fusions", "small_variants")
+      table_names <- c("copy_number_variants", "dna_fusions", "small_variants")
     } else {
-      names(tables) <- c("gene_amplifications", "splice_variants", "fusions", "exon_level_cnvs", "small_variants")
+      table_names <- c("gene_amplifications", "splice_variants", "fusions", "exon_level_cnvs", "small_variants")
     }
   }
+  names(tables) <- table_names[seq_along(tables)]
 
-  return(structure(c(records, tables), class = "combined.variant.output"))
+  cvo_obj <- structure(c(records, tables), class = "combined.variant.output")
+  validate_tso500(cvo_obj, section_titles[c(record_indices, table_indices)], cvo_file_path)
 }
 
-#' Validator function for combined.variant.output constructor
+cvo_section_patterns <- c(
+  analysis_details = "^Analysis Details$",
+  sequencing_run_details = "^Sequencing Run Details$",
+  tmb = "^TMB$",
+  msi = "^MSI$",
+  gene_amplifications = "^Gene Amplifications$",
+  copy_number_variants = "^Copy Number Variants$",
+  splice_variants = "^Splice Variants$",
+  fusions = "^Fusions$",
+  dna_fusions = "^DNA Fusions$",
+  exon_level_cnvs = "^Exon Level CNVs$",
+  small_variants = "^Small Variants$"
+)
+
+#' Validator function for combined.variant.output objects
 #' Not to be called directly
-#' NOT IMPLEMENTED
 #'
-#' @return boolean
-validate_tso500 <- function() {}
+#' Checks that each section was parsed under the name matching its title in the
+#' file, which fails if `local_app` or `ctdna` do not fit the file.
+#'
+#' @param x a combined.variant.output object
+#' @param section_titles titles of the parsed sections in the file, in the order of `x`
+#' @param file_path path of the parsed file, used in error messages
+#'
+#' @return `x`, or an error listing the mismatched sections
+validate_tso500 <- function(x, section_titles, file_path) {
+  check_section_titles(names(x), section_titles, cvo_section_patterns, file_path)
+  x
+}
 
 #' Read in a batch of CombinedVariantOutput.tsv files into a list
 #'

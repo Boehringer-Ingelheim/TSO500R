@@ -18,6 +18,10 @@
     removed; use `plot_af_per_sample()` (optionally `facet_by_class = TRUE`) instead.
   - `add_common_theme_elements()` was removed; all plots use the new `theme_tso500()`.
 - Requires ggplot2 >= 3.4.0.
+- `cvo()`, `qualitymetrics()`, `read_cvo_data()` and `read_qmo_data()` check the section
+  titles of each file and stop with an error if `local_app` or `ctdna` do not match the
+  file. Previously, sections could silently end up under the wrong name (e.g. the
+  `Exon Level CNVs` table as `small_variants` when using `local_app = TRUE` on DRAGEN output).
 
 ## New features
 - All directory readers (`read_cvo_data()`, `read_qmo_data()`, `read_cnv_data()`,

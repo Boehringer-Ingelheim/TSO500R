@@ -2,17 +2,22 @@
 % Please edit documentation in R/cvo.R
 \name{validate_tso500}
 \alias{validate_tso500}
-\title{Validator function for combined.variant.output constructor
-Not to be called directly
-NOT IMPLEMENTED}
+\title{Validator function for combined.variant.output objects
+Not to be called directly}
 \usage{
-validate_tso500()
+validate_tso500(x, section_titles, file_path)
+}
+\arguments{
+\item{x}{a combined.variant.output object}
+
+\item{section_titles}{titles of the parsed sections in the file, in the order of \code{x}}
+
+\item{file_path}{path of the parsed file, used in error messages}
 }
 \value{
-boolean
+\code{x}, or an error listing the mismatched sections
 }
 \description{
-Validator function for combined.variant.output constructor
-Not to be called directly
-NOT IMPLEMENTED
+Checks that each section was parsed under the name matching its title in the
+file, which fails if \code{local_app} or \code{ctdna} do not fit the file.
 }

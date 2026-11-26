@@ -23,54 +23,83 @@ qualitymetrics <- function(metrics_file_path, local_app = FALSE, ctdna = FALSE) 
 #' @return A quality.metrics.output object
 #'
 #' @importFrom readr read_file
-#' @importFrom stringr str_split
+#' @importFrom stringr str_split str_extract
 #' @importFrom purrr map
 new_combined_quality_metrics_output <- function(metrics_file_path, local_app = FALSE, ctdna = FALSE) {
   qm_file <- read_file(metrics_file_path)
   split_qmo_string <- str_split(string = qm_file, pattern = "\\[") |> unlist()
+  section_titles <- str_extract(split_qmo_string, "^[^\\]]*")
 
-  notes_section_index <- ifelse(ctdna, 10, 12)
+  # capped so that a wrong `ctdna` flag is reported by the validator instead of failing here
+  notes_section_index <- min(ifelse(ctdna, 10, 12), length(split_qmo_string))
+  record_indices <- c(2, notes_section_index)
+  table_indices <- 3:(notes_section_index - 1)
 
   # handle the parts of the file that are structured as key-value pairs
   # i.e. header and notes sections
-  records <- map(split_qmo_string[c(2, notes_section_index)], parse_qmo_record)
+  records <- map(split_qmo_string[record_indices], parse_qmo_record)
   names(records) <- c("header", "notes")
 
   # handle the parts of the file that are structured as tabular data
   # i.e. run qc metrics, analysis status etc.
-  tables <- map(split_qmo_string[3:(notes_section_index - 1)], parse_qmo_table)
+  tables <- map(split_qmo_string[table_indices], parse_qmo_table)
 
   # the order of tables is different between local app and DRAGEN analysis pipeline
   if (local_app) {
-    names(tables) <- c(
+    table_names <- c(
       "run_qc_metrics", "analysis_status", "dna_qc_metrics", "dna_qc_metrics_snvtmb",
       "dna_qc_metrics_msi", "dna_qc_metrics_cnv", "dna_expanded_metrics", "rna_qc_metrics",
       "rna_expanded_metrics"
     )
   } else {
     if (ctdna) {
-      names(tables) <- c(
+      table_names <- c(
         "run_qc_metrics", "analysis_status", "dna_qc_metrics", "dna_qc_metrics_snvtmb",
         "dna_qc_metrics_msi", "dna_qc_metrics_cnv", "dna_expanded_metrics"
       )
     } else {
-      names(tables) <- c(
+      table_names <- c(
         "run_qc_metrics", "analysis_status", "dna_qc_metrics", "dna_qc_metrics_snvtmb",
         "dna_qc_metrics_msi", "dna_qc_metrics_cnv", "rna_qc_metrics", "dna_expanded_metrics",
         "rna_expanded_metrics"
       )
     }
   }
+  names(tables) <- table_names[seq_along(tables)]
 
-  return(structure(c(records, tables), class = "combined.quality.metrics.output"))
+  qmo_obj <- structure(c(records, tables), class = "combined.quality.metrics.output")
+  validate_tso500_qc(qmo_obj, section_titles[c(record_indices, table_indices)], metrics_file_path)
 }
 
-#' Validator function for quality.metrics.output constructor
+qmo_section_patterns <- c(
+  header = "^Header$",
+  notes = "^Notes$",
+  run_qc_metrics = "^Run (QC )?Metrics$",
+  analysis_status = "^Analysis Status$",
+  dna_qc_metrics = "^DNA Library QC Metrics$",
+  dna_qc_metrics_snvtmb = "^DNA Library QC Metrics for Small Variant",
+  dna_qc_metrics_msi = "^DNA Library QC Metrics for MSI",
+  dna_qc_metrics_cnv = "^DNA Library QC Metrics for CNV",
+  dna_expanded_metrics = "^DNA Expanded Metrics$",
+  rna_qc_metrics = "^RNA Library QC Metrics$",
+  rna_expanded_metrics = "^RNA Expanded Metrics$"
+)
+
+#' Validator function for combined.quality.metrics.output objects
 #' Not to be called directly
-#' NOT IMPLEMENTED
 #'
-#' @return boolean
-validate_tso500_qc <- function() {}
+#' Checks that each section was parsed under the name matching its title in the
+#' file, which fails if `local_app` or `ctdna` do not fit the file.
+#'
+#' @param x a combined.quality.metrics.output object
+#' @param section_titles titles of the parsed sections in the file, in the order of `x`
+#' @param file_path path of the parsed file, used in error messages
+#'
+#' @return `x`, or an error listing the mismatched sections
+validate_tso500_qc <- function(x, section_titles, file_path) {
+  check_section_titles(names(x), section_titles, qmo_section_patterns, file_path)
+  x
+}
 
 #' Read in a batch of MetricsOutput.tsv files into a list
 #'

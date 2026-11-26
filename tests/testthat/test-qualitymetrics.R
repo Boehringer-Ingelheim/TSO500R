@@ -14,6 +14,23 @@ test_that("qualitymetrics parses a DRAGEN MetricsOutput file", {
     expect_equal(qmo_obj$notes$metric_info, "Synthetic test data")
 })
 
+test_that("qualitymetrics stops if local_app or ctdna do not match the file", {
+    root <- local_tempdir()
+    qmo_file <- write_qmo(file.path(root, "MetricsOutput.tsv"))
+
+    expect_error(
+        qualitymetrics(qmo_file, local_app = TRUE),
+        "'RNA Library QC Metrics' parsed as 'dna_expanded_metrics'"
+    )
+    expect_error(qualitymetrics(qmo_file, ctdna = TRUE), "'DNA Expanded Metrics' parsed as 'notes'")
+})
+
+test_that("qualitymetrics accepts 'Run Metrics' as run qc metrics section title", {
+    root <- local_tempdir()
+    qmo_obj <- qualitymetrics(write_qmo(file.path(root, "MetricsOutput.tsv"), run_title = "Run Metrics"))
+    expect_equal(get_run_qc_metrics(qmo_obj)$value, 95.5)
+})
+
 test_that("run qc metrics and analysis status are extracted", {
     root <- local_tempdir()
     qmo_obj <- qualitymetrics(write_qmo(file.path(root, "MetricsOutput.tsv")))

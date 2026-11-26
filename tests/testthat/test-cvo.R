@@ -51,6 +51,18 @@ test_that("cvo handles local app and ctDNA table layouts", {
     expect_equal(nrow(get_fusions(ctdna_obj)), 0)
 })
 
+test_that("cvo stops if local_app or ctdna do not match the file", {
+    root <- local_tempdir()
+    dragen_file <- write_cvo(file.path(root, "dragen.tsv"), "S1")
+    local_file <- write_cvo(file.path(root, "local.tsv"), "S1", local_app_cvo_tables)
+    ctdna_file <- write_cvo(file.path(root, "ctdna.tsv"), "S1", ctdna_cvo_tables)
+
+    expect_error(cvo(dragen_file, local_app = TRUE), "'Exon Level CNVs' parsed as 'small_variants'")
+    expect_error(cvo(dragen_file, ctdna = TRUE), "dragen\\.tsv.*local_app.*ctdna")
+    expect_error(cvo(local_file), "'Small Variants' parsed as 'exon_level_cnvs'")
+    expect_error(cvo(ctdna_file), "'DNA Fusions' parsed as 'splice_variants'")
+})
+
 test_that("cvo getters add sample_id as first column", {
     root <- local_tempdir()
     cvo_obj <- cvo(write_cvo(file.path(root, "S1_CombinedVariantOutput.tsv"), "S1"))

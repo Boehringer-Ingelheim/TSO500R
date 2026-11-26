@@ -48,3 +48,34 @@ name_tso500_files <- function(files, directory, ext_pattern) {
   }
   ids
 }
+
+#' Check that the sections of a TSO500 output file were parsed under the right names
+#'
+#' @param element_names names assigned to the parsed sections (`NA` for unexpected sections)
+#' @param section_titles section titles as found in the file, in the same order
+#' @param title_patterns named vector of case-insensitive regular expressions that the
+#' title of each named section must match
+#' @param file_path path of the parsed file, used in the error message
+#'
+#' @return `TRUE` invisibly; stops with an error listing all mismatched sections otherwise
+#'
+#' @importFrom stringr str_detect regex
+#' @noRd
+check_section_titles <- function(element_names, section_titles, title_patterns, file_path) {
+  patterns <- unname(title_patterns[element_names])
+  ok <- !is.na(patterns) & !is.na(section_titles)
+  if (any(ok)) {
+    ok[ok] <- str_detect(section_titles[ok], regex(patterns[ok], ignore_case = TRUE))
+  }
+
+  if (!all(ok)) {
+    parsed_as <- ifelse(is.na(element_names[!ok]), "unknown", element_names[!ok])
+    stop(
+      "Unexpected section(s) in ", file_path, ": ",
+      paste0("'", section_titles[!ok], "' parsed as '", parsed_as, "'", collapse = ", "),
+      ". Check the `local_app` and `ctdna` arguments.",
+      call. = FALSE
+    )
+  }
+  invisible(TRUE)
+}

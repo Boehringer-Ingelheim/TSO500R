@@ -76,13 +76,13 @@ qmo_empty_section <- function(name) {
     c(paste0("[", name, "]\t\t\t"), "Metric (UOM)\tLSL Guideline\tUSL Guideline", "NA\t\t", "\t\t\t")
 }
 
-write_qmo <- function(path) {
+write_qmo <- function(path, run_title = "Run QC Metrics") {
     lines <- c(
         "[Header]\t\t",
         "Output Date\t2024-01-01\t",
         "Workflow Version\t2.5.2\t",
         "\t\t",
-        "[Run QC Metrics]\t\t\t",
+        paste0("[", run_title, "]\t\t\t"),
         "Metric (UOM)\tLSL Guideline\tUSL Guideline\tValue",
         "PCT_PF_READS (%)\t80\tNA\t95.5",
         "\t\t\t",
