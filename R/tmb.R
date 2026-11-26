@@ -58,11 +58,12 @@ get_tmb_data.tmb.variant.output <- function(tmb_obj, ...) {
 #' It is matched against the file path relative to `tmb_directory` (e.g. `"run1/"`).
 #' Use [utils::glob2rx()] to convert glob patterns.
 #'
-#' @return A named list of data frame objects
+#' @return A data frame with the TMB trace data of all files; header-only files
+#' contribute no rows
 #'
 #' @export
 #'
-#' @importFrom readr read_tsv
+#' @importFrom readr read_tsv type_convert cols col_character col_guess
 #' @importFrom tidyr unnest
 #' @importFrom dplyr mutate relocate select
 #' @importFrom stringr str_replace
@@ -81,9 +82,11 @@ read_tmb_trace_data <- function(tmb_directory, recursive = TRUE, pattern = NULL)
     return(tibble())
   }
 
+  # types are guessed once on the combined data, so header-only files cannot cause type conflicts
   tmb_data <- tibble(file = tmb_files) |>
-    mutate(data = lapply(.data$file, read_tsv)) |>
+    mutate(data = lapply(.data$file, read_tsv, col_types = cols(.default = col_character()))) |>
     unnest("data") |>
+    type_convert(col_types = cols(.default = col_guess())) |>
     mutate(sample_id = str_replace(basename(.data$file), "_TMB_Trace\\.tsv|.tmb.trace\\.tsv", "")) |>
     select(-"file") |>
     relocate("sample_id")

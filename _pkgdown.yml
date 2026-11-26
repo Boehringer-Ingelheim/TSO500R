@@ -91,12 +91,18 @@ reference:
       - update_annotation_join_columns
 
   - title: "Visualization"
-    desc: "Create plots and tables"
+    desc: "Plots of variants, TMB/MSI, copy number changes and QC metrics"
     contents:
       - starts_with("plot_")
-      - prepare_dataframe_for_oncoprint
       - make_qc_table
-      - add_common_theme_elements
+
+  - title: "Plot Helpers"
+    desc: "Variant classes, colors and theme used by the plots"
+    contents:
+      - prepare_dataframe_for_oncoprint
+      - classify_variant_consequences
+      - variant_class_colors
+      - theme_tso500
 
   - title: "Export and Writing"
     desc: "Export data and generate files"

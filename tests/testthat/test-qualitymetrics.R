@@ -77,3 +77,39 @@ test_that("make_qc_table builds a gt table from dna qc metrics", {
 
     expect_s3_class(make_qc_table(get_dna_qc_metrics(qmo_obj)), "gt_tbl")
 })
+
+test_that("plot_qc_overview shows metrics with limits from all sections plus extra metrics", {
+    root <- local_tempdir()
+    qmo_obj <- qualitymetrics(write_qmo(file.path(root, "MetricsOutput.tsv")))
+
+    expect_warning(p <- plot_qc_overview(qmo_obj), NA)
+    expect_setequal(unique(as.character(p$data$metric)), c(
+        "PCT_PF_READS (%)", "MEDIAN_INSERT_SIZE (bp)", "MEDIAN_EXON_COVERAGE (Count)", "PCT_EXON_50X (%)",
+        "USABLE_MSI_SITES (Count)", "MEDIAN_BIN_COUNT_CNV_TARGET (Count)", "TOTAL_PF_READS (Count)"
+    ))
+    run_rows <- p$data[p$data$metric == "PCT_PF_READS (%)", ]
+    expect_equal(as.character(run_rows$section), c("Run", "Run"))
+    expect_equal(as.character(run_rows$sample_id), c("s1", "s2"))
+    expect_equal(as.character(p$data$section[p$data$metric == "TOTAL_PF_READS (Count)"][1]), "DNA expanded")
+    coverage <- p$data[p$data$metric == "MEDIAN_EXON_COVERAGE (Count)", ]
+    expect_equal(as.character(coverage$status), c("Outside limits", "Within limits"))
+    expect_length(unique(ggplot2::layer_data(p, 2)$PANEL), 7)
+})
+
+test_that("plot_qc_overview selects metrics and combines runs", {
+    root <- local_tempdir()
+    qmo_data <- list(
+        runA = qualitymetrics(write_qmo(file.path(root, "a", "MetricsOutput.tsv"))),
+        runB = qualitymetrics(write_qmo(file.path(root, "b", "MetricsOutput.tsv")))
+    )
+
+    p <- plot_qc_overview(qmo_data, metrics = "MEDIAN_INSERT_SIZE")
+    expect_equal(unique(as.character(p$data$metric)), "MEDIAN_INSERT_SIZE (bp)")
+    expect_setequal(as.character(p$data$sample_id), c("runA: s1", "runA: s2", "runB: s1", "runB: s2"))
+
+    p <- plot_qc_overview(qmo_data[["runA"]], extra_metrics = character(0))
+    expect_false("TOTAL_PF_READS (Count)" %in% p$data$metric)
+
+    expect_error(plot_qc_overview(list()), "combined.quality.metrics.output")
+    expect_error(plot_qc_overview(qmo_data, metrics = "NOT_A_METRIC"), "None of the selected")
+})

@@ -715,23 +715,48 @@ get_count_df <- function(cvo_data) {
 #' Transforms data frame holding variant information to a matrix that can be used as OncoPrint input
 #'
 #' @description Variants without a gene (e.g. intergenic variants) are skipped.
+#' By default, consequences are converted to variant classes with
+#' [classify_variant_consequences()], frameshift and in-frame indels are combined
+#' into `InDel`, and only the classes in `classes` are kept. Copy number values
+#' (e.g. from [add_amplification_data()]) become `Amplification` and `Deletion`.
+#' All classes of a gene in one sample are kept, separated by `;`.
 #'
 #' @param variant_data_frame Data frame holding variant information
 #' @param id_column Column holding identifiers
 #' @param gene_column Column holding genes
 #' @param variant_type_column Column holding variant types
+#' @param classify whether to convert consequences to variant classes (default: TRUE).
+#' If FALSE, all values of `variant_type_column` are kept as they are, separated by `;`.
+#' @param classes variant classes to keep (default: `Missense`, `InDel`,
+#' `Amplification`, `Deletion`). If NULL, all classes of
+#' [classify_variant_consequences()] are kept without combining indels.
 #'
-#' @return data frame as needed for onocprint plot
+#' @return gene x sample matrix as needed for [plot_onco_print()]
 #'
 #' @export
 #'
 #' @importFrom tidyr pivot_wider
 #' @importFrom dplyr all_of filter
 #' @importFrom rlang .data
-prepare_dataframe_for_oncoprint <- function(variant_data_frame, id_column = "sample_id", gene_column = "gene", variant_type_column = "consequence_s") {
+prepare_dataframe_for_oncoprint <- function(variant_data_frame, id_column = "sample_id", gene_column = "gene",
+                                            variant_type_column = "consequence_s", classify = TRUE,
+                                            classes = c("Missense", "InDel", "Amplification", "Deletion")) {
+  variant_data_frame <- filter(variant_data_frame, !is.na(.data[[gene_column]]) & .data[[gene_column]] != "")
+  if (classify) {
+    variant_class <- classify_variant_consequences(variant_data_frame[[variant_type_column]])
+    if (!is.null(classes)) {
+      variant_class[variant_class %in% c("Frameshift", "In-frame indel")] <- "InDel"
+      variant_class[!variant_class %in% classes] <- NA
+    }
+    variant_data_frame[[variant_type_column]] <- variant_class
+    variant_data_frame <- filter(variant_data_frame, !is.na(.data[[variant_type_column]]))
+    values_fn <- function(x) paste(c(intersect(cnv_classes, x), setdiff(unique(x), cnv_classes)), collapse = ";")
+  } else {
+    values_fn <- function(x) paste(x, collapse = ";")
+  }
+
   oncoprint_df <- variant_data_frame |>
-    filter(!is.na(.data[[gene_column]]) & .data[[gene_column]] != "") |>
-    pivot_wider(id_cols = all_of(id_column), names_from = all_of(gene_column), values_from = all_of(variant_type_column), values_fn = function(x) paste(x, collapse = ";"))
+    pivot_wider(id_cols = all_of(id_column), names_from = all_of(gene_column), values_from = all_of(variant_type_column), values_fn = values_fn)
 
   oncoprint_matrix <- as.matrix(oncoprint_df)
   oncoprint_matrix[is.na(oncoprint_matrix)] <- ""

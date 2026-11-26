@@ -22,11 +22,11 @@ test_that("cvo tables are parsed with clean column names", {
     root <- local_tempdir()
     cvo_obj <- cvo(write_cvo(file.path(root, "S1_CombinedVariantOutput.tsv"), "S1"))
 
-    expect_equal(cvo_obj$gene_amplifications$gene, "MYC")
+    expect_equal(cvo_obj$gene_amplifications$gene, "GENEE")
     expect_equal(cvo_obj$gene_amplifications$fold_change, 2.5)
     expect_equal(nrow(cvo_obj$fusions), 0)
     expect_named(cvo_obj$fusions, c("gene", "details"))
-    expect_equal(cvo_obj$small_variants$gene, c("TP53", "KRAS"))
+    expect_equal(cvo_obj$small_variants$gene, c("GENEA", "GENEB"))
     expect_true(all(c(
         "genomic_position", "reference_call", "alternative_call", "allele_frequency",
         "depth", "p_dot_notation", "consequence_s"
@@ -47,7 +47,7 @@ test_that("cvo handles local app and ctDNA table layouts", {
         "analysis_details", "sequencing_run_details", "tmb", "msi",
         "copy_number_variants", "dna_fusions", "small_variants"
     ))
-    expect_equal(get_gene_amplifications(ctdna_obj)$gene, "MYC")
+    expect_equal(get_gene_amplifications(ctdna_obj)$gene, "GENEE")
     expect_equal(nrow(get_fusions(ctdna_obj)), 0)
 })
 

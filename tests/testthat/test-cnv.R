@@ -6,7 +6,7 @@ test_that("cnv parses a CopyNumberVariants VCF", {
     expect_s3_class(cnv_obj, "data.frame")
     expect_equal(names(cnv_obj)[1], "sample_id")
     expect_equal(cnv_obj$sample_id, "S1")
-    expect_equal(cnv_obj$POS, 127735434)
+    expect_equal(cnv_obj$POS, 5000000)
     expect_equal(cnv_obj$ALT, "<DUP>")
 })
 

@@ -16,7 +16,7 @@ TSO500R offers functionality to:
 * Parse quality control files (`MetricsOutput.tsv`)
 * Process variant analysis outputs (`CombinedVariantOutput.tsv`)
 * Integrate different result types (small variants, amplifications, fusions)
-* Generate basic plots and visualizations
+* Visualize variants, TMB/MSI, copy number changes and QC metrics, including OncoPrints
 * Export data to `RData` objects or DRAGEN samplesheets
 
 ## Installation
@@ -79,6 +79,7 @@ For detailed instructions and examples, see the [documentation](#documentation) 
   - [Accessing TMB and MSI Metrics](#accessing-tmb-and-msi-metrics)
   - [Accessing Small Variants](#accessing-small-variants)
 - [Integration of Data](#integration-of-data)
+- [Filtering and Processing Variants](#filtering-and-processing-variants)
 - [Plotting](#plotting)
 - [Other Convenience Functions](#other-convenience-functions)
 
@@ -110,7 +111,7 @@ tso500_data_dir <- "/path/to/your/TSO500/analysis/output/data/"
 qmo_data <- read_qmo_data(tso500_data_dir, ctdna=TRUE)
 ```
 
-This will produce a list of `combined.quality.metrics.output` objects, which can be further processed and contain all the information as given in the parsed files. Each section in the `CombinedVariantOutput` file can be accessed with standard list indexing. The `combined.quality.metrics.output` object in the last can be accessed via the corresponding file name (without extension). This will therefore probably be `MetricsOutput` in case you read in a metrics file of all samples of a run and will include sample identifiers (`sample1_MetricsOutput`) if you want to read in individual metrics file.
+This will produce a list of `combined.quality.metrics.output` objects, which can be further processed and contain all the information as given in the parsed files. Each section in the `MetricsOutput` file can be accessed with standard list indexing. The `combined.quality.metrics.output` objects in the list can be accessed via the corresponding file name (without extension). This will therefore probably be `MetricsOutput` in case you read in a metrics file of all samples of a run and will include sample identifiers (`sample1_MetricsOutput`) if you want to read in individual metrics files. If files with the same name are read from several subdirectories, the relative file path is used instead (e.g. `run1/MetricsOutput`).
 
 ```r
 # access the header information of a specific MetricsOutput file
@@ -143,7 +144,7 @@ Please refer to the [manual](https://github.com/Boehringer-Ingelheim/TSO500R/tre
 To load all `CombinedVariantOutput.tsv` files of a DRAGEN analysis run in a specified folder, run the following command on the directory containing the files:
 
 ```r
-# load all CombinedVariantOutput.tsv files of a LocalApp run in a specific folder
+# load all CombinedVariantOutput.tsv files in a specific folder
 cvo_data_dir <- "/path/to/your/TSO500/analysis/output/data/"
 cvo_data <- read_cvo_data(cvo_data_dir)
 ```
@@ -151,7 +152,7 @@ cvo_data <- read_cvo_data(cvo_data_dir)
 In case you want to read in data that resulted from a `LocalApp` run, you need to set `local_app=TRUE` due to the (slight) differences between the file formats:
 
 ```r
-# load all CombinedVariantOutput.tsv files in a specific folder
+# load all CombinedVariantOutput.tsv files of a LocalApp run in a specific folder
 cvo_data_dir <- "/path/to/your/TSO500/analysis/output/data/"
 cvo_data <- read_cvo_data(cvo_data_dir, local_app=TRUE)
 ```
@@ -174,7 +175,7 @@ cvo_data <- read_cvo_data(cvo_data_dir, recursive=TRUE, pattern="^Run_2024")
 qmo_data <- read_qmo_data(cvo_data_dir, recursive=TRUE, pattern=glob2rx("*cohortA/*"))
 ```
 
-This will produce a list of `combined.variant.output` objects, which can be further processed and contain all the information as given in the parsed files. Each section in the `CombinedVariantOutput` file can be accessed with standard list indexing. The individual `combined.variant.output` objects in the list can be accessed via the `PairID` as given in the `CombinedVariantOutput.tsv` file.
+This will produce a list of `combined.variant.output` objects, which can be further processed and contain all the information as given in the parsed files. Each section in the `CombinedVariantOutput` file can be accessed with standard list indexing. The individual `combined.variant.output` objects in the list can be accessed via the `PairID` as given in the `CombinedVariantOutput.tsv` file (for ctDNA data or if the `PairID` is missing via the `DNA Sample ID`).
 
 ```r
 # access analysis detail of sample1
@@ -184,7 +185,7 @@ cvo_data$sample1$sequencing_run_details
 cvo_data$sample2$small_variants
 ```
 
-The available sections are the following: `analysis_details`, `sequencing_run_details`, `tmb`, `msi`, `fusions`, `gene_amplifications`, `splice_variants`, and `small_variants`
+The available sections are the following: `analysis_details`, `sequencing_run_details`, `tmb`, `msi`, `gene_amplifications`, `splice_variants`, `fusions`, `exon_level_cnvs` (DRAGEN only), and `small_variants`. For ctDNA data, the copy number and fusion sections are called `copy_number_variants` and `dna_fusions`.
 
 #### Accessing Analysis Details
 
@@ -206,7 +207,7 @@ You can use the following function to extract TMB/MSI data from the list of `com
 tmb_msi_df <- get_metrics_df(cvo_data)
 ```
 
-This will produce a dataframe with TMB/MSI metrics given in `CombinedVariantOutput.tsv` files and the corresponding sample identifiers. The metrics given as columns are the following: `total_tmb`, `coding_region_size_in_megabases`, `number_of_passing_eligible_variants`, `usable_msi_sites`, `total_msi_sites_unstable`, and `percent_unstable_msi_sites`
+This will produce a dataframe with numeric TMB/MSI metrics given in `CombinedVariantOutput.tsv` files and the corresponding sample identifiers. The metrics given as columns are the following: `total_tmb`, `coding_region_size_in_megabases`, `number_of_passing_eligible_variants`, `usable_msi_sites`, `total_msi_sites_unstable`, and `percent_unstable_msi_sites` (for ctDNA data `sum_jsd` instead of the MSI site metrics).
 
 The TSO500 analysis using `LocalApp` or the DRAGEN pipeline also provides additional files with details on the TMB. We also provide parser functions for them.
 
@@ -262,26 +263,22 @@ small_variants_with_amps <- small_variant_df |>
 
 We also provide processing/filtering functions. If you want to do the following filtering steps, please use the function `process_and_filter_small_variant_data` on your data frame with small variants.
 
-- filters for variants that
-  - have a consequence in a pre-defined list
-  - are present with depth > 0
+- filters out variants that
+  - have a consequence in a pre-defined list (see below) or no consequence
+  - have a depth of 0
 - extracts NP ID and protein information from the P Dot-notation column
 - adds columns to faciliate addition of reference data
 
-The following variant consequences are included:
+The following variant consequences are removed:
 
-- frameshift_variant
-- inframe_deletion
-- inframe_insertion
-- missense_variant
-- missense_variant:splice_region_variant
-- splice_acceptor_variant
-- splice_donor_variant
-- splice_donor_variant:intron_variant
-- start_lost
-- stop_gained
-- stop_gained:splice_region_variant
-- stop_lost
+- 3_prime_UTR_variant
+- 5_prime_UTR_variant
+- downstream_gene_variant
+- intron_variant
+- splice_region_variant:intron_variant
+- splice_region_variant:synonymous_variant
+- synonymous_variant
+- upstream_gene_variant
 
 ```r
 # filter small variant data frame as described above
@@ -318,43 +315,63 @@ The other filterting functions that can be applied on your small variant data fr
 - filter_germline_db 
 - filter_germline_proxi
 - filter_for_cosmic_id
-- filter_for_Included_in_TMB
+- filter_for_included_in_tmb
 
 ### Plotting
 
 *TSO500R(eader)* also provides some (basic) plotting functions. The following functions exist in the current version:
 
-- plot allele frequency per variant consequence
-- plot allele frequency kernel density estimate (KDE) per sample
-- plot allele frequeny histogram per sample
+- plot allele frequencies per sample, colored by variant class (optionally one panel per variant class)
+- plot allele frequency against depth per sample
+- plot number of variants per sample and variant class
+- plot TMB and MSI per sample with thresholds
+- plot an overview of the key QC metrics of all QC sections against their limits
+- plot copy number fold changes as gene x sample heatmap
+- OncoPrint of the most frequently altered genes
 
-The basic usage is as follows:
-
-```r
-plot_af_per_variant_consequence(small_variant_df)
-```
-
-You can also add commonly-used theme elements, if you prefer:
+The allele frequency plots mark VAF 0.5 and 1.0, where germline variants cluster. The basic usage is as follows:
 
 ```r
-plot_af_per_variant_consequence(small_variant_df) |>
-  add_common_theme_elements()
+plot_af_per_sample(small_variant_df)
+plot_af_per_sample(small_variant_df, facet_by_class = TRUE)
+plot_af_vs_depth(small_variant_df, depth_threshold = 100)
+plot_variant_classes(small_variant_df)
+
+# overview of the key QC metrics of all QC sections
+plot_qc_overview(qmo_data)
+
+# copy number fold changes, including samples without copy number variants
+plot_cnv_fold_change(read_gene_amplifications(cvo_data), samples = names(cvo_data))
+
+# TMB >= 10 mutations/Mb and MSI >= 20% unstable sites are highlighted by default
+plot_tmb_msi(get_metrics_df(cvo_data))
+
+# alternative for few samples: TMB vs. MSI scatter plot with labelled samples
+plot_tmb_vs_msi(get_metrics_df(cvo_data))
 ```
 
-We also provide functionality for generating basic OncoPrint plots. If you need specific more complex annotations, we recommend to use the OncoPrint functionality directly.
+All plots share the theme `theme_tso500()`, which you can also add to your own ggplots:
 
 ```r
-# prepare matrix based on small variant data frame
-df_for_oncoprint <- prepare_dataframe_for_oncoprint(small_variant_df_filtered, "sample_id", "gene", "consequence_s")
-
-# call function to generate OncoPrint plot
-# alter_list: list with alter_graphics functions for variant types
-# variant_colors: list of defined colors for variant types
-# heatmap_legend: list containing legend specs (title, at, labels)
-plot_onco_print(variant_matrix, "your favorite column title", alter_list, variant_colors, heatmap_legend)
+ggplot2::ggplot(small_variant_df, ggplot2::aes(depth)) +
+  ggplot2::geom_histogram() +
+  theme_tso500()
 ```
 
-Please refer to the [OncoPrint documentation](https://jokergoo.github.io/ComplexHeatmap-reference/book/oncoprint.html)  for details.
+We also provide functionality for generating OncoPrint plots in the style of cBioPortal. By default, missense variants, indels (frameshift and in-frame), amplifications and deletions are shown with fixed colors: copy number changes fill the cell, mutations are drawn as narrower bars on top. The TMB per sample can be added as bar chart on top. If you need more complex annotations, you can pass further arguments to `ComplexHeatmap::oncoPrint()` or use the OncoPrint functionality directly.
+
+```r
+# filter small variants and combine them with gene amplifications/deletions
+small_variant_df_filtered <- process_and_filter_small_variant_data(small_variant_df)
+oncoprint_df <- add_amplification_data(small_variant_df_filtered, read_gene_amplifications(cvo_data))
+variant_matrix <- prepare_dataframe_for_oncoprint(oncoprint_df, variant_type_column = "variant_type")
+
+# plot the 30 most frequently altered genes with TMB on top
+ht <- plot_onco_print(variant_matrix, "your favorite column title", top = 30, tmb = get_metrics_df(cvo_data))
+ComplexHeatmap::draw(ht, heatmap_legend_side = "bottom")
+```
+
+Please refer to the [OncoPrint documentation](https://jokergoo.github.io/ComplexHeatmap-reference/book/oncoprint.html) for details.
 
 ### Other Convenience Functions
 
@@ -363,20 +380,6 @@ If we need to extract the counts of the different variant types from a list of `
 ```r
 # get count data frame on variant type for list of `combined.variant.output` objects
 df_count_data <- get_count_df(cvo_data)
-```
-
-If you want to use your TSO500 data for generating an [OncoPrint](https://jokergoo.github.io/ComplexHeatmap-reference/book/oncoprint.html) plot, you can use the following function to prepare the data accordingly.
-
-```r
-# make sure that your small variant data frame does not have empty fields/ NAs in the needed columns
-# you do not have to use the same function as in this example
-small_variant_df_filtered <- read_small_variants(cvo_data) |>
-  process_and_filter_small_variant_data()
-
-# run function on small variant data frame
-# if the needed columns have the same name as here you do not have to define them explicitly since these are the default values
-# the columns are id (e.g. sample), gene, and variant type 
-df_for_oncoprint <- prepare_dataframe_for_oncoprint(small_variant_df_filtered, "sample_id", "gene", "consequence_s")
 ```
 
 ## Getting Help

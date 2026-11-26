@@ -1,0 +1,191 @@
+#' Plot an overview of the key QC metrics of all QC sections
+#'
+#' @description One figure with a panel per key QC metric and samples as rows. Panels
+#' are grouped by QC section (run, DNA library, small variants and TMB, MSI, CNV, RNA,
+#' expanded metrics). By default, the key metrics are all metrics with an LSL or USL
+#' guideline, i.e. the metrics used for QC pass/fail, plus `extra_metrics`. Run
+#' metrics are shown for every sample of the run, and metrics reported in several
+#' sections are shown once. Limits are drawn as dashed lines and samples outside them
+#' are highlighted. As in [make_qc_table()], a contamination score above its limit
+#' only counts if its p-value is at or below the p-value limit, and the p-value itself
+#' is not flagged.
+#'
+#' @param qmo_data a combined.quality.metrics.output object or a list of them,
+#' e.g. from [read_qmo_data()]
+#' @param extra_metrics metrics without guidelines to show in addition, given with or
+#' without unit (default: total reads and median insert size)
+#' @param metrics metrics to show instead of the defaults, given with or without unit
+#' @param ncol number of panel columns
+#'
+#' @return ggplot object
+#'
+#' @export
+#'
+#' @importFrom ggplot2 ggplot aes geom_point geom_vline scale_colour_manual facet_wrap vars
+#' @importFrom ggplot2 labs theme element_text
+#' @importFrom rlang .data
+plot_qc_overview <- function(qmo_data, extra_metrics = c("TOTAL_PF_READS", "MEDIAN_INSERT_SIZE"),
+                             metrics = NULL, ncol = 4) {
+  if (inherits(qmo_data, "combined.quality.metrics.output")) {
+    qmo_data <- list(qmo_data)
+  }
+  is_qmo <- vapply(qmo_data, inherits, logical(1), "combined.quality.metrics.output")
+  if (!is.list(qmo_data) || length(qmo_data) == 0 || !all(is_qmo)) {
+    stop("`qmo_data` must be a combined.quality.metrics.output object or a list of them, e.g. from read_qmo_data()",
+      call. = FALSE
+    )
+  }
+  runs <- if (is.null(names(qmo_data))) as.character(seq_along(qmo_data)) else names(qmo_data)
+  sections <- list(
+    "DNA library" = get_dna_qc_metrics,
+    "Small variants and TMB" = get_dna_qc_metrics_snvtmb,
+    "MSI" = get_dna_qc_metrics_msi,
+    "CNV" = get_dna_qc_metrics_cnv,
+    "RNA library" = get_rna_qc_metrics,
+    "DNA expanded" = get_dna_expanded_metrics,
+    "RNA expanded" = get_rna_expanded_metrics
+  )
+
+  plot_df <- do.call(rbind, lapply(seq_along(qmo_data), function(i) {
+    run_df <- do.call(rbind, lapply(names(sections), function(section) {
+      qc_df <- sections[[section]](qmo_data[[i]])
+      if (!"sample_id" %in% names(qc_df)) {
+        return(NULL)
+      }
+      section_df <- qc_long_format(qc_df)
+      if (nrow(section_df) == 0) {
+        return(NULL)
+      }
+      section_df$section <- section
+      section_df
+    }))
+    if (is.null(run_df)) {
+      return(NULL)
+    }
+    run_df <- rbind(run_qc_long_format(qmo_data[[i]], unique(run_df$sample_id)), run_df)
+    run_df$run <- runs[i]
+    run_df
+  }))
+  if (is.null(plot_df)) {
+    stop("`qmo_data` contains no numeric QC metrics", call. = FALSE)
+  }
+
+  # metrics reported in several sections (e.g. MEDIAN_EXON_COVERAGE) are kept in the first one
+  plot_df <- plot_df[!duplicated(plot_df[c("run", "sample_id", "metric")]), , drop = FALSE]
+  metric_base <- sub("\\s*\\(.*\\)$", "", plot_df$metric)
+  if (is.null(metrics)) {
+    has_limit <- tapply(!is.na(plot_df$lsl) | !is.na(plot_df$usl), plot_df$metric, any)
+    keep <- plot_df$metric %in% names(has_limit)[has_limit] |
+      plot_df$metric %in% extra_metrics | metric_base %in% extra_metrics
+  } else {
+    keep <- plot_df$metric %in% metrics | metric_base %in% metrics
+  }
+  plot_df <- plot_df[keep, , drop = FALSE]
+  if (nrow(plot_df) == 0) {
+    stop("None of the selected QC metrics are present", call. = FALSE)
+  }
+
+  if (length(runs) > 1 && anyDuplicated(unique(plot_df[c("run", "sample_id")])$sample_id)) {
+    plot_df$sample_id <- paste0(plot_df$run, ": ", plot_df$sample_id)
+  }
+  plot_df$section <- factor(plot_df$section, levels = c("Run", names(sections)))
+  plot_df <- plot_df[order(plot_df$section), , drop = FALSE]
+  plot_df$panel <- paste0(plot_df$section, "\n", plot_df$metric)
+  plot_df$panel <- factor(plot_df$panel, levels = unique(plot_df$panel))
+  plot_df$sample_id <- factor(plot_df$sample_id, levels = rev(unique(plot_df$sample_id)))
+  plot_df$status <- factor(plot_df$status, levels = c("Within limits", "Outside limits"))
+
+  limits_df <- unique(rbind(
+    data.frame(panel = plot_df$panel, limit = plot_df$lsl),
+    data.frame(panel = plot_df$panel, limit = plot_df$usl)
+  ))
+  limits_df <- limits_df[!is.na(limits_df$limit), , drop = FALSE]
+
+  ggplot(plot_df, aes(x = .data$value, y = .data$sample_id, colour = .data$status)) +
+    geom_vline(
+      data = limits_df, aes(xintercept = .data$limit),
+      linetype = "dashed", colour = "grey40", linewidth = 0.4, inherit.aes = FALSE
+    ) +
+    geom_point(size = 2) +
+    facet_wrap(vars(.data$panel), ncol = ncol, scales = "free_x") +
+    scale_colour_manual(values = c("Within limits" = "grey40", "Outside limits" = "#E31A1C"), drop = FALSE) +
+    labs(x = NULL, y = NULL, colour = NULL) +
+    theme_tso500() +
+    theme(strip.text = element_text(face = "plain", hjust = 0, size = 9, lineheight = 1.1))
+}
+
+#' Reshape a QC table into one row per sample and metric with pass/fail status
+#'
+#' @param qc_df QC table with rows `lsl_guideline`, `usl_guideline` and one row per sample
+#' @param id_col column holding the sample identifiers
+#'
+#' @return data frame with columns sample_id, metric, value, lsl, usl, status
+#'
+#' @noRd
+qc_long_format <- function(qc_df, id_col = "sample_id") {
+  p_value_field <- "CONTAMINATION_P_VALUE (NA)"
+  contamination_field <- "CONTAMINATION_SCORE (NA)"
+
+  ids <- as.character(qc_df[[id_col]])
+  samples <- qc_df[!ids %in% c("lsl_guideline", "usl_guideline"), , drop = FALSE]
+  sample_ids <- as.character(samples[[id_col]])
+  metrics <- setdiff(names(qc_df), id_col)
+  get_limit <- function(guideline, metric) {
+    values <- suppressWarnings(as.numeric(qc_df[[metric]][ids == guideline]))
+    if (length(values) == 0) NA_real_ else values[1]
+  }
+
+  long_df <- do.call(rbind, lapply(metrics, function(metric) {
+    data.frame(
+      sample_id = sample_ids,
+      metric = rep(metric, length(sample_ids)),
+      value = suppressWarnings(as.numeric(samples[[metric]])),
+      lsl = rep(get_limit("lsl_guideline", metric), length(sample_ids)),
+      usl = rep(get_limit("usl_guideline", metric), length(sample_ids))
+    )
+  }))
+  if (is.null(long_df)) {
+    return(data.frame(
+      sample_id = character(), metric = character(), value = numeric(),
+      lsl = numeric(), usl = numeric(), status = character()
+    ))
+  }
+  long_df <- long_df[!is.na(long_df$value), , drop = FALSE]
+
+  below <- !is.na(long_df$lsl) & long_df$value < long_df$lsl
+  above <- !is.na(long_df$usl) & long_df$value > long_df$usl
+  if (p_value_field %in% metrics) {
+    is_contamination <- long_df$metric == contamination_field
+    p_values <- suppressWarnings(as.numeric(samples[[p_value_field]]))[match(long_df$sample_id, sample_ids)]
+    significant <- (p_values <= get_limit("usl_guideline", p_value_field)) %in% TRUE
+    above[is_contamination] <- above[is_contamination] & significant[is_contamination]
+  }
+  outside <- (below | above) & long_df$metric != p_value_field
+  long_df$status <- ifelse(outside, "Outside limits", "Within limits")
+  long_df
+}
+
+#' Run QC metrics of a QC object, repeated for every sample of the run
+#'
+#' @param qmo_obj combined.quality.metrics.output object
+#' @param sample_ids samples of the run
+#'
+#' @return data frame in the format of qc_long_format() with section "Run"
+#'
+#' @noRd
+run_qc_long_format <- function(qmo_obj, sample_ids) {
+  run_qc <- get_run_qc_metrics(qmo_obj)
+  if (nrow(run_qc) == 0 || !all(c("metric_uom", "lsl_guideline", "usl_guideline", "value") %in% names(run_qc))) {
+    return(NULL)
+  }
+  qc_df <- as.data.frame(t(run_qc[, c("lsl_guideline", "usl_guideline", "value")]), stringsAsFactors = FALSE)
+  names(qc_df) <- run_qc$metric_uom
+  qc_df <- qc_df[c(1, 2, rep(3, length(sample_ids))), , drop = FALSE]
+  qc_df <- cbind(sample_id = c("lsl_guideline", "usl_guideline", sample_ids), qc_df)
+  run_df <- qc_long_format(qc_df)
+  if (nrow(run_df) == 0) {
+    return(NULL)
+  }
+  run_df$section <- "Run"
+  run_df
+}

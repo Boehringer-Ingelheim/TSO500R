@@ -17,7 +17,8 @@ It is matched against the file path relative to \code{tmb_directory} (e.g. \code
 Use \code{\link[utils:glob2rx]{utils::glob2rx()}} to convert glob patterns.}
 }
 \value{
-A named list of data frame objects
+A data frame with the TMB trace data of all files; header-only files
+contribute no rows
 }
 \description{
 Read in a batch of TMB_trace.tsv files into a list

@@ -62,3 +62,23 @@ test_that("read_tmb_details_data_csv parses tmb.metrics.csv files", {
     expect_equal(tmb_metrics$TMB, 5.5)
     expect_equal(tmb_metrics[["Eligible variants"]], 10)
 })
+
+test_that("read_tmb_trace_data tolerates header-only trace files (#41)", {
+    root <- local_tempdir()
+    writeLines(c("Chromosome\tPosition", "1\t123"), file.path(root, "sample1.tmb.trace.tsv"))
+    writeLines("Chromosome\tPosition", file.path(root, "sample2.tmb.trace.tsv"))
+
+    expect_no_error(tmb_data <- read_tmb_trace_data(root))
+    expect_equal(tmb_data$sample_id, "sample1")
+    expect_equal(tmb_data$Position, 123)
+})
+
+test_that("read_tmb_trace_data combines columns that are empty in single files", {
+    root <- local_tempdir()
+    writeLines(c("Chromosome\tPosition\tVAF", "chr1\t100\tNA"), file.path(root, "s1.tmb.trace.tsv"))
+    writeLines(c("Chromosome\tPosition\tVAF", "chr2\t200\t0.4"), file.path(root, "s2.tmb.trace.tsv"))
+
+    tmb_data <- read_tmb_trace_data(root)
+    expect_equal(tmb_data$VAF, c(NA, 0.4))
+    expect_type(tmb_data$Position, "double")
+})

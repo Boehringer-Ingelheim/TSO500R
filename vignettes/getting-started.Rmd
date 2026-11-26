@@ -57,8 +57,8 @@ filtered_variants <- small_variants |>
 ### 4. Visualize
 
 ```{r}
-plot_af_per_variant_consequence(filtered_variants)
-plot_af_histogram_per_sample(filtered_variants)
+plot_af_per_sample(filtered_variants)
+plot_variant_classes(filtered_variants)
 ```
 
 ## Next Steps

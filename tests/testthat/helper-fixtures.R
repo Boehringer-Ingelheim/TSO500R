@@ -1,4 +1,5 @@
 # Synthetic TSO500 output files, shaped after what the parsers expect.
+# All genes, positions, accessions and sequences are made up.
 
 # writeBin avoids CRLF translation on Windows; `eol` lets sample sheets use CRLF on purpose.
 write_lines_raw <- function(lines, path, eol = "\n") {
@@ -21,7 +22,7 @@ ctdna_cvo_tables <- c("Copy Number Variants", "DNA Fusions", "Small Variants")
 cvo_table_section <- function(name) {
     body <- switch(name,
         "Gene Amplifications" = ,
-        "Copy Number Variants" = c("Gene\tFold Change\t", "MYC\t2.5\t"),
+        "Copy Number Variants" = c("Gene\tFold Change\t", "GENEE\t2.5\t"),
         "Small Variants" = c(
             paste(
                 "Gene", "Chromosome", "Genomic Position", "Reference Call", "Alternative Call",
@@ -29,8 +30,8 @@ cvo_table_section <- function(name) {
                 "Affected Exon(s)",
                 sep = "\t"
             ),
-            "TP53\tchr17\t7674220\tC\tT\t0.25\t500\tNP_000537.3:p.(Arg248Gln)\tNM_000546.6:c.743G>A\tmissense_variant\t7/11",
-            "KRAS\tchr12\t25245350\tC\tA\t0.1\t300\tNP_004976.2:p.(Gly12Val)\tNM_004985.5:c.35G>T\tmissense_variant\t2/5"
+            "GENEA\tchr1\t1000100\tC\tT\t0.25\t500\tNP_FAKE01.1:p.(Ala10Gly)\tNM_FAKE01.1:c.29C>G\tmissense_variant\t2/5",
+            "GENEB\tchr2\t2000200\tG\tA\t0.1\t300\tNP_FAKE02.1:p.(Leu20Pro)\tNM_FAKE02.1:c.59T>C\tmissense_variant\t3/7"
         ),
         c("Gene\tDetails\t", "NA\t\t")
     )
@@ -109,12 +110,12 @@ write_qmo <- function(path) {
 write_cnv_vcf <- function(path, sample_id) {
     lines <- c(
         "##fileformat=VCFv4.2",
-        "##contig=<ID=chr8,length=145138636>",
+        "##contig=<ID=chr1,length=10000000>",
         "##INFO=<ID=END,Number=1,Type=Integer,Description=\"End position\">",
         "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"Genotype\">",
         "##FORMAT=<ID=SM,Number=1,Type=Float,Description=\"Fold change\">",
         paste("#CHROM", "POS", "ID", "REF", "ALT", "QUAL", "FILTER", "INFO", "FORMAT", sample_id, sep = "\t"),
-        "chr8\t127735434\tDRAGEN:GAIN:chr8:127735434-127742951\tN\t<DUP>\t.\tPASS\tEND=127742951\tGT:SM\t./1:2.5"
+        "chr1\t5000000\tDRAGEN:GAIN:chr1:5000000-5010000\tN\t<DUP>\t.\tPASS\tEND=5010000\tGT:SM\t./1:2.5"
     )
     write_lines_raw(lines, path)
 }
@@ -131,12 +132,12 @@ write_samplesheet <- function(path, eol = "\r\n") {
         ",,,,,,,,",
         "[Settings],,,,,,,,",
         "AdapterBehavior,trim,,,,,,,",
-        "OverrideCycles,U7N1Y93,,,,,,,",
+        "OverrideCycles,Y101;I10;I10;Y101,,,,,,,",
         ",,,,,,,,",
         "[Data],,,,,,,,",
         "Sample_ID,Sample_Name,Sample_Plate,Sample_Well,Index_ID,index,index2,Sample_Type,Pat_ID",
-        "S1,S1,,,UDP0001,ATGTTGTTGG,TCATAGATTG,DNA,P1",
-        "S2,S2,,,UDP0002,GCACCACCAA,ATCAGTACCA,DNA,P2"
+        "S1,S1,,,IDX01,AAAACCCCGG,TTTTGGGGAA,DNA,P1",
+        "S2,S2,,,IDX02,CCCCTTTTAA,GGGGAAAACC,DNA,P2"
     )
     write_lines_raw(lines, path, eol = eol)
 }

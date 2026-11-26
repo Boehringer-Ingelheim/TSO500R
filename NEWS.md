@@ -1,4 +1,4 @@
-# TSO500R (development version)
+# TSO500R 0.3.0
 
 ## Breaking changes
 - TMB and MSI values parsed from `CombinedVariantOutput.tsv` (e.g. `total_tmb`,
@@ -6,6 +6,18 @@
   also in `get_metrics_df()`.
 - `sample_id` of CNV data (`cnv()`, `read_cnv_data()`, `summarize_cnv_data()`) no longer
   contains the file suffix for DRAGEN-style `*.cnv.vcf` files (e.g. `S1` instead of `S1.cnv.vcf`).
+- `prepare_dataframe_for_oncoprint()` converts consequences to variant classes by default
+  and keeps only `Missense`, `InDel` (frameshift and in-frame indels), `Amplification` and
+  `Deletion` (argument `classes`); use `classes = NULL` for all classes or
+  `classify = FALSE` for the previous behaviour.
+- `plot_onco_print()`: `alter_list`, `variant_colors` and `heatmap_legend` are optional,
+  `top` defaults to 30 genes, and the `*_annotation` arguments were replaced by `...`
+  (passed to `ComplexHeatmap::oncoPrint()`).
+- Plotting functions were reworked:
+  - `plot_af_per_variant_consequence()`, `plot_af_histogram()` and `plot_af_density()` were
+    removed; use `plot_af_per_sample()` (optionally `facet_by_class = TRUE`) instead.
+  - `add_common_theme_elements()` was removed; all plots use the new `theme_tso500()`.
+- Requires ggplot2 >= 3.4.0.
 
 ## New features
 - All directory readers (`read_cvo_data()`, `read_qmo_data()`, `read_cnv_data()`,
@@ -17,8 +29,30 @@
   use `utils::glob2rx()` for glob patterns.
 - `read_qmo_data()` and `read_cnv_data()` name list elements by relative file path
   if file names are not unique (e.g. when reading recursively).
+- New `theme_tso500()`: minimal theme without strip backgrounds, used by all plots.
+- New `plot_af_per_sample()`: allele frequencies per sample colored by variant class,
+  optionally one panel per class, with reference lines at VAF 0.5 and 1.0.
+- New `plot_af_vs_depth()`: allele frequency vs. depth per sample, colored by variant class.
+- New `plot_tmb_msi()`: TMB and MSI per sample, highlighting samples at or above
+  configurable thresholds.
+- New `plot_tmb_vs_msi()`: TMB vs. MSI scatter plot with cutoff lines and sample labels
+  (placed with ggrepel if installed).
+- New `plot_variant_classes()`: number or share of variants per sample and variant class.
+- New `plot_qc_overview()`: key QC metrics (all metrics with guidelines plus selected
+  extra metrics) of all QC sections and runs in one figure, flagging samples outside
+  the limits with the same rules as `make_qc_table()`.
+- New `plot_cnv_fold_change()`: gene x sample heatmap of copy number fold changes.
+- New `classify_variant_consequences()` and `variant_class_colors()`: consequences are
+  mapped to variant classes by their most severe term, with fixed colors.
+- `plot_onco_print()` uses these colors by default and follows the cBioPortal style:
+  copy number alterations as full cells with mutations as narrower bars on top,
+  gene names in italics and label font sizes adapted to the number of genes and samples.
+  The new argument `tmb` adds the TMB per sample as bar chart on top.
+- Plot functions check for required columns and report missing ones.
 
 ## Bug fixes
+- `read_tmb_trace_data()` no longer fails if a trace file contains only a header or a
+  column is empty in some files; column types are determined on the combined data ([#41](https://github.com/Boehringer-Ingelheim/TSO500R/issues/41)).
 - `tmb.variant.output` and `combined.cnv.output` objects keep their data frame
   class, so `get_tmb_data()` and other data frame operations work.
 - `parse_illumina_samplesheet()` supports sample sheets with LF line endings.
@@ -27,6 +61,20 @@
 - `prepare_dataframe_for_oncoprint()` skips variants without gene (e.g. intergenic
   variants), which previously caused an error, and returns a gene x sample matrix
   also for a single gene or sample.
+- `plot_onco_print()` handles `top` larger than the number of genes, `top = 1` and
+  single-sample matrices.
+- `sample_id` in `get_metrics_df()`, `get_analysis_details_df()`,
+  `get_sequencing_run_details_df()` and `get_count_df()` is no longer a named vector.
+- `generate_dragen_samplesheet()` ends the written file with a newline.
+- Deprecation warnings from tidyselect (`.data$` in selections, predicates without
+  `where()`) and ggplot2 (`size` instead of `linewidth`) no longer occur.
+
+## Internal changes
+- New test suite based on testthat with synthetic TSO500 output files.
+- New dependencies: `tidyselect`, `grid`, `grDevices` and `stats` (Imports),
+  `ggrepel` and `withr` (Suggests).
+- Plotting code is split into topic files (`R/plot-*.R`).
+
 
 # TSO500R 0.2.0 "Bubo Scandiacus"
 
