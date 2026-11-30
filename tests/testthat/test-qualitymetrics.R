@@ -31,6 +31,16 @@ test_that("qualitymetrics accepts 'Run Metrics' as run qc metrics section title"
     expect_equal(get_run_qc_metrics(qmo_obj)$value, 95.5)
 })
 
+test_that("QMO tables convert TRUE/FALSE and numbers, but keep T/F as text", {
+    status <- handle_empty_qmo_table_values("\tS1\tS2\nCOMPLETED_ALL_STEPS\tTRUE\tFALSE")
+    expect_equal(status$s1, TRUE)
+
+    metrics <- handle_empty_qmo_table_values("Metric (UOM)\tS1\tS2\nA (Count)\t1.5\tT")
+    expect_equal(metrics$metric_uom, "A (Count)")
+    expect_equal(metrics$s1, 1.5)
+    expect_equal(metrics$s2, "T")
+})
+
 test_that("run qc metrics and analysis status are extracted", {
     root <- local_tempdir()
     qmo_obj <- qualitymetrics(write_qmo(file.path(root, "MetricsOutput.tsv")))

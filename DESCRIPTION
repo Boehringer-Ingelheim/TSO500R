@@ -27,7 +27,7 @@ Encoding: UTF-8
 LazyData: true
 Roxygen: list(markdown = TRUE)
 Depends:
-    R (>= 4.0.0)
+    R (>= 4.1.0)
 Imports:
     ComplexHeatmap,
     dplyr (>= 1.0.0),

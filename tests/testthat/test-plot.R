@@ -184,6 +184,12 @@ test_that("qc_long_format flags samples outside limits like make_qc_table", {
     expect_equal(nrow(qc_long_format(data.frame(sample_id = "s1", metric = "a"))), 0)
 })
 
+test_that("make_qc_table handles contamination metrics for several samples", {
+    expect_no_error(tbl <- make_qc_table(qc_metrics_df()))
+    expect_no_error(gt::as_raw_html(tbl))
+    expect_equal(unname(tbl[["_data"]]$n_failed), c(NA, 0, 1, 1))
+})
+
 test_that("plot_cnv_fold_change shows a gene x sample heatmap on a log2 scale", {
     amplifications <- data.frame(
         sample_id = c("S1", "S2", "S2"),

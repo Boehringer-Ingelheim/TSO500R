@@ -96,6 +96,35 @@ test_that("read_cvo_data falls back to DNA sample ID if pair ID is missing", {
     expect_named(read_cvo_data(root), c("S1", "S2-DNA"))
 })
 
+test_that("getters use the same sample_id as read_cvo_data", {
+    root <- local_tempdir()
+    write_cvo(file.path(root, "S1_CombinedVariantOutput.tsv"), "NA", dna_sample_id = "S1-DNA")
+    cvo_data <- read_cvo_data(root)
+
+    expect_named(cvo_data, "S1-DNA")
+    expect_equal(unique(read_small_variants(cvo_data)$sample_id), "S1-DNA")
+    expect_equal(get_metrics_df(cvo_data)$sample_id, "S1-DNA")
+    expect_equal(get_analysis_details_df(cvo_data)$sample_id, "S1-DNA")
+    expect_equal(get_count_df(cvo_data)$sample_id, "S1-DNA")
+
+    ctdna_root <- local_tempdir()
+    write_cvo(file.path(ctdna_root, "S2_CombinedVariantOutput.tsv"), "S2", ctdna_cvo_tables)
+    ctdna_data <- read_cvo_data(ctdna_root, ctdna = TRUE)
+    expect_equal(unique(read_small_variants(ctdna_data)$sample_id), "S2-DNA")
+    expect_equal(get_gene_amplifications(ctdna_data[[1]])$sample_id, "S2-DNA")
+})
+
+test_that("CVO tables keep T/F calls as text and tolerate quotes", {
+    tbl <- handle_empty_cvo_table_values(
+        "Gene\tReference Call\tAlternative Call\tNote\nGENEA\tT\tF\t5' end\nGENEB\tT\tTRUE\t#1"
+    )
+
+    expect_equal(tbl$reference_call, c("T", "T"))
+    expect_equal(tbl$alternative_call, c("F", "TRUE"))
+    expect_equal(tbl$note, c("5' end", "#1"))
+    expect_equal(nrow(tbl), 2)
+})
+
 test_that("summary helpers combine data across samples", {
     root <- local_tempdir()
     write_cvo(file.path(root, "S1_CombinedVariantOutput.tsv"), "S1")

@@ -123,14 +123,23 @@ read_cvo_data <- function(cvo_directory, local_app = FALSE, ctdna = FALSE, recur
     pattern = pattern
   )
   cvo_data <- map(cvo_files, cvo, local_app, ctdna)
-  names(cvo_data) <- map_chr(cvo_data, function(x) {
-    id <- x$analysis_details$pair_id
-    if (ctdna || is.null(id) || is.na(id)) {
-      id <- x$analysis_details$dna_sample_id
-    }
-    as.character(id)
-  })
+  names(cvo_data) <- map_chr(cvo_data, cvo_sample_id)
   cvo_data
+}
+
+#' Sample ID of a combined.variant.output object
+#'
+#' @param cvo_obj combined.variant.output object
+#'
+#' @return the Pair ID, or the DNA Sample ID for ctDNA data or if the Pair ID is missing
+#'
+#' @noRd
+cvo_sample_id <- function(cvo_obj) {
+  id <- cvo_obj$analysis_details$pair_id
+  if (is.null(id) || is.na(id) || "copy_number_variants" %in% names(cvo_obj)) {
+    id <- cvo_obj$analysis_details$dna_sample_id
+  }
+  as.character(id)
 }
 
 #' Extract small variants from combined.variant.output object and
@@ -203,10 +212,7 @@ get_small_variants.combined.variant.output <- function(cvo_obj, ...) {
       small_variant_df <- data.frame()
     } else {
       small_variant_df <- cvo_obj$small_variants |>
-        mutate(sample_id = ifelse(is.null(cvo_obj$analysis_details$pair_id),
-          cvo_obj$analysis_details$dna_sample_id,
-          cvo_obj$analysis_details$pair_id
-        )) |>
+        mutate(sample_id = cvo_sample_id(cvo_obj)) |>
         select("sample_id", everything())
     }
   )
@@ -237,10 +243,7 @@ get_gene_amplifications.combined.variant.output <- function(cvo_obj, ...) {
       }
 
       gene_amplification_df <- gene_amplification_df |>
-        mutate(sample_id = ifelse(is.null(cvo_obj$analysis_details$pair_id),
-          cvo_obj$analysis_details$dna_sample_id,
-          cvo_obj$analysis_details$pair_id
-        )) |>
+        mutate(sample_id = cvo_sample_id(cvo_obj)) |>
         select("sample_id", everything())
     }
   )
@@ -265,10 +268,7 @@ get_splice_variants.combined.variant.output <- function(cvo_obj, ...) {
       splice_variant_df <- data.frame()
     } else {
       splice_variant_df <- cvo_obj$splice_variants |>
-        mutate(sample_id = ifelse(is.null(cvo_obj$analysis_details$pair_id),
-          cvo_obj$analysis_details$dna_sample_id,
-          cvo_obj$analysis_details$pair_id
-        )) |>
+        mutate(sample_id = cvo_sample_id(cvo_obj)) |>
         select("sample_id", everything())
     }
   )
@@ -299,10 +299,7 @@ get_fusions.combined.variant.output <- function(cvo_obj, ...) {
       }
 
       fusion_df <- fusion_df |>
-        mutate(sample_id = ifelse(is.null(cvo_obj$analysis_details$pair_id),
-          cvo_obj$analysis_details$dna_sample_id,
-          cvo_obj$analysis_details$pair_id
-        )) |>
+        mutate(sample_id = cvo_sample_id(cvo_obj)) |>
         select("sample_id", everything())
     }
   )
@@ -377,20 +374,16 @@ parse_cvo_table <- function(table_string) {
 #' @keywords internal
 #'
 #' @importFrom stringr str_detect str_replace str_length
-#' @importFrom utils read.table
-#' @importFrom janitor clean_names
 handle_empty_cvo_table_values <- function(intermediate_tbl) {
   if (str_detect(string = intermediate_tbl, pattern = "\\nNA$")) {
     cleaned_string <- str_replace(intermediate_tbl, "\\nNA", "")
     if (str_length(cleaned_string) > 0) {
-      df <- read.table(text = cleaned_string, sep = "\t", header = TRUE, fill = TRUE)
-      clean_names(df)
+      read_tso500_table(cleaned_string)
     } else {
       NA
     }
   } else {
-    to_clean <- read.table(text = intermediate_tbl, sep = "\t", header = TRUE, fill = TRUE)
-    clean_names(to_clean)
+    read_tso500_table(intermediate_tbl)
   }
 }
 

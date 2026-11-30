@@ -523,14 +523,11 @@ parse_qmo_table <- function(table_string) {
 #' @return data.frame
 #'
 #' @importFrom stringr str_detect
-#' @importFrom utils read.table
-#' @importFrom janitor clean_names
 handle_empty_qmo_table_values <- function(intermediate_tbl) {
   if (str_detect(string = intermediate_tbl, pattern = "\\nNA$")) {
     NA
   } else {
-    to_clean <- read.table(text = intermediate_tbl, sep = "\t", header = TRUE, fill = TRUE)
-    clean_names(to_clean)
+    read_tso500_table(intermediate_tbl)
   }
 }
 
@@ -623,23 +620,19 @@ make_qc_table <- function(qc_df, id_col = "sample_id", group_name = "samples") {
         columns = metric,
         rows = .data$group == group_name,
         fn = \(x) {
-          p_value_available <- p_value_field %in% metrics
-          if (p_value_available) {
-            case_when(
-              metric == p_value_field ~ "white",
-              (p_value_available && metric == contamination_field && (x > usl[[metric]] &&
-                run_metrics_df[[p_value_field]] <= usl[[p_value_field]])) ~ "#F5CDB9",
-              (metric != contamination_field && x < lsl[[metric]]) ~ "#D2F2F7",
-              (metric != contamination_field && x > usl[[metric]]) ~ "#F5CDB9",
-              .default = "white"
-            )
-          } else {
-            case_when(
-              x < lsl[[metric]] ~ "#D2F2F7",
-              x > usl[[metric]] ~ "#F5CDB9",
-              .default = "white"
-            )
+          if (metric == p_value_field) {
+            return(rep("white", length(x)))
           }
+          # a high contamination score only counts if its p-value is significant
+          above <- x > usl[[metric]]
+          if (metric == contamination_field && p_value_field %in% metrics) {
+            above <- above & run_metrics_df[[p_value_field]] <= usl[[p_value_field]]
+          }
+          case_when(
+            x < lsl[[metric]] ~ "#D2F2F7",
+            above ~ "#F5CDB9",
+            .default = "white"
+          )
         }
       )
   }

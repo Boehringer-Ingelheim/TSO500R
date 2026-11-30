@@ -55,6 +55,18 @@
 - Plot functions check for required columns and report missing ones.
 
 ## Bug fixes
+- Requires R >= 4.1.0; the package uses the native pipe `|>` and `\(x)` lambdas.
+- Tables in `CombinedVariantOutput.tsv` and `MetricsOutput.tsv` keep columns containing
+  only `T`/`F` (e.g. reference or alternative calls) as text instead of converting them to
+  logical, and quotes or `#` in fields no longer break parsing.
+- `make_qc_table()` no longer fails on R >= 4.3 if contamination metrics are present for
+  more than one sample; contamination scores below the lower limit are now highlighted
+  like other metrics.
+- `get_small_variants()`, `get_gene_amplifications()`, `get_splice_variants()`,
+  `get_fusions()`, `get_metrics_df()`, `get_analysis_details_df()`,
+  `get_sequencing_run_details_df()` and `get_count_df()` use the same `sample_id` as the
+  names of `read_cvo_data()`: the Pair ID, or the DNA Sample ID for ctDNA data or if the
+  Pair ID is `NA` (previously `NA`).
 - `read_tmb_trace_data()` no longer fails if a trace file contains only a header or a
   column is empty in some files; column types are determined on the combined data ([#41](https://github.com/Boehringer-Ingelheim/TSO500R/issues/41)).
 - `tmb.variant.output` and `combined.cnv.output` objects keep their data frame

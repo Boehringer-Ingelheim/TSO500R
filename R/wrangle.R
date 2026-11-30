@@ -576,10 +576,7 @@ get_metrics_df <- function(cvo_data) {
   msi_df <- extract_metrics(cvo_data, category = "msi")
 
   metrics_df <- bind_cols(tmb_df, msi_df) |>
-    mutate(sample_id = map_chr(unname(cvo_data), ~ ifelse(is.null(.x$analysis_details$pair_id),
-      .x$analysis_details$dna_sample_id,
-      .x$analysis_details$pair_id
-    ))) |>
+    mutate(sample_id = map_chr(unname(cvo_data), cvo_sample_id)) |>
     select("sample_id", everything())
   metrics_df
 }
@@ -600,10 +597,7 @@ get_metrics_df <- function(cvo_data) {
 get_analysis_details_df <- function(cvo_data) {
   analysis_details <- extract_metrics(cvo_data, category = "analysis_details")
   analysis_details_df <- analysis_details |>
-    mutate(sample_id = map_chr(unname(cvo_data), ~ ifelse(is.null(.x$analysis_details$pair_id),
-      .x$analysis_details$dna_sample_id,
-      .x$analysis_details$pair_id
-    ))) |>
+    mutate(sample_id = map_chr(unname(cvo_data), cvo_sample_id)) |>
     select("sample_id", everything())
   analysis_details_df
 }
@@ -624,10 +618,7 @@ get_analysis_details_df <- function(cvo_data) {
 get_sequencing_run_details_df <- function(cvo_data) {
   sequencing_run_details <- extract_metrics(cvo_data, category = "sequencing_run_details")
   sequencing_run_details_df <- sequencing_run_details |>
-    mutate(sample_id = map_chr(unname(cvo_data), ~ ifelse(is.null(.x$analysis_details$pair_id),
-      .x$analysis_details$dna_sample_id,
-      .x$analysis_details$pair_id
-    ))) |>
+    mutate(sample_id = map_chr(unname(cvo_data), cvo_sample_id)) |>
     select("sample_id", everything())
   sequencing_run_details_df
 }
@@ -673,10 +664,7 @@ get_count_df <- function(cvo_data) {
   # most of the following steps are taken to make sure that we get numbers for all samples and
   # variant types
   default_df <- extract_metrics(cvo_data, category = "sequencing_run_details") |>
-    mutate(sample_id = map_chr(unname(cvo_data), ~ ifelse(is.null(.x$analysis_details$pair_id),
-      .x$analysis_details$dna_sample_id,
-      .x$analysis_details$pair_id
-    ))) |>
+    mutate(sample_id = map_chr(unname(cvo_data), cvo_sample_id)) |>
     select("sample_id") |>
     add_column(number_of_amplifications = NA) |>
     add_column(number_of_small_variants = NA) |>

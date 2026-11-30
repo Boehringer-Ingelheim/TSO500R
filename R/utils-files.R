@@ -49,6 +49,30 @@ name_tso500_files <- function(files, directory, ext_pattern) {
   ids
 }
 
+#' Read a tab-separated table of a TSO500 output file section
+#'
+#' Unlike plain `read.table()`, columns containing only `T`/`F` (e.g. reference calls)
+#' stay text, and quotes or `#` in fields are kept as they are.
+#'
+#' @param text the table as string, including the header line
+#'
+#' @return data frame with cleaned column names
+#'
+#' @importFrom utils read.table type.convert
+#' @importFrom janitor clean_names
+#' @noRd
+read_tso500_table <- function(text) {
+  df <- read.table(
+    text = text, sep = "\t", header = TRUE, fill = TRUE,
+    colClasses = "character", quote = "", comment.char = ""
+  )
+  df[] <- lapply(df, function(x) {
+    converted <- type.convert(x, as.is = TRUE)
+    if (is.logical(converted) && any(x %in% c("T", "F"))) x else converted
+  })
+  clean_names(df)
+}
+
 #' Check that the sections of a TSO500 output file were parsed under the right names
 #'
 #' @param element_names names assigned to the parsed sections (`NA` for unexpected sections)
