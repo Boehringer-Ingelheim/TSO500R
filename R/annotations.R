@@ -12,5 +12,5 @@
 read_annotation_data <- function(annotation_data_path, sheet_names) {
   annotations <- map(sheet_names, ~ read_excel(annotation_data_path, sheet = .x) |> clean_names())
   names(annotations) <- sheet_names
-  return(annotations)
+  annotations
 }

@@ -33,7 +33,7 @@ new_cnv_output <- function(cnv_file_path, local_app = FALSE) {
     select(-"file") |>
     relocate("sample_id")
 
-  return(structure(cnv_data, class = c("combined.cnv.output", class(cnv_data))))
+  structure(cnv_data, class = c("combined.cnv.output", class(cnv_data)))
 }
 
 #' Read in a batch of *CopyNumberVariants.vcf files into a list of CNV objects

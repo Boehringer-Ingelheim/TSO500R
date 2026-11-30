@@ -14,7 +14,7 @@ read_small_variants <- function(cvo_list) {
   small_variants <- map(cvo_list, get_small_variants) |>
     bind_rows()
 
-  return(small_variants)
+  small_variants
 }
 
 #' Read in a list of combined.variant.output objects
@@ -33,7 +33,7 @@ read_gene_amplifications <- function(cvo_list) {
   gene_amplifications <- map(cvo_list, get_gene_amplifications) |>
     bind_rows()
 
-  return(gene_amplifications)
+  gene_amplifications
 }
 
 #' Read in a list of combined.variant.output objects
@@ -52,7 +52,7 @@ read_fusions <- function(cvo_list) {
   fusions <- map(cvo_list, get_fusions) |>
     bind_rows()
 
-  return(fusions)
+  fusions
 }
 
 #' Read in a list of combined.variant.output objects
@@ -71,7 +71,7 @@ read_splice_variants <- function(cvo_list) {
   splice_variants <- map(cvo_list, get_splice_variants) |>
     bind_rows()
 
-  return(splice_variants)
+  splice_variants
 }
 
 #' Read in a list of combined.quality.metrics.output objects
@@ -90,7 +90,7 @@ read_run_qc_metrics <- function(qmo_list) {
   run_qc_metrics <- map(qmo_list, get_run_qc_metrics) |>
     bind_rows()
 
-  return(run_qc_metrics)
+  run_qc_metrics
 }
 
 #' Read in a list of combined.quality.metrics.output objects
@@ -109,7 +109,7 @@ read_analysis_status <- function(qmo_list) {
   analysis_status <- map(qmo_list, get_analysis_status) |>
     bind_rows()
 
-  return(analysis_status)
+  analysis_status
 }
 
 #' Read in a list of combined.quality.metrics.output objects
@@ -128,7 +128,7 @@ read_dna_qc_metrics <- function(qmo_list) {
   dna_qc_metrics <- map(qmo_list, get_dna_qc_metrics) |>
     bind_rows()
 
-  return(dna_qc_metrics)
+  dna_qc_metrics
 }
 
 #' Read in a list of combined.quality.metrics.output objects
@@ -147,7 +147,7 @@ read_dna_qc_metrics_snvtmb <- function(qmo_list) {
   dna_qc_metrics_snvtmb <- map(qmo_list, get_dna_qc_metrics_snvtmb) |>
     bind_rows()
 
-  return(dna_qc_metrics_snvtmb)
+  dna_qc_metrics_snvtmb
 }
 
 #' Read in a list of combined.quality.metrics.output objects
@@ -166,7 +166,7 @@ read_dna_qc_metrics_msi <- function(qmo_list) {
   dna_qc_metrics_msi <- map(qmo_list, get_dna_qc_metrics_msi) |>
     bind_rows()
 
-  return(dna_qc_metrics_msi)
+  dna_qc_metrics_msi
 }
 
 #' Read in a list of combined.quality.metrics.output objects
@@ -185,7 +185,7 @@ read_dna_qc_metrics_cnv <- function(qmo_list) {
   dna_qc_metrics_cnv <- map(qmo_list, get_dna_qc_metrics_cnv) |>
     bind_rows()
 
-  return(dna_qc_metrics_cnv)
+  dna_qc_metrics_cnv
 }
 
 #' Read in a list of combined.quality.metrics.output objects
@@ -204,7 +204,7 @@ read_dna_expanded_metrics <- function(qmo_list) {
   dna_expanded_metrics <- map(qmo_list, get_dna_expanded_metrics) |>
     bind_rows()
 
-  return(dna_expanded_metrics)
+  dna_expanded_metrics
 }
 
 #' Read in a list of combined.quality.metrics.output objects
@@ -223,7 +223,7 @@ read_rna_qc_metrics <- function(qmo_list) {
   rna_qc_metrics <- map(qmo_list, get_rna_qc_metrics) |>
     bind_rows()
 
-  return(rna_qc_metrics)
+  rna_qc_metrics
 }
 
 #' Read in a list of combined.quality.metrics.output objects
@@ -241,7 +241,7 @@ read_rna_expanded_metrics <- function(qmo_list) {
   rna_expanded_metrics <- map(qmo_list, get_rna_expanded_metrics) |>
     bind_rows()
 
-  return(rna_expanded_metrics)
+  rna_expanded_metrics
 }
 
 #' Parse VCF files for a provided path and construct data frame.
@@ -329,7 +329,7 @@ process_and_filter_small_variant_data <- function(small_variant_df) {
     parse_p_dot_notation() |>
     update_annotation_join_columns()
 
-  return(updated_df)
+  updated_df
 }
 
 #' Filters variant data for variant consequences. Removes
@@ -349,7 +349,7 @@ process_and_filter_small_variant_data <- function(small_variant_df) {
 filter_consequences <- function(variant_df, consequences, type_column = "consequence_s") {
   filtered_df <- variant_df |>
     filter(!((.data[[type_column]] %in% consequences) | is.na(.data[[type_column]]) | .data[[type_column]] == ""))
-  return(filtered_df)
+  filtered_df
 }
 
 #' Filters for variant data for variant consequences. Keeps
@@ -367,7 +367,7 @@ filter_consequences <- function(variant_df, consequences, type_column = "consequ
 keep_consequences <- function(variant_df, consequences, type_column = "consequence_s") {
   filtered_df <- variant_df |>
     filter(.data[[type_column]] %in% consequences)
-  return(filtered_df)
+  filtered_df
 }
 
 #' Helper function to filter small variant data according
@@ -384,7 +384,7 @@ keep_consequences <- function(variant_df, consequences, type_column = "consequen
 #' @importFrom rlang .data
 filter_depth <- function(small_variant_df, depth_limit = 0) {
   filtered_df <- filter(small_variant_df, .data$depth > depth_limit)
-  return(filtered_df)
+  filtered_df
 }
 
 #' Helper function to filter small variant data according
@@ -400,7 +400,7 @@ filter_depth <- function(small_variant_df, depth_limit = 0) {
 #' @importFrom rlang .data
 filter_germline_db <- function(small_variant_df) {
   filtered_df <- filter(small_variant_df, !.data$GermlineFilterDatabase)
-  return(filtered_df)
+  filtered_df
 }
 
 #' Helper function to filter small variant data according
@@ -416,7 +416,7 @@ filter_germline_db <- function(small_variant_df) {
 #' @importFrom rlang .data
 filter_germline_proxi <- function(small_variant_df) {
   filtered_df <- filter(small_variant_df, !.data$GermlineFilterProxi)
-  return(filtered_df)
+  filtered_df
 }
 
 #' Helper function to filter small variant data and keep
@@ -432,7 +432,7 @@ filter_germline_proxi <- function(small_variant_df) {
 #' @importFrom rlang .data
 filter_for_cosmic_id <- function(small_variant_df) {
   filtered_df <- filter(small_variant_df, !is.na(.data$CosmicIDs))
-  return(filtered_df)
+  filtered_df
 }
 
 #' Helper function to filter small variant data and keep
@@ -448,7 +448,7 @@ filter_for_cosmic_id <- function(small_variant_df) {
 #' @importFrom rlang .data
 filter_for_included_in_tmb <- function(small_variant_df) {
   filtered_df <- filter(small_variant_df, .data$IncludedInTMBNumerator)
-  return(filtered_df)
+  filtered_df
 }
 
 #' Parses P-Dot notation column, splitting it into distinct NP ID and
@@ -485,7 +485,7 @@ update_annotation_join_columns <- function(small_variant_df) {
       protein = paste(.data$gene, .data$protein, sep = "_"),
       coord_id = paste(.data$chromosome, .data$genomic_position, sep = "_")
     )
-  return(mutated_df)
+  mutated_df
 }
 
 #' Adds GEL annotation data to small variant data
@@ -502,7 +502,7 @@ add_annotation_data <- function(small_variant_df, annotation_data_list) {
   key_order <- c("protein", "coord_id", "gene", "gene", "gene", "gene", "gene")
   to_join <- c(list(small_variant_df), annotation_data_list)
   joined_data <- reduce2(.x = to_join, .y = key_order, .f = left_join)
-  return(joined_data)
+  joined_data
 }
 
 #' Adds information from TMB trace table to small variant data
@@ -518,7 +518,7 @@ add_annotation_data <- function(small_variant_df, annotation_data_list) {
 add_tmb_variant_data <- function(small_variant_df, tmb_variant_df) {
   joined_data <- small_variant_df |>
     left_join(tmb_variant_df, by = c("sample_id", "chromosome" = "Chromosome", "genomic_position" = "Position", "reference_call" = "RefCall", "alternative_call" = "AltCall"))
-  return(joined_data)
+  joined_data
 }
 
 #' Adds amplifications to small variant data,
@@ -541,7 +541,7 @@ add_amplification_data <- function(small_variant_df, amplification_df) {
   joined_data <- small_variant_df |>
     rename(variant_type = "consequence_s") |>
     bind_rows(prepared_amplification_df)
-  return(joined_data)
+  joined_data
 }
 
 #' Helper function to extract TMB/MSI metrics from
@@ -555,7 +555,7 @@ add_amplification_data <- function(small_variant_df, amplification_df) {
 #' @importFrom purrr map_dfr
 extract_metrics <- function(cvo_data, category = "tmb") {
   df <- map_dfr(cvo_data, purrr::pluck, category)
-  return(df)
+  df
 }
 
 #' Extracts all TMB/MSI metrics from list of combined.variant.output
@@ -581,7 +581,7 @@ get_metrics_df <- function(cvo_data) {
       .x$analysis_details$pair_id
     ))) |>
     select("sample_id", everything())
-  return(metrics_df)
+  metrics_df
 }
 
 #' Extracts all analysis details from list of combined.variant.output
@@ -605,7 +605,7 @@ get_analysis_details_df <- function(cvo_data) {
       .x$analysis_details$pair_id
     ))) |>
     select("sample_id", everything())
-  return(analysis_details_df)
+  analysis_details_df
 }
 
 #' Extracts all sequencing run details from list of combined.variant.output
@@ -629,7 +629,7 @@ get_sequencing_run_details_df <- function(cvo_data) {
       .x$analysis_details$pair_id
     ))) |>
     select("sample_id", everything())
-  return(sequencing_run_details_df)
+  sequencing_run_details_df
 }
 
 #' Helper function to extract summarized counts based on sample_id
@@ -653,7 +653,7 @@ get_summarised_statistics_df <- function(data_df, column_name) {
       add_column(sample_id = "") |>
       add_column({{ column_name }} := "")
   }
-  return(summarized_data_df)
+  summarized_data_df
 }
 
 #' Extracts the counts of the different variant types from list of combined.variant.output
@@ -709,7 +709,7 @@ get_count_df <- function(cvo_data) {
       number_of_splice_variants = ifelse(is.na(.data$number_of_splice_variants), 0, .data$number_of_splice_variants)
     )
 
-  return(counts_df)
+  counts_df
 }
 
 #' Transforms data frame holding variant information to a matrix that can be used as OncoPrint input
@@ -764,7 +764,7 @@ prepare_dataframe_for_oncoprint <- function(variant_data_frame, id_column = "sam
   oncoprint_matrix <- oncoprint_matrix[, -1, drop = FALSE]
   oncoprint_matrix <- t(as.matrix(oncoprint_matrix))
 
-  return(oncoprint_matrix)
+  oncoprint_matrix
 }
 
 #' Parses DRAGEN sample sheet and returns a dataframe
@@ -811,5 +811,5 @@ parse_illumina_samplesheet <- function(samplesheet) {
   start_data <- pmatch(DATA_STRING, split_samplesheet_string) + 1
   data <- read_csv(I(split_samplesheet_string[start_data:length(split_samplesheet_string)]))
 
-  return(list(header = header, settings = settings, data = data))
+  list(header = header, settings = settings, data = data)
 }

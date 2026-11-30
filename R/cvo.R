@@ -210,7 +210,7 @@ get_small_variants.combined.variant.output <- function(cvo_obj, ...) {
         select("sample_id", everything())
     }
   )
-  return(small_variant_df)
+  small_variant_df
 }
 
 #' Get gene amplifications from combined.variant.output object
@@ -244,7 +244,7 @@ get_gene_amplifications.combined.variant.output <- function(cvo_obj, ...) {
         select("sample_id", everything())
     }
   )
-  return(gene_amplification_df)
+  gene_amplification_df
 }
 
 #' Get splice variants from combined.variant.output object
@@ -272,7 +272,7 @@ get_splice_variants.combined.variant.output <- function(cvo_obj, ...) {
         select("sample_id", everything())
     }
   )
-  return(splice_variant_df)
+  splice_variant_df
 }
 
 #' Get fusions from combined.variant.output object
@@ -306,7 +306,7 @@ get_fusions.combined.variant.output <- function(cvo_obj, ...) {
         select("sample_id", everything())
     }
   )
-  return(fusion_df)
+  fusion_df
 }
 
 #' Helper function to parse key-value lines in CombinedVariantOutput.tsv
@@ -339,7 +339,7 @@ parse_cvo_record <- function(record_string) {
 
   record_names <- map_chr(intermediate, ~ .x[1])
   names(record) <- make_clean_names(record_names)
-  return(record)
+  record
 }
 
 #' Helper function to parse tabular data in CombinedVariantOutput.tsv
@@ -364,7 +364,7 @@ parse_cvo_table <- function(table_string) {
   }
 
   table_data <- intermediate |> handle_empty_cvo_table_values()
-  return(table_data)
+  table_data
 }
 
 #' Helper function to handle empty rows
@@ -384,14 +384,13 @@ handle_empty_cvo_table_values <- function(intermediate_tbl) {
     cleaned_string <- str_replace(intermediate_tbl, "\\nNA", "")
     if (str_length(cleaned_string) > 0) {
       df <- read.table(text = cleaned_string, sep = "\t", header = TRUE, fill = TRUE)
-      return(clean_names(df))
+      clean_names(df)
     } else {
-      return(NA)
+      NA
     }
   } else {
     to_clean <- read.table(text = intermediate_tbl, sep = "\t", header = TRUE, fill = TRUE)
-    clean_name_df <- clean_names(to_clean)
-    return(clean_name_df)
+    clean_names(to_clean)
   }
 }
 

@@ -269,7 +269,7 @@ get_run_qc_metrics.combined.quality.metrics.output <- function(qmo_obj, ...) {
         select("metric_uom", "lsl_guideline", "usl_guideline", "value")
     }
   )
-  return(run_qc_metrics_df)
+  run_qc_metrics_df
 }
 
 #' Get analysis status from combined.quality.metrics.output object
@@ -297,7 +297,7 @@ get_analysis_status.combined.quality.metrics.output <- function(qmo_obj, ...) {
         pivot_wider(names_from = "metric", values_from = "value")
     }
   )
-  return(analysis_status_df)
+  analysis_status_df
 }
 
 #' Get dna qc metrics from combined.quality.metrics.output object
@@ -321,7 +321,7 @@ get_dna_qc_metrics.combined.quality.metrics.output <- function(qmo_obj, ...) {
         pivot_wider(names_from = "metric_uom")
     }
   )
-  return(dna_qc_metrics_df)
+  dna_qc_metrics_df
 }
 
 #' Get dna qc metrics for small variants and tmb from combined.quality.metrics.output object
@@ -345,7 +345,7 @@ get_dna_qc_metrics_snvtmb.combined.quality.metrics.output <- function(qmo_obj, .
         pivot_wider(names_from = "metric_uom")
     }
   )
-  return(dna_qc_metrics_snvtmb_df)
+  dna_qc_metrics_snvtmb_df
 }
 
 #' Get dna qc metrics for msi from combined.quality.metrics.output object
@@ -369,7 +369,7 @@ get_dna_qc_metrics_msi.combined.quality.metrics.output <- function(qmo_obj, ...)
         pivot_wider(names_from = "metric_uom")
     }
   )
-  return(dna_qc_metrics_msi_df)
+  dna_qc_metrics_msi_df
 }
 
 #' Get dna qc metrics for cnv from combined.quality.metrics.output object
@@ -393,7 +393,7 @@ get_dna_qc_metrics_cnv.combined.quality.metrics.output <- function(qmo_obj, ...)
         pivot_wider(names_from = "metric_uom")
     }
   )
-  return(dna_qc_metrics_cnv_df)
+  dna_qc_metrics_cnv_df
 }
 
 #' Get expanded dna qc metrics from combined.quality.metrics.output object
@@ -417,7 +417,7 @@ get_dna_expanded_metrics.combined.quality.metrics.output <- function(qmo_obj, ..
         pivot_wider(names_from = "metric_uom")
     }
   )
-  return(dna_expanded_metrics_df)
+  dna_expanded_metrics_df
 }
 
 #' Get rna qc metrics from combined.quality.metrics.output object
@@ -441,7 +441,7 @@ get_rna_qc_metrics.combined.quality.metrics.output <- function(qmo_obj, ...) {
         pivot_wider(names_from = "metric_uom")
     }
   )
-  return(rna_qc_metrics_df)
+  rna_qc_metrics_df
 }
 
 #' Get expanded rna qc metrics from combined.quality.metrics.output object
@@ -465,7 +465,7 @@ get_rna_expanded_metrics.combined.quality.metrics.output <- function(qmo_obj, ..
         pivot_wider(names_from = "metric_uom")
     }
   )
-  return(rna_expanded_metrics_df)
+  rna_expanded_metrics_df
 }
 
 #' Helper function to parse key-value lines in MetricsOutput.tsv
@@ -488,7 +488,7 @@ parse_qmo_record <- function(record_string) {
   record <- map(intermediate, ~ .x[2])
   record_names <- map_chr(intermediate, ~ .x[1])
   names(record) <- make_clean_names(record_names)
-  return(record)
+  record
 }
 
 #' Helper function to parse tabular data in MetricsOutput.tsv
@@ -513,7 +513,7 @@ parse_qmo_table <- function(table_string) {
   }
 
   table_data <- intermediate |> handle_empty_qmo_table_values()
-  return(table_data)
+  table_data
 }
 
 #' Helper function to handle empty rows in MetricsOutput.tsv tabular data
@@ -527,11 +527,10 @@ parse_qmo_table <- function(table_string) {
 #' @importFrom janitor clean_names
 handle_empty_qmo_table_values <- function(intermediate_tbl) {
   if (str_detect(string = intermediate_tbl, pattern = "\\nNA$")) {
-    return(NA)
+    NA
   } else {
     to_clean <- read.table(text = intermediate_tbl, sep = "\t", header = TRUE, fill = TRUE)
-    clean_name_df <- clean_names(to_clean)
-    return(clean_name_df)
+    clean_names(to_clean)
   }
 }
 

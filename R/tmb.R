@@ -21,7 +21,7 @@ tmb <- function(tmb_file_path) {
 #' @importFrom readr read_tsv
 new_tmb_variant_output <- function(tmb_file_path) {
   tmb_data <- read_tsv(tmb_file_path)
-  return(structure(tmb_data, class = c("tmb.variant.output", class(tmb_data))))
+  structure(tmb_data, class = c("tmb.variant.output", class(tmb_data)))
 }
 
 #' Extract TMB data from tmb.variant.output object
@@ -46,7 +46,7 @@ get_tmb_data <- function(tmb_obj, ...) {
 #'
 #' @export
 get_tmb_data.tmb.variant.output <- function(tmb_obj, ...) {
-  return(as.data.frame(tmb_obj))
+  as.data.frame(tmb_obj)
 }
 
 #' Read in a batch of TMB_trace.tsv files into a list
