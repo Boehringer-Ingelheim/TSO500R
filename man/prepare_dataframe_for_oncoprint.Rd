@@ -40,3 +40,9 @@ into \code{InDel}, and only the classes in \code{classes} are kept. Copy number 
 (e.g. from \code{\link[=add_amplification_data]{add_amplification_data()}}) become \code{Amplification} and \code{Deletion}.
 All classes of a gene in one sample are kept, separated by \verb{;}.
 }
+\examples{
+cvo_data <- read_cvo_data(tso500r_example("dragen_run"))
+variants <- add_amplification_data(read_small_variants(cvo_data), read_gene_amplifications(cvo_data))
+oncoprint_matrix <- prepare_dataframe_for_oncoprint(variants, variant_type_column = "variant_type")
+oncoprint_matrix[1:4, ]
+}

@@ -56,3 +56,11 @@ gets a fixed color (\code{\link[=variant_class_colors]{variant_class_colors()}})
 with a font size adapted to the number of genes. Optionally, the TMB per sample
 is shown as bar chart with values on top.
 }
+\examples{
+\donttest{
+cvo_data <- read_cvo_data(tso500r_example("dragen_run"))
+variants <- add_amplification_data(read_small_variants(cvo_data), read_gene_amplifications(cvo_data))
+oncoprint_matrix <- prepare_dataframe_for_oncoprint(variants, variant_type_column = "variant_type")
+plot_onco_print(oncoprint_matrix, tmb = get_metrics_df(cvo_data))
+}
+}

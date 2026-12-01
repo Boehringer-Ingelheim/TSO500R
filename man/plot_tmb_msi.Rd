@@ -28,3 +28,7 @@ available). Metrics are taken from the columns \code{total_tmb},
 of a metric is shown in the panel title and as a dashed line, and samples at or
 above it are highlighted.
 }
+\examples{
+metrics <- get_metrics_df(read_cvo_data(tso500r_example("dragen_run")))
+plot_tmb_msi(metrics)
+}

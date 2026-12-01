@@ -23,3 +23,7 @@ by variant class (\code{\link[=classify_variant_consequences]{classify_variant_c
 calls and germline variants, which cluster at VAF 0.5 and 1.0 (dashed lines).
 Variants with missing or zero depth are not shown.
 }
+\examples{
+small_variants <- read_small_variants(read_cvo_data(tso500r_example("dragen_run")))
+plot_af_vs_depth(small_variants, depth_threshold = 250)
+}

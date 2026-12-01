@@ -7,6 +7,10 @@
 #' @return A tmb.variant.output object
 #'
 #' @export
+#' @examples
+#' trace_file <- file.path(tso500r_example("dragen_run"), "Results", "SAMPLE01", "SAMPLE01.tmb.trace.tsv")
+#' tmb_obj <- tmb(trace_file)
+#' head(get_tmb_data(tmb_obj))
 tmb <- function(tmb_file_path) {
   new_tmb_variant_output(tmb_file_path)
 }
@@ -32,6 +36,9 @@ new_tmb_variant_output <- function(tmb_file_path) {
 #' @return A data frame with TMB data
 #'
 #' @export
+#' @examples
+#' trace_file <- file.path(tso500r_example("dragen_run"), "Results", "SAMPLE01", "SAMPLE01.tmb.trace.tsv")
+#' head(get_tmb_data(tmb(trace_file)))
 get_tmb_data <- function(tmb_obj, ...) {
   UseMethod("get_tmb_data", tmb_obj)
 }
@@ -69,6 +76,9 @@ get_tmb_data.tmb.variant.output <- function(tmb_obj, ...) {
 #' @importFrom stringr str_replace
 #' @importFrom tibble tibble
 #' @importFrom rlang .data
+#' @examples
+#' tmb_trace <- read_tmb_trace_data(tso500r_example("dragen_run"))
+#' table(tmb_trace$sample_id, tmb_trace$IncludedInTMBNumerator)
 read_tmb_trace_data <- function(tmb_directory, recursive = TRUE, pattern = NULL) {
   tmb_files <- list_tso500_files(
     directory = tmb_directory,
@@ -113,6 +123,11 @@ read_tmb_trace_data <- function(tmb_directory, recursive = TRUE, pattern = NULL)
 #' @importFrom stringr str_replace
 #' @importFrom tibble tibble
 #' @importFrom rlang .data
+#' @examples
+#' \dontrun{
+#' # the example run contains no *tmb.json files
+#' read_tmb_details_data("path/to/dragen/output", recursive = TRUE)
+#' }
 read_tmb_details_data <- function(tmb_directory, recursive = FALSE, pattern = NULL) {
   tmb_files <- list_tso500_files(
     directory = tmb_directory,
@@ -155,6 +170,11 @@ read_tmb_details_data <- function(tmb_directory, recursive = FALSE, pattern = NU
 #' @importFrom tibble tibble
 #' @importFrom stringr str_replace
 #' @importFrom rlang .data
+#' @examples
+#' \dontrun{
+#' # the example run contains no *tmb.metrics.csv files
+#' read_tmb_details_data_csv("path/to/dragen/output", recursive = TRUE)
+#' }
 read_tmb_details_data_csv <- function(tmb_directory, recursive = FALSE, pattern = NULL) {
   tmb_files <- list_tso500_files(
     directory = tmb_directory,

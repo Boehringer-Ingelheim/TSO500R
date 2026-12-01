@@ -17,3 +17,7 @@ the provided data frames as RData object
 \description{
 Save data frames to RData object.
 }
+\examples{
+cvo_data <- read_cvo_data(tso500r_example("dragen_run"))
+write_rdata_file(list(metrics = get_metrics_df(cvo_data)), file.path(tempdir(), "tso500_results.RData"))
+}

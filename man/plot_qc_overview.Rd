@@ -36,3 +36,7 @@ are highlighted. As in \code{\link[=make_qc_table]{make_qc_table()}}, a contamin
 only counts if its p-value is at or below the p-value limit, and the p-value itself
 is not flagged.
 }
+\examples{
+qmo_data <- read_qmo_data(file.path(tso500r_example("dragen_run"), "Results"))
+plot_qc_overview(qmo_data)
+}

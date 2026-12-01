@@ -18,3 +18,8 @@ each combined.variant.output object, per sample
 Read in a list of combined.variant.output objects
 and return a data frame of small variants per sample
 }
+\examples{
+cvo_data <- read_cvo_data(tso500r_example("dragen_run"))
+small_variants <- read_small_variants(cvo_data)
+table(small_variants$sample_id)
+}

@@ -12,6 +12,11 @@
 #'
 #' @importFrom ggplot2 theme_minimal theme element_text element_blank element_rect
 #' @importFrom grid unit
+#' @examples
+#' library(ggplot2)
+#' ggplot(mtcars, aes(wt, mpg)) +
+#'   geom_point() +
+#'   theme_tso500()
 theme_tso500 <- function(base_size = 11) {
   theme_minimal(base_size = base_size) +
     theme(

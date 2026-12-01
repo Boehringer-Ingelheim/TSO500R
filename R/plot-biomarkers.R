@@ -20,6 +20,9 @@
 #' @importFrom ggplot2 ggplot aes geom_point geom_segment geom_vline scale_colour_manual
 #' @importFrom ggplot2 scale_x_continuous expansion expand_limits facet_wrap vars labs theme element_blank
 #' @importFrom rlang .data
+#' @examples
+#' metrics <- get_metrics_df(read_cvo_data(tso500r_example("dragen_run")))
+#' plot_tmb_msi(metrics)
 plot_tmb_msi <- function(metrics_df, thresholds = c(total_tmb = 10, percent_unstable_msi_sites = 20)) {
   metric_labels <- c(
     total_tmb = "TMB (mutations/Mb)",
@@ -107,6 +110,9 @@ plot_tmb_msi <- function(metrics_df, thresholds = c(total_tmb = 10, percent_unst
 #' @importFrom ggplot2 expand_limits labs
 #' @importFrom dplyr case_when
 #' @importFrom rlang .data
+#' @examples
+#' metrics <- get_metrics_df(read_cvo_data(tso500r_example("dragen_run")))
+#' plot_tmb_vs_msi(metrics)
 plot_tmb_vs_msi <- function(metrics_df, thresholds = c(total_tmb = 10, percent_unstable_msi_sites = 20),
                             label_samples = TRUE) {
   msi_labels <- c(percent_unstable_msi_sites = "MSI (% unstable sites)", sum_jsd = "MSI (SUM_JSD)")

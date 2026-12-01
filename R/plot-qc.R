@@ -24,6 +24,9 @@
 #' @importFrom ggplot2 ggplot aes geom_point geom_vline scale_colour_manual facet_wrap vars
 #' @importFrom ggplot2 labs theme element_text
 #' @importFrom rlang .data
+#' @examples
+#' qmo_data <- read_qmo_data(file.path(tso500r_example("dragen_run"), "Results"))
+#' plot_qc_overview(qmo_data)
 plot_qc_overview <- function(qmo_data, extra_metrics = c("TOTAL_PF_READS", "MEDIAN_INSERT_SIZE"),
                              metrics = NULL, ncol = 4) {
   if (inherits(qmo_data, "combined.quality.metrics.output")) {

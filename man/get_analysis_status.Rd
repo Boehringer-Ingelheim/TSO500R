@@ -19,3 +19,7 @@ A data frame with the analysis status
 Extract the analysis status from combined.quality.metrics.output object and
 return in data frame format
 }
+\examples{
+qmo_obj <- qualitymetrics(file.path(tso500r_example("dragen_run"), "Results", "MetricsOutput.tsv"))
+get_analysis_status(qmo_obj)
+}

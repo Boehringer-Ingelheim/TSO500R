@@ -50,3 +50,12 @@ the dragen analysis input sample sheet
 \description{
 Generate sample sheet for DRAGEN TSO500 Anaylsis Pipeline input based on TSO500 sample sheet.
 }
+\examples{
+out_file <- file.path(tempdir(), "SampleSheet_dragen.csv")
+generate_dragen_samplesheet(
+  file.path(tso500r_example("dragen_run"), "SampleSheet.csv"),
+  adapter_read1 = "ACGTACGTACGTACGTACGT", adapter_read2 = "TGCATGCATGCATGCATGCA",
+  outfile = out_file
+)
+readLines(out_file)
+}

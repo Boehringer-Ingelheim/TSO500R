@@ -15,6 +15,13 @@
 #'
 #' @importFrom openxlsx createWorkbook saveWorkbook
 #' @importFrom purrr walk pwalk
+#' @examples
+#' cvo_data <- read_cvo_data(tso500r_example("dragen_run"))
+#' write_workbook(
+#'   file.path(tempdir(), "tso500_results"),
+#'   list(get_metrics_df(cvo_data), read_small_variants(cvo_data)),
+#'   c("TMB and MSI", "Small variants")
+#' )
 write_workbook <- function(workbook_name, data_frames, sheet_names) {
   sheet_indices <- seq_along(data_frames)
   workbook <- createWorkbook()
@@ -51,6 +58,9 @@ write_worksheet <- function(data, sheet_name, sheet_index, workbook) {
 #' @return the provided data frames as RData object
 #'
 #' @export
+#' @examples
+#' cvo_data <- read_cvo_data(tso500r_example("dragen_run"))
+#' write_rdata_file(list(metrics = get_metrics_df(cvo_data)), file.path(tempdir(), "tso500_results.RData"))
 write_rdata_file <- function(data_frames, file_path) {
   save(data_frames, file = file_path)
 }
@@ -67,6 +77,13 @@ write_rdata_file <- function(data_frames, file_path) {
 #' @export
 #'
 #' @importFrom utils write.table
+#' @examples
+#' cvo_data <- read_cvo_data(tso500r_example("dragen_run"))
+#' write_multiqc_data(
+#'   get_analysis_details_df(cvo_data), get_sequencing_run_details_df(cvo_data),
+#'   get_count_df(cvo_data), get_metrics_df(cvo_data),
+#'   file.path(tempdir(), "multiqc")
+#' )
 write_multiqc_data <- function(analysis_details_frame, sequencing_run_details_frame, variant_stats, tmb_msi_data_frame,
                                folder_path) {
   dir.create(folder_path, recursive = TRUE, showWarnings = FALSE)
@@ -107,6 +124,14 @@ write_multiqc_data <- function(analysis_details_frame, sequencing_run_details_fr
 #' @importFrom readr format_csv
 #' @importFrom stringr str_sub str_interp str_replace_all
 #' @importFrom rlang .data
+#' @examples
+#' out_file <- file.path(tempdir(), "SampleSheet_dragen.csv")
+#' generate_dragen_samplesheet(
+#'   file.path(tso500r_example("dragen_run"), "SampleSheet.csv"),
+#'   adapter_read1 = "ACGTACGTACGTACGTACGT", adapter_read2 = "TGCATGCATGCATGCATGCA",
+#'   outfile = out_file
+#' )
+#' readLines(out_file)
 generate_dragen_samplesheet <- function(samplesheet, file_format_version = "2", run_name = "RunName", instrument_type =
                                           "NovaSeq", software_version = "3.10.9", adapter_read1, adapter_read2,
                                         adapter_behavior = "trim", patient_column = "Pat_ID",

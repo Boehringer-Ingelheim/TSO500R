@@ -30,3 +30,7 @@ one labelled point per sample. Dashed lines mark the cutoffs and points are
 colored by which cutoffs they reach. Labels are placed with ggrepel if it is
 installed. For many samples, \code{\link[=plot_tmb_msi]{plot_tmb_msi()}} is easier to read.
 }
+\examples{
+metrics <- get_metrics_df(read_cvo_data(tso500r_example("dragen_run")))
+plot_tmb_vs_msi(metrics)
+}

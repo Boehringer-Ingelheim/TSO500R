@@ -19,3 +19,7 @@ A data frame with dna qc metrics (MSI)
 Extract dna qc metrics for msi from combined.quality.metrics.output object and
 return in data frame format
 }
+\examples{
+qmo_obj <- qualitymetrics(file.path(tso500r_example("dragen_run"), "Results", "MetricsOutput.tsv"))
+get_dna_qc_metrics_msi(qmo_obj)
+}

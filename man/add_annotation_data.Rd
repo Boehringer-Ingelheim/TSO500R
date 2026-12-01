@@ -17,3 +17,10 @@ data frame with annotation data
 \description{
 Adds GEL annotation data to small variant data
 }
+\examples{
+\dontrun{
+# requires an annotation workbook with the expected seven sheets
+annotations <- read_annotation_data("annotations.xlsx", sheet_names)
+add_annotation_data(process_and_filter_small_variant_data(small_variants), annotations)
+}
+}

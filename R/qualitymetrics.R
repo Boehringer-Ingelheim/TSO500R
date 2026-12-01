@@ -9,6 +9,10 @@
 #' @return A quality.metrics.output object
 #'
 #' @export
+#' @examples
+#' qmo_file <- file.path(tso500r_example("dragen_run"), "Results", "MetricsOutput.tsv")
+#' qmo_obj <- qualitymetrics(qmo_file)
+#' names(qmo_obj)
 qualitymetrics <- function(metrics_file_path, local_app = FALSE, ctdna = FALSE) {
   new_combined_quality_metrics_output(metrics_file_path, local_app, ctdna)
 }
@@ -118,6 +122,9 @@ validate_tso500_qc <- function(x, section_titles, file_path) {
 #' @export
 #'
 #' @importFrom purrr map set_names
+#' @examples
+#' qmo_data <- read_qmo_data(file.path(tso500r_example("dragen_run"), "Results"))
+#' names(qmo_data)
 read_qmo_data <- function(qmo_directory, local_app = FALSE, ctdna = FALSE, recursive = FALSE, pattern = NULL) {
   qmo_files <- list_tso500_files(
     directory = qmo_directory,
@@ -141,6 +148,9 @@ read_qmo_data <- function(qmo_directory, local_app = FALSE, ctdna = FALSE, recur
 #' @return A data frame with run qc metrics
 #'
 #' @export
+#' @examples
+#' qmo_obj <- qualitymetrics(file.path(tso500r_example("dragen_run"), "Results", "MetricsOutput.tsv"))
+#' get_run_qc_metrics(qmo_obj)
 get_run_qc_metrics <- function(qmo_obj, ...) {
   UseMethod("get_run_qc_metrics", qmo_obj)
 }
@@ -154,6 +164,9 @@ get_run_qc_metrics <- function(qmo_obj, ...) {
 #' @return A data frame with the analysis status
 #'
 #' @export
+#' @examples
+#' qmo_obj <- qualitymetrics(file.path(tso500r_example("dragen_run"), "Results", "MetricsOutput.tsv"))
+#' get_analysis_status(qmo_obj)
 get_analysis_status <- function(qmo_obj, ...) {
   UseMethod("get_analysis_status", qmo_obj)
 }
@@ -167,6 +180,9 @@ get_analysis_status <- function(qmo_obj, ...) {
 #' @return A data frame with the dna qc metrics
 #'
 #' @export
+#' @examples
+#' qmo_obj <- qualitymetrics(file.path(tso500r_example("dragen_run"), "Results", "MetricsOutput.tsv"))
+#' get_dna_qc_metrics(qmo_obj)
 get_dna_qc_metrics <- function(qmo_obj, ...) {
   UseMethod("get_dna_qc_metrics", qmo_obj)
 }
@@ -180,6 +196,9 @@ get_dna_qc_metrics <- function(qmo_obj, ...) {
 #' @return A data frame with dna qc metrics (small variants/TMB)
 #'
 #' @export
+#' @examples
+#' qmo_obj <- qualitymetrics(file.path(tso500r_example("dragen_run"), "Results", "MetricsOutput.tsv"))
+#' get_dna_qc_metrics_snvtmb(qmo_obj)
 get_dna_qc_metrics_snvtmb <- function(qmo_obj, ...) {
   UseMethod("get_dna_qc_metrics_snvtmb", qmo_obj)
 }
@@ -193,6 +212,9 @@ get_dna_qc_metrics_snvtmb <- function(qmo_obj, ...) {
 #' @return A data frame with dna qc metrics (MSI)
 #'
 #' @export
+#' @examples
+#' qmo_obj <- qualitymetrics(file.path(tso500r_example("dragen_run"), "Results", "MetricsOutput.tsv"))
+#' get_dna_qc_metrics_msi(qmo_obj)
 get_dna_qc_metrics_msi <- function(qmo_obj, ...) {
   UseMethod("get_dna_qc_metrics_msi", qmo_obj)
 }
@@ -206,6 +228,9 @@ get_dna_qc_metrics_msi <- function(qmo_obj, ...) {
 #' @return A data frame with dna qc metrics (CNV)
 #'
 #' @export
+#' @examples
+#' qmo_obj <- qualitymetrics(file.path(tso500r_example("dragen_run"), "Results", "MetricsOutput.tsv"))
+#' get_dna_qc_metrics_cnv(qmo_obj)
 get_dna_qc_metrics_cnv <- function(qmo_obj, ...) {
   UseMethod("get_dna_qc_metrics_cnv", qmo_obj)
 }
@@ -219,6 +244,9 @@ get_dna_qc_metrics_cnv <- function(qmo_obj, ...) {
 #' @return A data frame with extended dna qc metrics
 #'
 #' @export
+#' @examples
+#' qmo_obj <- qualitymetrics(file.path(tso500r_example("dragen_run"), "Results", "MetricsOutput.tsv"))
+#' get_dna_expanded_metrics(qmo_obj)
 get_dna_expanded_metrics <- function(qmo_obj, ...) {
   UseMethod("get_dna_expanded_metrics", qmo_obj)
 }
@@ -232,6 +260,9 @@ get_dna_expanded_metrics <- function(qmo_obj, ...) {
 #' @return A data frame with rna qc metrics
 #'
 #' @export
+#' @examples
+#' qmo_obj <- qualitymetrics(file.path(tso500r_example("dragen_run"), "Results", "MetricsOutput.tsv"))
+#' get_rna_qc_metrics(qmo_obj)
 get_rna_qc_metrics <- function(qmo_obj, ...) {
   UseMethod("get_rna_qc_metrics", qmo_obj)
 }
@@ -245,6 +276,9 @@ get_rna_qc_metrics <- function(qmo_obj, ...) {
 #' @return A data frame with expanded rna qc metrics
 #'
 #' @export
+#' @examples
+#' qmo_obj <- qualitymetrics(file.path(tso500r_example("dragen_run"), "Results", "MetricsOutput.tsv"))
+#' get_rna_expanded_metrics(qmo_obj)
 get_rna_expanded_metrics <- function(qmo_obj, ...) {
   UseMethod("get_rna_expanded_metrics", qmo_obj)
 }
@@ -566,6 +600,9 @@ trim_qmo_header_and_footer <- function(string) {
 #' @importFrom rlang sym
 #'
 #' @export
+#' @examples
+#' qmo_obj <- qualitymetrics(file.path(tso500r_example("dragen_run"), "Results", "MetricsOutput.tsv"))
+#' make_qc_table(get_dna_qc_metrics(qmo_obj))
 make_qc_table <- function(qc_df, id_col = "sample_id", group_name = "samples") {
   # field names for contamination qc
   p_value_field <- "CONTAMINATION_P_VALUE (NA)"

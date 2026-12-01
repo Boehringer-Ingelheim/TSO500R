@@ -23,3 +23,7 @@ contribute no rows
 \description{
 Read in a batch of TMB_trace.tsv files into a list
 }
+\examples{
+tmb_trace <- read_tmb_trace_data(tso500r_example("dragen_run"))
+table(tmb_trace$sample_id, tmb_trace$IncludedInTMBNumerator)
+}

@@ -21,3 +21,8 @@ per sample, split by variant class (\code{\link[=classify_variant_consequences]{
 colors of \code{\link[=variant_class_colors]{variant_class_colors()}}. Samples are sorted by number of variants,
 highest at the top. Variants without consequence count as \code{Other}.
 }
+\examples{
+small_variants <- read_small_variants(read_cvo_data(tso500r_example("dragen_run")))
+plot_variant_classes(small_variants)
+plot_variant_classes(small_variants, proportion = TRUE)
+}

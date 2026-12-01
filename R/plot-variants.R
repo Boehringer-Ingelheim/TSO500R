@@ -17,6 +17,10 @@
 #' @importFrom ggplot2 ggplot aes geom_point geom_hline position_jitter scale_colour_manual
 #' @importFrom ggplot2 scale_y_continuous coord_cartesian labs theme element_text facet_wrap vars
 #' @importFrom rlang .data
+#' @examples
+#' small_variants <- read_small_variants(read_cvo_data(tso500r_example("dragen_run")))
+#' plot_af_per_sample(small_variants)
+#' plot_af_per_sample(small_variants, facet_by_class = TRUE)
 plot_af_per_sample <- function(small_variant_df, facet_by_class = FALSE, ncol = 4) {
   check_plot_columns(small_variant_df, c("sample_id", "allele_frequency", "consequence_s"))
   small_variant_df$variant_class <- variant_class_factor(small_variant_df$consequence_s)
@@ -58,6 +62,9 @@ plot_af_per_sample <- function(small_variant_df, facet_by_class = FALSE, ncol = 
 #' @importFrom ggplot2 ggplot aes geom_point geom_hline geom_vline scale_colour_manual scale_x_log10
 #' @importFrom ggplot2 scale_y_continuous coord_cartesian labs facet_wrap vars
 #' @importFrom rlang .data
+#' @examples
+#' small_variants <- read_small_variants(read_cvo_data(tso500r_example("dragen_run")))
+#' plot_af_vs_depth(small_variants, depth_threshold = 250)
 plot_af_vs_depth <- function(small_variant_df, depth_threshold = NULL, ncol = 4) {
   check_plot_columns(small_variant_df, c("sample_id", "allele_frequency", "depth", "consequence_s"))
   small_variant_df <- small_variant_df[!is.na(small_variant_df$depth) & small_variant_df$depth > 0, , drop = FALSE]
@@ -98,6 +105,10 @@ plot_af_vs_depth <- function(small_variant_df, depth_threshold = NULL, ncol = 4)
 #' @importFrom ggplot2 ggplot aes geom_bar position_fill position_stack scale_fill_manual
 #' @importFrom ggplot2 scale_x_continuous expansion waiver labs theme element_blank
 #' @importFrom rlang .data
+#' @examples
+#' small_variants <- read_small_variants(read_cvo_data(tso500r_example("dragen_run")))
+#' plot_variant_classes(small_variants)
+#' plot_variant_classes(small_variants, proportion = TRUE)
 plot_variant_classes <- function(small_variant_df, proportion = FALSE) {
   check_plot_columns(small_variant_df, c("sample_id", "consequence_s"))
   sample_ids <- as.character(small_variant_df$sample_id)

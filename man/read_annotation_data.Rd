@@ -17,3 +17,9 @@ list of data.frame
 \description{
 Read Excel spreadsheet into a list of data frames, per sheet
 }
+\examples{
+\dontrun{
+# requires an annotation workbook; the example run contains none
+annotations <- read_annotation_data("annotations.xlsx", c("sheet1", "sheet2"))
+}
+}

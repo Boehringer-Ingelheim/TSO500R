@@ -15,3 +15,6 @@ Fixed colors for the variant classes returned by
 indels combined, see \code{\link[=prepare_dataframe_for_oncoprint]{prepare_dataframe_for_oncoprint()}}), used as defaults in
 \code{\link[=plot_onco_print]{plot_onco_print()}}. The order defines the legend order.
 }
+\examples{
+variant_class_colors()
+}

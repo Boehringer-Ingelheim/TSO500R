@@ -17,3 +17,7 @@ data frame with sequencing run details
 Extracts all sequencing run details from list of combined.variant.output
 objects, returning a data frame of sequencing run details per sample
 }
+\examples{
+cvo_data <- read_cvo_data(tso500r_example("dragen_run"))
+get_sequencing_run_details_df(cvo_data)
+}

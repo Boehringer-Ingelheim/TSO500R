@@ -59,6 +59,10 @@ cnv_classes <- c("Amplification", "Deletion")
 #' `Other` for unknown terms
 #'
 #' @export
+#' @examples
+#' classify_variant_consequences(c(
+#'     "missense_variant", "frameshift_variant", "splice_region_variant:intron_variant", "DUP", NA
+#' ))
 classify_variant_consequences <- function(consequences) {
     vapply(as.character(consequences), function(x) {
         if (is.na(x) || x == "") {
@@ -89,6 +93,8 @@ classify_variant_consequences <- function(consequences) {
 #' @return named character vector of colors
 #'
 #' @export
+#' @examples
+#' variant_class_colors()
 variant_class_colors <- function() {
     c(
         "Missense" = "#33A02C",

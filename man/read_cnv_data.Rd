@@ -29,3 +29,7 @@ the file names, or from the relative file paths if file names are not unique.
 \description{
 Read in a batch of *CopyNumberVariants.vcf files into a list of CNV objects
 }
+\examples{
+cnv_data <- read_cnv_data(tso500r_example("dragen_run"))
+names(cnv_data)
+}

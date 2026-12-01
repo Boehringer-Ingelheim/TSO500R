@@ -17,3 +17,9 @@ data frame filtered by TMB inclusion
 Helper function to filter small variant data and keep
 only variants that are included in TMB numerator
 }
+\examples{
+run_dir <- tso500r_example("dragen_run")
+small_variants <- read_small_variants(read_cvo_data(run_dir)) |>
+  add_tmb_variant_data(read_tmb_trace_data(run_dir))
+table(filter_for_included_in_tmb(small_variants)$sample_id)
+}

@@ -19,3 +19,11 @@ A combined.variant.output object
 \description{
 Read in a CombinedVariantOutput.tsv file
 }
+\examples{
+cvo_file <- file.path(
+  tso500r_example("dragen_run"), "Results", "SAMPLE01", "SAMPLE01_CombinedVariantOutput.tsv"
+)
+cvo_obj <- cvo(cvo_file)
+names(cvo_obj)
+cvo_obj$tmb$total_tmb
+}

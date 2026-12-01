@@ -22,3 +22,9 @@ A named list of data frame objects
 \description{
 Read in a batch of *tmb.json files into a list
 }
+\examples{
+\dontrun{
+# the example run contains no *tmb.json files
+read_tmb_details_data("path/to/dragen/output", recursive = TRUE)
+}
+}

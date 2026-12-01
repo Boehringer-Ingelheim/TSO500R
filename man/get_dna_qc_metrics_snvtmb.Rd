@@ -19,3 +19,7 @@ A data frame with dna qc metrics (small variants/TMB)
 Extract dna qc metrics for small variants and tmb from combined.quality.metrics.output object and
 return in data frame format
 }
+\examples{
+qmo_obj <- qualitymetrics(file.path(tso500r_example("dragen_run"), "Results", "MetricsOutput.tsv"))
+get_dna_qc_metrics_snvtmb(qmo_obj)
+}

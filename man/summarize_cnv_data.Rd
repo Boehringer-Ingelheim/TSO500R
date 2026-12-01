@@ -22,3 +22,7 @@ A dataframe with the read CNV data
 \description{
 Read in a batch of *CopyNumberVariants.vcf files into one dataframe
 }
+\examples{
+cnv_summary <- summarize_cnv_data(tso500r_example("dragen_run"))
+table(cnv_summary$sample_id, cnv_summary$ALT)
+}

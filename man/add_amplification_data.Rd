@@ -19,3 +19,8 @@ joined data frame
 Adds amplifications to small variant data,
 variant type (consequence_s) column renamed to variant_type
 }
+\examples{
+cvo_data <- read_cvo_data(tso500r_example("dragen_run"))
+variants <- add_amplification_data(read_small_variants(cvo_data), read_gene_amplifications(cvo_data))
+table(variants$variant_type \%in\% c("DUP", "DEL"))
+}

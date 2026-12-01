@@ -16,3 +16,7 @@ make_qc_table(qc_df, id_col = "sample_id", group_name = "samples")
 \description{
 Visualize TSO500 QC results as gt-Table
 }
+\examples{
+qmo_obj <- qualitymetrics(file.path(tso500r_example("dragen_run"), "Results", "MetricsOutput.tsv"))
+make_qc_table(get_dna_qc_metrics(qmo_obj))
+}

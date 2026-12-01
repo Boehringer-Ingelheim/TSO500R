@@ -24,3 +24,7 @@ samples as columns, colored by fold change on a log2 scale (blue: loss, red: gai
 and labelled with the fold change. Genes are sorted by the number of samples
 with a copy number variant, cells without a reported variant are grey.
 }
+\examples{
+cvo_data <- read_cvo_data(tso500r_example("dragen_run"))
+plot_cnv_fold_change(read_gene_amplifications(cvo_data), samples = names(cvo_data))
+}

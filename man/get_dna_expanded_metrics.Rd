@@ -19,3 +19,7 @@ A data frame with extended dna qc metrics
 Extract expanded dna qc metrics from combined.quality.metrics.output object and
 return in data frame format
 }
+\examples{
+qmo_obj <- qualitymetrics(file.path(tso500r_example("dragen_run"), "Results", "MetricsOutput.tsv"))
+get_dna_expanded_metrics(qmo_obj)
+}

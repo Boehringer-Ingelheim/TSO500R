@@ -32,3 +32,7 @@ DNA Sample ID for ctDNA data or if the Pair ID is missing
 \description{
 Read in a batch of CombinedVariantOutput.tsv files into a list
 }
+\examples{
+cvo_data <- read_cvo_data(tso500r_example("dragen_run"))
+names(cvo_data)
+}

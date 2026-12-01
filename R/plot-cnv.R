@@ -18,6 +18,9 @@
 #' @importFrom ggplot2 ggplot aes geom_tile geom_text scale_fill_gradient2 labs theme
 #' @importFrom ggplot2 element_text element_blank
 #' @importFrom rlang .data
+#' @examples
+#' cvo_data <- read_cvo_data(tso500r_example("dragen_run"))
+#' plot_cnv_fold_change(read_gene_amplifications(cvo_data), samples = names(cvo_data))
 plot_cnv_fold_change <- function(amplification_df, samples = NULL, label_values = TRUE) {
   check_plot_columns(amplification_df, c("sample_id", "gene", "fold_change"))
   cnv_df <- data.frame(

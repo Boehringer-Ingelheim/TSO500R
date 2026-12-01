@@ -17,3 +17,7 @@ A cnv.output object
 \description{
 Read in a *CopyNumberVariants.vcf file
 }
+\examples{
+cnv_file <- file.path(tso500r_example("dragen_run"), "Results", "SAMPLE03", "SAMPLE03.cnv.vcf")
+cnv(cnv_file)
+}

@@ -29,3 +29,11 @@ the paths of the written tab-separated files, invisibly
 \description{
 Write files needed for reporting in MultiQC.
 }
+\examples{
+cvo_data <- read_cvo_data(tso500r_example("dragen_run"))
+write_multiqc_data(
+  get_analysis_details_df(cvo_data), get_sequencing_run_details_df(cvo_data),
+  get_count_df(cvo_data), get_metrics_df(cvo_data),
+  file.path(tempdir(), "multiqc")
+)
+}

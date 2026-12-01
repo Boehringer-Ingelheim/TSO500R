@@ -22,3 +22,11 @@ more than one data frame will result in a workbook with that many sheets.
 The number of worksheet names \emph{must} match the number of data frames
 submitted.
 }
+\examples{
+cvo_data <- read_cvo_data(tso500r_example("dragen_run"))
+write_workbook(
+  file.path(tempdir(), "tso500_results"),
+  list(get_metrics_df(cvo_data), read_small_variants(cvo_data)),
+  c("TMB and MSI", "Small variants")
+)
+}

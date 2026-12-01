@@ -23,3 +23,8 @@ Allele frequencies per sample, colored by variant class
 allele frequencies are shown unchanged. Dashed lines mark VAF 0.5 and 1.0, where
 heterozygous and homozygous germline variants cluster.
 }
+\examples{
+small_variants <- read_small_variants(read_cvo_data(tso500r_example("dragen_run")))
+plot_af_per_sample(small_variants)
+plot_af_per_sample(small_variants, facet_by_class = TRUE)
+}

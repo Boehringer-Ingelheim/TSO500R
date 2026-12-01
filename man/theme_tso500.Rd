@@ -17,3 +17,9 @@ Minimal theme with light panel borders, left-aligned panel titles
 without background and the legend at the bottom. All tso500R plots use it;
 add it to your own ggplots with \code{+} for a consistent look.
 }
+\examples{
+library(ggplot2)
+ggplot(mtcars, aes(wt, mpg)) +
+  geom_point() +
+  theme_tso500()
+}

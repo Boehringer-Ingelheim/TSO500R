@@ -31,6 +31,13 @@
 #'
 #' @importFrom ComplexHeatmap oncoPrint HeatmapAnnotation anno_oncoprint_barplot anno_barplot
 #' @importFrom grid unit gpar grid.rect
+#' @examples
+#' \donttest{
+#' cvo_data <- read_cvo_data(tso500r_example("dragen_run"))
+#' variants <- add_amplification_data(read_small_variants(cvo_data), read_gene_amplifications(cvo_data))
+#' oncoprint_matrix <- prepare_dataframe_for_oncoprint(variants, variant_type_column = "variant_type")
+#' plot_onco_print(oncoprint_matrix, tmb = get_metrics_df(cvo_data))
+#' }
 plot_onco_print <- function(variant_matrix, column_title = NULL, alter_list = NULL, variant_colors = NULL,
                             heatmap_legend = list(title = "Alterations"), top = 30, tmb = NULL,
                             row_fontsize = NULL, column_fontsize = NULL, ...) {

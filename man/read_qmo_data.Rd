@@ -33,3 +33,7 @@ derived from the file names, or from the relative file paths if file names are n
 \description{
 Read in a batch of MetricsOutput.tsv files into a list
 }
+\examples{
+qmo_data <- read_qmo_data(file.path(tso500r_example("dragen_run"), "Results"))
+names(qmo_data)
+}

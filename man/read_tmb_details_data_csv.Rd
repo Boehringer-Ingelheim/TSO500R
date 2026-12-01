@@ -22,3 +22,9 @@ A data frame with TMB metrics data
 \description{
 Read in a batch of *tmb.metrics.csv files into a list
 }
+\examples{
+\dontrun{
+# the example run contains no *tmb.metrics.csv files
+read_tmb_details_data_csv("path/to/dragen/output", recursive = TRUE)
+}
+}

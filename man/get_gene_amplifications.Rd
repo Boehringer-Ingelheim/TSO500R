@@ -19,3 +19,7 @@ A data frame of gene amplifications
 Extract gene amplifications from combined.variant.output object and
 return in data frame format
 }
+\examples{
+cvo_data <- read_cvo_data(tso500r_example("dragen_run"))
+get_gene_amplifications(cvo_data$SAMPLE03)
+}

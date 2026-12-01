@@ -19,3 +19,7 @@ A data frame of fusions
 Extract fusions from combined.variant.output object and
 return in data frame format
 }
+\examples{
+cvo_data <- read_cvo_data(tso500r_example("dragen_run"))
+get_fusions(cvo_data$SAMPLE02)
+}

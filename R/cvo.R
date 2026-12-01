@@ -9,6 +9,13 @@
 #' @return A combined.variant.output object
 #' @export
 #'
+#' @examples
+#' cvo_file <- file.path(
+#'   tso500r_example("dragen_run"), "Results", "SAMPLE01", "SAMPLE01_CombinedVariantOutput.tsv"
+#' )
+#' cvo_obj <- cvo(cvo_file)
+#' names(cvo_obj)
+#' cvo_obj$tmb$total_tmb
 cvo <- function(cvo_file_path, local_app = FALSE, ctdna = FALSE) {
   new_combined_variant_output(cvo_file_path, local_app, ctdna)
 }
@@ -115,6 +122,9 @@ validate_tso500 <- function(x, section_titles, file_path) {
 #' @export
 #'
 #' @importFrom purrr map map_chr
+#' @examples
+#' cvo_data <- read_cvo_data(tso500r_example("dragen_run"))
+#' names(cvo_data)
 read_cvo_data <- function(cvo_directory, local_app = FALSE, ctdna = FALSE, recursive = TRUE, pattern = NULL) {
   cvo_files <- list_tso500_files(
     directory = cvo_directory,
@@ -151,6 +161,9 @@ cvo_sample_id <- function(cvo_obj) {
 #' @return A data frame of small variants
 #'
 #' @export
+#' @examples
+#' cvo_data <- read_cvo_data(tso500r_example("dragen_run"))
+#' head(get_small_variants(cvo_data$SAMPLE01))
 get_small_variants <- function(cvo_obj, ...) {
   UseMethod("get_small_variants", cvo_obj)
 }
@@ -164,6 +177,9 @@ get_small_variants <- function(cvo_obj, ...) {
 #' @return A data frame of gene amplifications
 #'
 #' @export
+#' @examples
+#' cvo_data <- read_cvo_data(tso500r_example("dragen_run"))
+#' get_gene_amplifications(cvo_data$SAMPLE03)
 get_gene_amplifications <- function(cvo_obj, ...) {
   UseMethod("get_gene_amplifications", cvo_obj)
 }
@@ -177,6 +193,9 @@ get_gene_amplifications <- function(cvo_obj, ...) {
 #' @return A data frame of splice variants
 #'
 #' @export
+#' @examples
+#' cvo_data <- read_cvo_data(tso500r_example("dragen_run"))
+#' get_splice_variants(cvo_data$SAMPLE03)
 get_splice_variants <- function(cvo_obj, ...) {
   UseMethod("get_splice_variants", cvo_obj)
 }
@@ -190,6 +209,9 @@ get_splice_variants <- function(cvo_obj, ...) {
 #' @return A data frame of fusions
 #'
 #' @export
+#' @examples
+#' cvo_data <- read_cvo_data(tso500r_example("dragen_run"))
+#' get_fusions(cvo_data$SAMPLE02)
 get_fusions <- function(cvo_obj, ...) {
   UseMethod("get_fusions", cvo_obj)
 }

@@ -8,6 +8,9 @@
 #' @return A cnv.output object
 #'
 #' @export
+#' @examples
+#' cnv_file <- file.path(tso500r_example("dragen_run"), "Results", "SAMPLE03", "SAMPLE03.cnv.vcf")
+#' cnv(cnv_file)
 cnv <- function(cnv_file_path, local_app = FALSE) {
   if (!missing(local_app)) {
     warning("`local_app` is deprecated and ignored by cnv()", call. = FALSE)
@@ -53,6 +56,9 @@ new_cnv_output <- function(cnv_file_path) {
 #' @export
 #'
 #' @importFrom purrr map set_names
+#' @examples
+#' cnv_data <- read_cnv_data(tso500r_example("dragen_run"))
+#' names(cnv_data)
 read_cnv_data <- function(cnv_directory, local_app = FALSE, recursive = TRUE, pattern = NULL) {
   if (!missing(local_app)) {
     warning("`local_app` is deprecated and ignored by read_cnv_data()", call. = FALSE)
@@ -86,6 +92,9 @@ read_cnv_data <- function(cnv_directory, local_app = FALSE, recursive = TRUE, pa
 #' @importFrom tidyr unnest
 #' @importFrom dplyr relocate mutate select
 #' @importFrom rlang .data
+#' @examples
+#' cnv_summary <- summarize_cnv_data(tso500r_example("dragen_run"))
+#' table(cnv_summary$sample_id, cnv_summary$ALT)
 summarize_cnv_data <- function(cnv_directory, recursive = TRUE, pattern = NULL) {
   cnv_files <- list_tso500_files(
     directory = cnv_directory,

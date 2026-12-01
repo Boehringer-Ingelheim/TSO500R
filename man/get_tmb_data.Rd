@@ -17,3 +17,7 @@ A data frame with TMB data
 \description{
 Extract TMB data from tmb.variant.output object
 }
+\examples{
+trace_file <- file.path(tso500r_example("dragen_run"), "Results", "SAMPLE01", "SAMPLE01.tmb.trace.tsv")
+head(get_tmb_data(tmb(trace_file)))
+}

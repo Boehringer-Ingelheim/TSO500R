@@ -21,3 +21,8 @@ order) determines the class. Copy number values \code{DUP}/\code{GAIN}/\code{AMP
 \code{DEL}/\code{LOSS} (e.g. from \code{\link[=add_amplification_data]{add_amplification_data()}}) are classified as
 \code{Amplification} and \code{Deletion}.
 }
+\examples{
+classify_variant_consequences(c(
+    "missense_variant", "frameshift_variant", "splice_region_variant:intron_variant", "DUP", NA
+))
+}
