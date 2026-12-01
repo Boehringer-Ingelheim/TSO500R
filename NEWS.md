@@ -22,6 +22,11 @@
   titles of each file and stop with an error if `local_app` or `ctdna` do not match the
   file. Previously, sections could silently end up under the wrong name (e.g. the
   `Exon Level CNVs` table as `small_variants` when using `local_app = TRUE` on DRAGEN output).
+- `write_multiqc_data()` writes tab-separated files without quotes and treats
+  `folder_path` as a folder (created if needed); previously file names were appended to
+  `folder_path` as is, which required a trailing `/`. It returns the written paths invisibly.
+- The `local_app` argument of `cnv()` and `read_cnv_data()` is deprecated; it never had
+  an effect and now gives a warning.
 
 ## New features
 - All directory readers (`read_cvo_data()`, `read_qmo_data()`, `read_cnv_data()`,
@@ -90,6 +95,8 @@
 - New dependencies: `tidyselect`, `grid`, `grDevices` and `stats` (Imports),
   `ggrepel` and `withr` (Suggests).
 - Plotting code is split into topic files (`R/plot-*.R`).
+- CNV VCF files are parsed about twice as fast and without progress output from vcfR.
+- Removed `LazyData` from `DESCRIPTION`, as the package contains no data sets.
 
 
 # TSO500R 0.2.0 "Bubo Scandiacus"

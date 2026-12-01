@@ -250,27 +250,14 @@ read_rna_expanded_metrics <- function(qmo_list) {
 #'
 #' @return {tibble} new data frame with all variants (fixed field and genotype information)
 #'
-#' @importFrom dplyr mutate left_join
+#' @importFrom dplyr left_join
 #' @importFrom vcfR read.vcfR vcfR2tidy
-#' @importFrom stringr str_split_i
 #' @importFrom tibble as_tibble
 parse_vcf_to_df <- function(path) {
-  # parse VCF file
-  vcf_content <- read.vcfR(path)
+  vcf_tidy <- vcfR2tidy(read.vcfR(path, verbose = FALSE), verbose = FALSE)
 
-  # fixed field content to data frame
-  fixed_df <- vcfR2tidy(vcf_content)$fix
-
-  # GT content to data frame
-  gt_df <- vcfR2tidy(vcf_content)$gt
-
-  # create addition column with observed nucleotides in order to avoid collisions when we do the left_join
-  # gt_df <- gt_df |>
-  #  dplyr::mutate(ALT = str_split_i(gt_GT_alleles, "/", 2))
-
-  # next use ChromKey, POS and ALT for joining vcf content data frames
-  joined_vcf_df <- fixed_df |>
-    left_join(gt_df, by = c("ChromKey", "POS"))
+  joined_vcf_df <- vcf_tidy$fix |>
+    left_join(vcf_tidy$gt, by = c("ChromKey", "POS"))
 
   as_tibble(joined_vcf_df)
 }

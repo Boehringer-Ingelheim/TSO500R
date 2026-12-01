@@ -24,7 +24,6 @@ URL: https://github.com/Boehringer-Ingelheim/TSO500R,
     https://boehringer-ingelheim.github.io/TSO500R/
 BugReports: https://github.com/Boehringer-Ingelheim/TSO500R/issues
 Encoding: UTF-8
-LazyData: true
 Roxygen: list(markdown = TRUE)
 Depends:
     R (>= 4.1.0)

@@ -21,10 +21,10 @@ write_multiqc_data(
 
 \item{tmb_msi_data_frame}{data frame with tmb and msi statistics (get_metrics_df)}
 
-\item{folder_path}{path to output folder}
+\item{folder_path}{path to output folder; created if it does not exist}
 }
 \value{
-the files needed for generating a MultiQC report
+the paths of the written tab-separated files, invisibly
 }
 \description{
 Write files needed for reporting in MultiQC.

@@ -9,7 +9,7 @@ cnv(cnv_file_path, local_app = FALSE)
 \arguments{
 \item{cnv_file_path}{a file path to a *CopyNumberVariants.vcf file}
 
-\item{local_app}{specifies whether the data is coming from local app}
+\item{local_app}{deprecated and ignored; CNV files are read the same way for all pipelines}
 }
 \value{
 A cnv.output object

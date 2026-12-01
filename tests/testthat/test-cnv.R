@@ -33,3 +33,12 @@ test_that("sample_id is derived from DRAGEN-style *.cnv.vcf file names", {
     expect_equal(summarize_cnv_data(root)$sample_id, c("S1", "S2"))
     expect_named(read_cnv_data(root), c("S1.cnv", "S2_CopyNumberVariants"))
 })
+
+test_that("local_app is deprecated for CNV readers", {
+    root <- local_tempdir()
+    path <- write_cnv_vcf(file.path(root, "S1_CopyNumberVariants.vcf"), "S1")
+
+    expect_warning(cnv(path, local_app = TRUE), "deprecated")
+    expect_warning(read_cnv_data(root, local_app = TRUE), "deprecated")
+    expect_silent(read_cnv_data(root))
+})

@@ -14,7 +14,7 @@ read_cnv_data(
 \arguments{
 \item{cnv_directory}{a file path to a directory containing one of more *CopyNumberVariants.vcf files}
 
-\item{local_app}{specifies whether the data is coming from local app}
+\item{local_app}{deprecated and ignored; CNV files are read the same way for all pipelines}
 
 \item{recursive}{whether to search subdirectories of \code{cnv_directory} (default: TRUE)}
 

@@ -60,19 +60,27 @@ write_rdata_file <- function(data_frames, file_path) {
 #' @param sequencing_run_details_frame data frame with sequencing run details (get_sequencing_run_details_df)
 #' @param variant_stats data frame with variant type statistics (get_count_df)
 #' @param tmb_msi_data_frame data frame with tmb and msi statistics (get_metrics_df)
-#' @param folder_path path to output folder
+#' @param folder_path path to output folder; created if it does not exist
 #'
-#' @return the files needed for generating a MultiQC report
+#' @return the paths of the written tab-separated files, invisibly
 #'
 #' @export
 #'
 #' @importFrom utils write.table
 write_multiqc_data <- function(analysis_details_frame, sequencing_run_details_frame, variant_stats, tmb_msi_data_frame,
                                folder_path) {
-  write.table(analysis_details_frame, paste0(folder_path, "analysis_details.txt"), row.names = FALSE)
-  write.table(sequencing_run_details_frame, paste0(folder_path, "sequencing_run_details.txt"), row.names = FALSE)
-  write.table(variant_stats, paste0(folder_path, "variant_stats.txt"), row.names = FALSE)
-  write.table(tmb_msi_data_frame, paste0(folder_path, "tmb_msi_statistics.txt"), row.names = FALSE)
+  dir.create(folder_path, recursive = TRUE, showWarnings = FALSE)
+  tables <- list(
+    analysis_details.txt = analysis_details_frame,
+    sequencing_run_details.txt = sequencing_run_details_frame,
+    variant_stats.txt = variant_stats,
+    tmb_msi_statistics.txt = tmb_msi_data_frame
+  )
+  paths <- file.path(folder_path, names(tables))
+  for (i in seq_along(tables)) {
+    write.table(tables[[i]], paths[i], sep = "\t", quote = FALSE, row.names = FALSE)
+  }
+  invisible(paths)
 }
 
 #' Generate sample sheet for DRAGEN TSO500 Anaylsis Pipeline input based on TSO500 sample sheet.
