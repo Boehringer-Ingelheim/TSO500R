@@ -1,0 +1,25 @@
+#' Get paths to the example data
+#'
+#' @description tso500R includes a synthetic example run, `dragen_run`, laid out like
+#' the output of the TSO500 DRAGEN analysis pipeline: six samples (`SAMPLE01` to
+#' `SAMPLE06`) with `CombinedVariantOutput.tsv`, TMB trace and CNV VCF files in
+#' `Results/<sample>/`, `Results/MetricsOutput.tsv` and a `SampleSheet.csv`.
+#' All values, IDs, gene names (`GENEA` to `GENEL`), positions and sequences are made up.
+#'
+#' @param path file or folder within the example data. If `NULL`, the available
+#' example data sets are listed.
+#'
+#' @return a character vector of example data set names, or the full path to `path`
+#'
+#' @export
+#'
+#' @examples
+#' tso500r_example()
+#' run_dir <- tso500r_example("dragen_run")
+#' list.files(run_dir, recursive = TRUE)
+tso500r_example <- function(path = NULL) {
+  if (is.null(path)) {
+    return(dir(system.file("extdata", package = "tso500R")))
+  }
+  system.file("extdata", path, package = "tso500R", mustWork = TRUE)
+}

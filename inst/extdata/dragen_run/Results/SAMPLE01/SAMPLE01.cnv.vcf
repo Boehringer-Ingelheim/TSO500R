@@ -1,0 +1,21 @@
+##fileformat=VCFv4.2
+##contig=<ID=chr1,length=250000000>
+##contig=<ID=chr2,length=250000000>
+##contig=<ID=chr3,length=250000000>
+##contig=<ID=chr4,length=250000000>
+##contig=<ID=chr5,length=250000000>
+##contig=<ID=chr7,length=250000000>
+##contig=<ID=chr8,length=250000000>
+##contig=<ID=chr10,length=250000000>
+##contig=<ID=chr12,length=250000000>
+##contig=<ID=chr13,length=250000000>
+##contig=<ID=chr17,length=250000000>
+##contig=<ID=chr19,length=250000000>
+##INFO=<ID=END,Number=1,Type=Integer,Description="End position of the event">
+##ALT=<ID=DUP,Description="Copy number gain">
+##ALT=<ID=DEL,Description="Copy number loss">
+##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">
+##FORMAT=<ID=SM,Number=1,Type=Float,Description="Fold change">
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	SAMPLE01
+chr5	40799628	EXAMPLE:GAIN:chr5:40799628-40965379	N	<DUP>	.	PASS	END=40965379	GT:SM	./1:3.2
+chr19	44747293	EXAMPLE:GAIN:chr19:44747293-44842532	N	<DUP>	.	PASS	END=44842532	GT:SM	./1:1.19

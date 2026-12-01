@@ -1,0 +1,72 @@
+example_run <- function() tso500r_example("dragen_run")
+
+test_that("tso500r_example lists and locates the example data", {
+    expect_true("dragen_run" %in% tso500r_example())
+    expect_true(dir.exists(example_run()))
+    expect_error(tso500r_example("does_not_exist"))
+})
+
+test_that("the example run can be read with all readers", {
+    run_dir <- example_run()
+    sample_ids <- sprintf("SAMPLE%02d", 1:6)
+
+    cvo_data <- read_cvo_data(run_dir)
+    expect_named(cvo_data, sample_ids)
+
+    small_variants <- read_small_variants(cvo_data)
+    expect_gt(nrow(small_variants), 100)
+    expect_type(small_variants$reference_call, "character")
+    expect_true(any(small_variants$gene == ""))
+    expect_gt(nrow(read_gene_amplifications(cvo_data)), 0)
+    expect_gt(nrow(read_fusions(cvo_data)), 0)
+    expect_gt(nrow(read_splice_variants(cvo_data)), 0)
+
+    metrics <- get_metrics_df(cvo_data)
+    expect_true(any(metrics$total_tmb >= 10) && any(metrics$total_tmb < 10))
+    expect_true(any(metrics$percent_unstable_msi_sites >= 20))
+
+    qmo_data <- read_qmo_data(file.path(run_dir, "Results"))
+    expect_length(qmo_data, 1)
+    expect_equal(nrow(get_dna_qc_metrics(qmo_data[[1]])), 8)
+    expect_equal(nrow(get_rna_qc_metrics(qmo_data[[1]])), 8)
+    expect_equal(nrow(get_run_qc_metrics(qmo_data[[1]])), 3)
+
+    tmb_trace <- read_tmb_trace_data(run_dir)
+    expect_setequal(unique(tmb_trace$sample_id), sample_ids)
+    expect_type(tmb_trace$IncludedInTMBNumerator, "logical")
+
+    cnv_data <- summarize_cnv_data(run_dir)
+    expect_setequal(unique(cnv_data$sample_id), sample_ids)
+
+    samplesheet <- parse_illumina_samplesheet(file.path(run_dir, "SampleSheet.csv"))
+    expect_equal(nrow(samplesheet$data), 12)
+})
+
+test_that("the example run works with the processing and plotting functions", {
+    run_dir <- example_run()
+    cvo_data <- read_cvo_data(run_dir)
+    small_variants <- read_small_variants(cvo_data)
+    amplifications <- read_gene_amplifications(cvo_data)
+    metrics <- get_metrics_df(cvo_data)
+
+    expect_gt(nrow(process_and_filter_small_variant_data(small_variants)), 0)
+
+    with_tmb <- add_tmb_variant_data(small_variants, read_tmb_trace_data(run_dir))
+    expect_equal(nrow(with_tmb), nrow(small_variants))
+    expect_false(anyNA(with_tmb$IncludedInTMBNumerator))
+
+    expect_s3_class(plot_af_per_sample(small_variants), "ggplot")
+    expect_s3_class(plot_af_vs_depth(small_variants), "ggplot")
+    expect_s3_class(plot_variant_classes(small_variants), "ggplot")
+    expect_s3_class(plot_tmb_msi(metrics), "ggplot")
+    expect_s3_class(plot_tmb_vs_msi(metrics), "ggplot")
+    expect_s3_class(plot_cnv_fold_change(amplifications), "ggplot")
+
+    qmo_data <- read_qmo_data(file.path(run_dir, "Results"))
+    expect_s3_class(plot_qc_overview(qmo_data), "ggplot")
+    expect_s3_class(make_qc_table(get_dna_qc_metrics(qmo_data[[1]])), "gt_tbl")
+
+    oncoprint_matrix <- add_amplification_data(small_variants, amplifications) |>
+        prepare_dataframe_for_oncoprint(variant_type_column = "variant_type")
+    expect_s4_class(plot_onco_print(oncoprint_matrix, tmb = metrics), "Heatmap")
+})

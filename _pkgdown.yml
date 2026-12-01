@@ -45,6 +45,11 @@ reference:
       - qualitymetrics
       - tmb
 
+  - title: "Example Data"
+    desc: "Synthetic example run for trying out the package"
+    contents:
+      - tso500r_example
+
   - title: "Reading Data Files"
     desc: "Import TSO500 data files"
     contents:
