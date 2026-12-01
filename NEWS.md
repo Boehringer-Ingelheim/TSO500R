@@ -27,6 +27,9 @@
   `folder_path` as is, which required a trailing `/`. It returns the written paths invisibly.
 - The `local_app` argument of `cnv()` and `read_cnv_data()` is deprecated; it never had
   an effect and now gives a warning.
+- Sample IDs from `MetricsOutput.tsv` (`sample_id` of the QC getters, `plot_qc_overview()`,
+  `make_qc_table()`) are kept as in the file instead of being lowercased and cleaned
+  (e.g. `Sample-01` instead of `sample_01`), so they match the sample IDs of the other files.
 
 ## New features
 - New synthetic example run `dragen_run` (six samples with CVO, TMB trace, CNV VCF,

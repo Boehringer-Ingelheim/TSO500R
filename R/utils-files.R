@@ -55,22 +55,24 @@ name_tso500_files <- function(files, directory, ext_pattern) {
 #' stay text, and quotes or `#` in fields are kept as they are.
 #'
 #' @param text the table as string, including the header line
+#' @param clean whether to clean the column names with [janitor::clean_names()];
+#' if `FALSE`, column names are kept exactly as in the file
 #'
-#' @return data frame with cleaned column names
+#' @return data frame
 #'
 #' @importFrom utils read.table type.convert
 #' @importFrom janitor clean_names
 #' @noRd
-read_tso500_table <- function(text) {
+read_tso500_table <- function(text, clean = TRUE) {
   df <- read.table(
     text = text, sep = "\t", header = TRUE, fill = TRUE,
-    colClasses = "character", quote = "", comment.char = ""
+    colClasses = "character", quote = "", comment.char = "", check.names = clean
   )
   df[] <- lapply(df, function(x) {
     converted <- type.convert(x, as.is = TRUE)
     if (is.logical(converted) && any(x %in% c("T", "F"))) x else converted
   })
-  clean_names(df)
+  if (clean) clean_names(df) else df
 }
 
 #' Check that the sections of a TSO500 output file were parsed under the right names

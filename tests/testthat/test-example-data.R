@@ -28,6 +28,7 @@ test_that("the example run can be read with all readers", {
     qmo_data <- read_qmo_data(file.path(run_dir, "Results"))
     expect_length(qmo_data, 1)
     expect_equal(nrow(get_dna_qc_metrics(qmo_data[[1]])), 8)
+    expect_true(all(sample_ids %in% get_dna_qc_metrics(qmo_data[[1]])$sample_id))
     expect_equal(nrow(get_rna_qc_metrics(qmo_data[[1]])), 8)
     expect_equal(nrow(get_run_qc_metrics(qmo_data[[1]])), 3)
 

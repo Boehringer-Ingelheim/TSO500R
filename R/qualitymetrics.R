@@ -527,9 +527,18 @@ handle_empty_qmo_table_values <- function(intermediate_tbl) {
   if (str_detect(string = intermediate_tbl, pattern = "\\nNA$")) {
     NA
   } else {
-    read_tso500_table(intermediate_tbl)
+    # sample columns keep their IDs, so that they match the sample IDs of other files
+    df <- read_tso500_table(intermediate_tbl, clean = FALSE)
+    fixed <- match(names(df), qmo_fixed_columns)
+    names(df)[!is.na(fixed)] <- names(qmo_fixed_columns)[fixed[!is.na(fixed)]]
+    df
   }
 }
+
+qmo_fixed_columns <- c(
+  x = "", metric_uom = "Metric (UOM)", lsl_guideline = "LSL Guideline",
+  usl_guideline = "USL Guideline", value = "Value"
+)
 
 #' Helper function to remove header and footer from MetricsOutput.tsv
 #'

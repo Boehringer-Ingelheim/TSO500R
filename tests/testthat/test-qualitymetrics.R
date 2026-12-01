@@ -33,12 +33,14 @@ test_that("qualitymetrics accepts 'Run Metrics' as run qc metrics section title"
 
 test_that("QMO tables convert TRUE/FALSE and numbers, but keep T/F as text", {
     status <- handle_empty_qmo_table_values("\tS1\tS2\nCOMPLETED_ALL_STEPS\tTRUE\tFALSE")
-    expect_equal(status$s1, TRUE)
+    expect_named(status, c("x", "S1", "S2"))
+    expect_equal(status$S1, TRUE)
 
-    metrics <- handle_empty_qmo_table_values("Metric (UOM)\tS1\tS2\nA (Count)\t1.5\tT")
+    metrics <- handle_empty_qmo_table_values("Metric (UOM)\tLSL Guideline\tUSL Guideline\tS-1\t2_B\nA (Count)\t1\tNA\t1.5\tT")
+    expect_named(metrics, c("metric_uom", "lsl_guideline", "usl_guideline", "S-1", "2_B"))
     expect_equal(metrics$metric_uom, "A (Count)")
-    expect_equal(metrics$s1, 1.5)
-    expect_equal(metrics$s2, "T")
+    expect_equal(metrics[["S-1"]], 1.5)
+    expect_equal(metrics[["2_B"]], "T")
 })
 
 test_that("run qc metrics and analysis status are extracted", {
@@ -50,7 +52,7 @@ test_that("run qc metrics and analysis status are extracted", {
     expect_equal(run_qc$value, 95.5)
 
     status <- get_analysis_status(qmo_obj)
-    expect_equal(status$sample_id, c("s1", "s2"))
+    expect_equal(status$sample_id, c("S1", "S2"))
     expect_equal(status$COMPLETED_ALL_STEPS, c("TRUE", "TRUE"))
 })
 
@@ -59,7 +61,7 @@ test_that("dna qc metrics are pivoted to one row per sample and guideline", {
     qmo_obj <- qualitymetrics(write_qmo(file.path(root, "MetricsOutput.tsv")))
 
     dna_qc <- get_dna_qc_metrics(qmo_obj)
-    expect_equal(dna_qc$sample_id, c("lsl_guideline", "usl_guideline", "s1", "s2"))
+    expect_equal(dna_qc$sample_id, c("lsl_guideline", "usl_guideline", "S1", "S2"))
     expect_equal(dna_qc[["MEDIAN_INSERT_SIZE (bp)"]], c(70, NA, 110, 120))
 
     expect_equal(nrow(get_dna_qc_metrics_snvtmb(qmo_obj)), 4)
@@ -116,7 +118,7 @@ test_that("plot_qc_overview shows metrics with limits from all sections plus ext
     ))
     run_rows <- p$data[p$data$metric == "PCT_PF_READS (%)", ]
     expect_equal(as.character(run_rows$section), c("Run", "Run"))
-    expect_equal(as.character(run_rows$sample_id), c("s1", "s2"))
+    expect_equal(as.character(run_rows$sample_id), c("S1", "S2"))
     expect_equal(as.character(p$data$section[p$data$metric == "TOTAL_PF_READS (Count)"][1]), "DNA expanded")
     coverage <- p$data[p$data$metric == "MEDIAN_EXON_COVERAGE (Count)", ]
     expect_equal(as.character(coverage$status), c("Outside limits", "Within limits"))
@@ -132,7 +134,7 @@ test_that("plot_qc_overview selects metrics and combines runs", {
 
     p <- plot_qc_overview(qmo_data, metrics = "MEDIAN_INSERT_SIZE")
     expect_equal(unique(as.character(p$data$metric)), "MEDIAN_INSERT_SIZE (bp)")
-    expect_setequal(as.character(p$data$sample_id), c("runA: s1", "runA: s2", "runB: s1", "runB: s2"))
+    expect_setequal(as.character(p$data$sample_id), c("runA: S1", "runA: S2", "runB: S1", "runB: S2"))
 
     p <- plot_qc_overview(qmo_data[["runA"]], extra_metrics = character(0))
     expect_false("TOTAL_PF_READS (Count)" %in% p$data$metric)
