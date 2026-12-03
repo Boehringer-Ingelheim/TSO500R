@@ -11,58 +11,159 @@ vignette: >
 knitr::opts_chunk$set(
   collapse = TRUE,
   comment = "#>",
-  eval = FALSE
+  fig.width = 7,
+  fig.height = 4.5
 )
 ```
 
 ## Introduction
 
-Welcome to tso500R! This guide will help you get started with analyzing TSO500 data.
+tso500R reads the output of the Illumina TruSight Oncology 500 (TSO500) analysis
+pipelines (DRAGEN, DRAGEN ctDNA and Local App) into R data frames for quality control,
+variant analysis and reporting.
+
+This guide uses the synthetic example run that comes with the package. All sample IDs,
+genes (`GENEA` to `GENEL`), variants and QC values in it are made up.
 
 ## Installation
 
-```{r}
+```{r, eval = FALSE}
 pak::pak("Boehringer-Ingelheim/TSO500R")
 ```
 
-## Basic Workflow
-
-### 1. Load Data
+## The example run
 
 ```{r}
 library(tso500R)
 
-# Quality metrics
-qc_data <- read_qmo_data("/path/to/output/")
-
-# Variant data
-variant_data <- read_cvo_data("/path/to/output/")
+run_dir <- tso500r_example("dragen_run")
+list.files(run_dir, recursive = TRUE)
 ```
 
-### 2. Extract Variants
+The run has the layout of a DRAGEN TSO500 output folder: one folder per sample in
+`Results/` with the `CombinedVariantOutput.tsv`, the TMB trace and the CNV VCF file,
+the run-level `MetricsOutput.tsv`, and the sample sheet.
+
+## Quality control
+
+`read_qmo_data()` reads all `MetricsOutput.tsv` files of a folder (use `recursive = TRUE`
+to search subfolders). Each section of the file is available through a getter function.
 
 ```{r}
-small_variants <- read_small_variants(variant_data)
-fusions <- read_fusions(variant_data)
-cnvs <- read_gene_amplifications(variant_data)
+qmo_data <- read_qmo_data(file.path(run_dir, "Results"))
+qmo <- qmo_data[[1]]
+
+get_run_qc_metrics(qmo)
+get_analysis_status(qmo)
 ```
 
-### 3. Filter and Process
+The DNA and RNA metrics come with their lower (LSL) and upper (USL) guideline as the
+first two rows. `make_qc_table()` turns them into a table that highlights values outside
+the guidelines and counts the failed metrics per sample:
 
 ```{r}
-filtered_variants <- small_variants |>
-  process_and_filter_small_variant_data()
+make_qc_table(get_dna_qc_metrics(qmo))
 ```
 
-### 4. Visualize
+## Variants and biomarkers
+
+`read_cvo_data()` reads all `CombinedVariantOutput.tsv` files and names them by sample:
 
 ```{r}
-plot_af_per_sample(filtered_variants)
-plot_variant_classes(filtered_variants)
+cvo_data <- read_cvo_data(run_dir)
+names(cvo_data)
 ```
 
-## Next Steps
+The `read_*()` functions combine one result type of all samples into a single data frame:
 
-- Check out the [function reference](../reference/index.html)
-- Read the [changelog](../news/index.html)
+```{r}
+small_variants <- read_small_variants(cvo_data)
+head(small_variants)
+
+read_gene_amplifications(cvo_data)
+read_fusions(cvo_data)
+read_splice_variants(cvo_data)
+```
+
+TMB, MSI and the number of findings per sample:
+
+```{r}
+get_metrics_df(cvo_data)
+get_count_df(cvo_data)
+```
+
+## TMB trace and copy number data
+
+The TMB trace files list every variant considered for TMB, including the germline filters
+and whether the variant was counted. They can be joined to the small variants:
+
+```{r}
+tmb_trace <- read_tmb_trace_data(run_dir)
+variants_with_tmb <- add_tmb_variant_data(small_variants, tmb_trace)
+table(variants_with_tmb$sample_id, variants_with_tmb$IncludedInTMBNumerator)
+```
+
+The CNV VCF files are read with `read_cnv_data()` (one object per file) or
+`summarize_cnv_data()` (one data frame):
+
+```{r}
+cnv_summary <- summarize_cnv_data(run_dir)
+cnv_summary[, c("sample_id", "CHROM", "POS", "ALT", "gt_SM")]
+```
+
+## Filtering
+
+`process_and_filter_small_variant_data()` removes non-coding and synonymous variants and
+variants without coverage, and splits the protein change into its own columns. The
+`filter_*()` and `keep_consequences()` functions can be combined for custom filters:
+
+```{r}
+coding_variants <- process_and_filter_small_variant_data(small_variants)
+nrow(coding_variants)
+
+counted_for_tmb <- variants_with_tmb |>
+  filter_germline_db() |>
+  filter_for_included_in_tmb()
+nrow(counted_for_tmb)
+```
+
+## Plots
+
+A first look at TMB and MSI and at the variant classes per sample; all plots are
+described in `vignette("visualisation", package = "tso500R")`.
+
+```{r}
+plot_tmb_msi(get_metrics_df(cvo_data))
+plot_variant_classes(small_variants)
+```
+
+## Export
+
+```{r, eval = FALSE}
+write_workbook(
+  "tso500_results",
+  list(get_metrics_df(cvo_data), small_variants),
+  c("TMB and MSI", "Small variants")
+)
+write_multiqc_data(
+  get_analysis_details_df(cvo_data), get_sequencing_run_details_df(cvo_data),
+  get_count_df(cvo_data), get_metrics_df(cvo_data),
+  "multiqc_data"
+)
+```
+
+## Your own data
+
+- Point the readers to your pipeline output folder instead of `tso500r_example()`.
+  `recursive` and `pattern` select which files are read, e.g.
+  `read_cvo_data(output_dir, pattern = "^run_2024")`.
+- Set `local_app = TRUE` for Local App output and `ctdna = TRUE` for the DRAGEN ctDNA
+  pipeline in `read_cvo_data()` and `read_qmo_data()`. If they do not match the files,
+  reading stops with an error naming the unexpected sections.
+
+## Next steps
+
+- `vignette("visualisation", package = "tso500R")` for all plots
+- The [function reference](../reference/index.html)
+- The [changelog](../news/index.html)
 - Report issues on [GitHub](https://github.com/Boehringer-Ingelheim/TSO500R/issues)

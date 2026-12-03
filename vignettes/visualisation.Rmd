@@ -1,0 +1,145 @@
+---
+title: "Visualising TSO500 results"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Visualising TSO500 results}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+```
+
+This vignette shows all plots of tso500R using the synthetic example run. All sample IDs,
+genes (`GENEA` to `GENEL`), variants and QC values in it are made up.
+
+```{r}
+library(tso500R)
+
+run_dir <- tso500r_example("dragen_run")
+cvo_data <- read_cvo_data(run_dir)
+qmo_data <- read_qmo_data(file.path(run_dir, "Results"))
+
+small_variants <- read_small_variants(cvo_data)
+amplifications <- read_gene_amplifications(cvo_data)
+metrics <- get_metrics_df(cvo_data)
+```
+
+All plots except the oncoprint are ggplot2 objects. They use `theme_tso500()` and can be
+changed with the usual ggplot2 functions, e.g. `+ ggplot2::labs(title = "Run 1")`, and
+saved with `ggplot2::ggsave()`.
+
+## Quality control
+
+`plot_qc_overview()` shows the key QC metrics of all sections in one figure: by default
+all metrics with a guideline plus total reads and insert size. Each panel is one metric,
+dashed lines are the guidelines, and samples outside them are red. As in
+`make_qc_table()`, a high contamination score only counts if its p-value is significant.
+
+```{r, fig.height = 7}
+plot_qc_overview(qmo_data)
+```
+
+In the example, `SAMPLE04` fails the coverage metrics and `SAMPLE06` the contamination
+check. Use `metrics` to show selected metrics only; with several runs in `qmo_data`, the
+run name is added to the sample names.
+
+```{r, fig.height = 3}
+plot_qc_overview(qmo_data, metrics = c("MEDIAN_EXON_COVERAGE", "PCT_EXON_50X"), ncol = 2)
+```
+
+## TMB and MSI
+
+`plot_tmb_msi()` shows TMB and MSI per sample and highlights samples at or above the
+thresholds. The default thresholds (TMB 10 mutations/Mb, 20 % unstable MSI sites) are for
+illustration only; use the cut-offs validated in your lab.
+
+```{r}
+plot_tmb_msi(metrics)
+```
+
+`plot_tmb_vs_msi()` plots both against each other, which separates TMB-high samples with
+and without microsatellite instability:
+
+```{r}
+plot_tmb_vs_msi(metrics, thresholds = c(total_tmb = 10, percent_unstable_msi_sites = 20))
+```
+
+## Small variants
+
+`plot_variant_classes()` shows the number of variants per sample and variant class.
+Consequences are mapped to classes by their most severe term with
+`classify_variant_consequences()`, and classes have fixed colours
+(`variant_class_colors()`) in all plots.
+
+```{r}
+plot_variant_classes(small_variants)
+plot_variant_classes(small_variants, proportion = TRUE)
+```
+
+`plot_af_per_sample()` shows the variant allele frequency (VAF) of each variant. Germline
+variants cluster around the reference lines at 0.5 and 1.0. Many variants just above the
+detection limit can point to artefacts: `SAMPLE04` has a group of C>T/G>A variants below
+5 %, the typical pattern of FFPE deamination.
+
+```{r}
+plot_af_per_sample(small_variants)
+```
+
+With `facet_by_class = TRUE`, each variant class gets its own panel:
+
+```{r, fig.height = 6}
+plot_af_per_sample(small_variants, facet_by_class = TRUE)
+```
+
+`plot_af_vs_depth()` shows VAF against read depth per sample. Low-VAF calls at low depth
+are supported by few reads; `depth_threshold` adds a reference line.
+
+```{r}
+plot_af_vs_depth(small_variants, depth_threshold = 250)
+```
+
+## Copy number variants
+
+`plot_cnv_fold_change()` shows the reported copy number changes as a gene x sample
+heatmap on a log2 scale (red: gain, blue: loss). Pass all sample IDs to `samples` to also
+show samples without copy number changes.
+
+```{r, fig.height = 3}
+plot_cnv_fold_change(amplifications, samples = names(cvo_data))
+```
+
+## Oncoprint
+
+The oncoprint summarises the alterations of the most frequently altered genes across all
+samples. First, small variants and copy number changes are combined into a gene x sample
+matrix. By default, `prepare_dataframe_for_oncoprint()` keeps missense variants, indels,
+amplifications and deletions (argument `classes`).
+
+```{r}
+variants <- add_amplification_data(small_variants, amplifications)
+oncoprint_matrix <- prepare_dataframe_for_oncoprint(variants, variant_type_column = "variant_type")
+oncoprint_matrix[1:5, ]
+```
+
+`plot_onco_print()` draws the matrix in the style of cBioPortal: copy number changes as
+full cells, mutations as narrower bars on top. `tmb` adds the TMB per sample as bar chart
+above the samples, and `top` sets the number of genes shown.
+
+```{r, fig.height = 5}
+plot_onco_print(oncoprint_matrix, tmb = metrics, top = 10)
+```
+
+The oncoprint is a ComplexHeatmap object; save it with a graphics device:
+
+```{r, eval = FALSE}
+pdf("oncoprint.pdf", width = 8, height = 5)
+ComplexHeatmap::draw(plot_onco_print(oncoprint_matrix, tmb = metrics))
+dev.off()
+```

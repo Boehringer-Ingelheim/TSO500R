@@ -26,8 +26,12 @@ navbar:
       text: Reference
       href: reference/index.html
     articles:
-      text: Getting Started
-      href: articles/getting-started.html
+      text: Articles
+      menu:
+        - text: Getting Started
+          href: articles/getting-started.html
+        - text: Visualising TSO500 results
+          href: articles/visualisation.html
     news:
       text: Changelog
       href: news/index.html
