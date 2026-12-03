@@ -224,21 +224,8 @@ get_fusions <- function(cvo_obj, ...) {
 #' @method get_small_variants combined.variant.output
 #'
 #' @export
-#'
-#' @importFrom dplyr mutate select
-#' @importFrom tidyr everything
-#' @importFrom rlang .data
 get_small_variants.combined.variant.output <- function(cvo_obj, ...) {
-  suppressWarnings(
-    if (all(is.na(cvo_obj$small_variants))) {
-      small_variant_df <- data.frame()
-    } else {
-      small_variant_df <- cvo_obj$small_variants |>
-        mutate(sample_id = cvo_sample_id(cvo_obj)) |>
-        select("sample_id", everything())
-    }
-  )
-  small_variant_df
+  cvo_table_df(cvo_obj, "small_variants")
 }
 
 #' Get gene amplifications from combined.variant.output object
@@ -249,27 +236,8 @@ get_small_variants.combined.variant.output <- function(cvo_obj, ...) {
 #' @method get_gene_amplifications combined.variant.output
 #'
 #' @export
-#'
-#' @importFrom dplyr mutate select
-#' @importFrom tidyr everything
-#' @importFrom rlang .data
 get_gene_amplifications.combined.variant.output <- function(cvo_obj, ...) {
-  suppressWarnings(
-    if (all(is.na(cvo_obj$gene_amplifications)) && all(is.na(cvo_obj$copy_number_variants))) {
-      gene_amplification_df <- data.frame()
-    } else {
-      if (is.null(cvo_obj$gene_amplifications)) {
-        gene_amplification_df <- cvo_obj$copy_number_variants
-      } else {
-        gene_amplification_df <- cvo_obj$gene_amplifications
-      }
-
-      gene_amplification_df <- gene_amplification_df |>
-        mutate(sample_id = cvo_sample_id(cvo_obj)) |>
-        select("sample_id", everything())
-    }
-  )
-  gene_amplification_df
+  cvo_table_df(cvo_obj, c("gene_amplifications", "copy_number_variants"))
 }
 
 #' Get splice variants from combined.variant.output object
@@ -280,21 +248,8 @@ get_gene_amplifications.combined.variant.output <- function(cvo_obj, ...) {
 #' @method get_splice_variants combined.variant.output
 #'
 #' @export
-#'
-#' @importFrom dplyr mutate select
-#' @importFrom tidyr everything
-#' @importFrom rlang .data
 get_splice_variants.combined.variant.output <- function(cvo_obj, ...) {
-  suppressWarnings(
-    if (all(is.na(cvo_obj$splice_variants))) {
-      splice_variant_df <- data.frame()
-    } else {
-      splice_variant_df <- cvo_obj$splice_variants |>
-        mutate(sample_id = cvo_sample_id(cvo_obj)) |>
-        select("sample_id", everything())
-    }
-  )
-  splice_variant_df
+  cvo_table_df(cvo_obj, "splice_variants")
 }
 
 #' Get fusions from combined.variant.output object
@@ -305,27 +260,29 @@ get_splice_variants.combined.variant.output <- function(cvo_obj, ...) {
 #' @method get_fusions combined.variant.output
 #'
 #' @export
+get_fusions.combined.variant.output <- function(cvo_obj, ...) {
+  cvo_table_df(cvo_obj, c("fusions", "dna_fusions"))
+}
+
+#' Table of a combined.variant.output object with the sample ID as first column
+#'
+#' @param cvo_obj combined.variant.output object
+#' @param tables names of the table; the first one present in `cvo_obj` is used, as
+#' table names differ between pipelines (e.g. `fusions` and `dna_fusions` for ctDNA)
+#'
+#' @return data frame; an empty data frame if the table is empty or missing
 #'
 #' @importFrom dplyr mutate select
 #' @importFrom tidyr everything
-#' @importFrom rlang .data
-get_fusions.combined.variant.output <- function(cvo_obj, ...) {
-  suppressWarnings(
-    if (all(is.na(cvo_obj$fusions)) && all(is.na(cvo_obj$dna_fusions))) {
-      fusion_df <- data.frame()
-    } else {
-      if (is.null(cvo_obj$fusions)) {
-        fusion_df <- cvo_obj$dna_fusions
-      } else {
-        fusion_df <- cvo_obj$fusions
-      }
-
-      fusion_df <- fusion_df |>
-        mutate(sample_id = cvo_sample_id(cvo_obj)) |>
-        select("sample_id", everything())
-    }
-  )
-  fusion_df
+#' @noRd
+cvo_table_df <- function(cvo_obj, tables) {
+  table_df <- cvo_obj[[intersect(tables, names(cvo_obj))[1]]]
+  if (!is.data.frame(table_df) || all(is.na(table_df))) {
+    return(data.frame())
+  }
+  table_df |>
+    mutate(sample_id = cvo_sample_id(cvo_obj)) |>
+    select("sample_id", everything())
 }
 
 #' Helper function to parse key-value lines in CombinedVariantOutput.tsv

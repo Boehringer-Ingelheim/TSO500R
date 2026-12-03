@@ -97,6 +97,8 @@
 - `sample_id` in `get_metrics_df()`, `get_analysis_details_df()`,
   `get_sequencing_run_details_df()` and `get_count_df()` is no longer a named vector.
 - `generate_dragen_samplesheet()` ends the written file with a newline.
+- `get_count_df()` returns integer counts in all columns (previously integer or double,
+  depending on whether a sample had no findings of a type).
 - Deprecation warnings from tidyselect (`.data$` in selections, predicates without
   `where()`) and ggplot2 (`size` instead of `linewidth`) no longer occur.
 
@@ -107,6 +109,9 @@
 - Plotting code is split into topic files (`R/plot-*.R`).
 - CNV VCF files are parsed about twice as fast and without progress output from vcfR.
 - Removed `LazyData` from `DESCRIPTION`, as the package contains no data sets.
+- The CVO and QC getters, the `read_*()` functions combining several samples and
+  `get_count_df()` share internal helpers instead of repeating the same code; warnings
+  during these steps are no longer suppressed.
 
 
 # TSO500R 0.2.0 "Bubo Scandiacus"

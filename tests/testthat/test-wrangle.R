@@ -176,14 +176,6 @@ test_that("prepare_dataframe_for_oncoprint keeps a gene x sample matrix for one 
     expect_equal(dimnames(one_sample), list(c("GENEA", "GENEB"), "S1"))
 })
 
-test_that("get_summarised_statistics_df counts rows per sample", {
-    df <- data.frame(sample_id = c("S1", "S1", "S2"))
-
-    counts <- get_summarised_statistics_df(df, "n_variants")
-    expect_named(counts, c("sample_id", "n_variants"))
-    expect_equal(counts$n_variants, c(2, 1))
-})
-
 test_that("extract_metrics binds one category across samples", {
     cvo_data <- list(
         S1 = structure(list(tmb = list(total_tmb = "1.5")), class = "combined.variant.output"),

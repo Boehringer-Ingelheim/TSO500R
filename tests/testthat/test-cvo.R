@@ -148,8 +148,8 @@ test_that("summary helpers combine data across samples", {
 
     counts <- get_count_df(cvo_data)
     expect_equal(counts$sample_id, c("S1", "S2"))
-    expect_equal(as.numeric(counts$number_of_amplifications), c(1, 1))
-    expect_equal(as.numeric(counts$number_of_small_variants), c(2, 2))
-    expect_equal(as.numeric(counts$number_of_fusions), c(0, 0))
-    expect_equal(as.numeric(counts$number_of_splice_variants), c(0, 0))
+    expect_identical(counts$number_of_amplifications, c(1L, 1L))
+    expect_identical(counts$number_of_small_variants, c(2L, 2L))
+    expect_identical(counts$number_of_fusions, c(0L, 0L))
+    expect_identical(counts$number_of_splice_variants, c(0L, 0L))
 })
