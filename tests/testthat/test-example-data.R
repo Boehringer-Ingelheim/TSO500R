@@ -64,7 +64,15 @@ test_that("the example run works with the processing and plotting functions", {
     expect_s3_class(plot_cnv_fold_change(amplifications), "ggplot")
 
     qmo_data <- read_qmo_data(file.path(run_dir, "Results"))
-    expect_s3_class(plot_qc_overview(qmo_data), "ggplot")
+    qc_plot <- plot_qc_overview(qmo_data)
+    expect_s3_class(qc_plot, "ggplot")
+    expect_false(qc_plot$facet$params$free$y)
+    expect_setequal(as.character(qc_plot$data$sample_id), sprintf("SAMPLE%02d", 1:6))
+    expect_false(any(grepl("RNA", qc_plot$data$section)))
+
+    rna_plot <- plot_qc_overview(qmo_data, analyte = "RNA")
+    expect_setequal(as.character(rna_plot$data$sample_id), sprintf("SAMPLE%02d_RNA", 1:6))
+    expect_setequal(as.character(unique(rna_plot$data$section)), c("Run", "RNA library", "RNA expanded"))
     expect_s3_class(make_qc_table(get_dna_qc_metrics(qmo_data[[1]])), "gt_tbl")
 
     oncoprint_matrix <- add_amplification_data(small_variants, amplifications) |>

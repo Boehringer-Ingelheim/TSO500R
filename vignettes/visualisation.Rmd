@@ -12,7 +12,9 @@ knitr::opts_chunk$set(
   collapse = TRUE,
   comment = "#>",
   fig.width = 7,
-  fig.height = 4.5
+  fig.height = 4.5,
+  dpi = 96,
+  fig.retina = 2
 )
 ```
 
@@ -37,13 +39,18 @@ saved with `ggplot2::ggsave()`.
 
 ## Quality control
 
-`plot_qc_overview()` shows the key QC metrics of all sections in one figure: by default
-all metrics with a guideline plus total reads and insert size. Each panel is one metric,
-dashed lines are the guidelines, and samples outside them are red. As in
+`plot_qc_overview()` shows the key QC metrics of the DNA libraries (or with
+`analyte = "RNA"` of the RNA libraries) in one figure: by default all metrics with a
+guideline plus total reads and insert size. Each panel is one metric, dashed lines are
+the guidelines, and samples outside them are red. Run metrics are shown in both. As in
 `make_qc_table()`, a high contamination score only counts if its p-value is significant.
 
-```{r, fig.height = 7}
+```{r, fig.height = 6}
 plot_qc_overview(qmo_data)
+```
+
+```{r, fig.height = 3.5}
+plot_qc_overview(qmo_data, analyte = "RNA")
 ```
 
 In the example, `SAMPLE04` fails the coverage metrics and `SAMPLE06` the contamination

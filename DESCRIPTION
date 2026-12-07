@@ -41,6 +41,7 @@ Imports:
     readr,
     readxl,
     rlang,
+    scales (>= 1.2.0),
     stats,
     stringr,
     tibble,

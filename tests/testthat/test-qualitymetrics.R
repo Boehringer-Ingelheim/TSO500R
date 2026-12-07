@@ -123,6 +123,16 @@ test_that("plot_qc_overview shows metrics with limits from all sections plus ext
     coverage <- p$data[p$data$metric == "MEDIAN_EXON_COVERAGE (Count)", ]
     expect_equal(as.character(coverage$status), c("Outside limits", "Within limits"))
     expect_length(unique(ggplot2::layer_data(p, 2)$PANEL), 7)
+    expect_equal(p$facet$params$ncol, 4)
+    expect_false(p$facet$params$free$y)
+    expect_true(p$layers[[2]]$show.legend)
+    x_labels <- p$scales$get_scales("x")$labels
+    expect_equal(x_labels(c(4e7, 6e7)), c("40M", "60M"))
+    expect_equal(x_labels(c(0.02, 0.05)), c("0.02", "0.05"))
+    expect_equal(
+        wrap_metric_name(c("PCT_EXON_50X (%)", "MEDIAN_EXON_COVERAGE (Count)")),
+        c("PCT_EXON_50X (%)", "MEDIAN_EXON_\nCOVERAGE (Count)")
+    )
 })
 
 test_that("plot_qc_overview selects metrics and combines runs", {
@@ -140,5 +150,6 @@ test_that("plot_qc_overview selects metrics and combines runs", {
     expect_false("TOTAL_PF_READS (Count)" %in% p$data$metric)
 
     expect_error(plot_qc_overview(list()), "combined.quality.metrics.output")
+    expect_error(plot_qc_overview(qmo_data, analyte = "RNA"), "no numeric RNA QC metrics")
     expect_error(plot_qc_overview(qmo_data, metrics = "NOT_A_METRIC"), "None of the selected")
 })

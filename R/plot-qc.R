@@ -1,34 +1,45 @@
-#' Plot an overview of the key QC metrics of all QC sections
+#' Plot an overview of the key QC metrics of the DNA or RNA libraries
 #'
-#' @description One figure with a panel per key QC metric and samples as rows. Panels
-#' are grouped by QC section (run, DNA library, small variants and TMB, MSI, CNV, RNA,
-#' expanded metrics). By default, the key metrics are all metrics with an LSL or USL
-#' guideline, i.e. the metrics used for QC pass/fail, plus `extra_metrics`. Run
-#' metrics are shown for every sample of the run, and metrics reported in several
-#' sections are shown once. Limits are drawn as dashed lines and samples outside them
+#' @description One figure with a panel per key QC metric and samples as rows, either
+#' for the DNA or the RNA libraries. Panels are ordered by QC section (run, library,
+#' small variants and TMB, MSI, CNV, expanded metrics). By default, the key metrics are
+#' all metrics with an LSL or USL guideline, i.e. the metrics used for QC pass/fail,
+#' plus `extra_metrics`. Metrics reported in several sections are shown once. Limits
+#' are drawn as dashed lines and samples outside them
 #' are highlighted. As in [make_qc_table()], a contamination score above its limit
 #' only counts if its p-value is at or below the p-value limit, and the p-value itself
 #' is not flagged.
 #'
 #' @param qmo_data a combined.quality.metrics.output object or a list of them,
 #' e.g. from [read_qmo_data()]
+#' @param analyte `"DNA"` (default) or `"RNA"`: which library metrics to show. Run
+#' metrics are shown in both, for the samples of the selected analyte.
 #' @param extra_metrics metrics without guidelines to show in addition, given with or
 #' without unit (default: total reads and median insert size)
 #' @param metrics metrics to show instead of the defaults, given with or without unit
 #' @param ncol number of panel columns
+#'
+#' @details All panels share the sample axis, so sample names are only shown in the first
+#' column. The figure needs about 0.6 inches plus 0.12 inches per sample for each row of
+#' panels, e.g. `ggplot2::ggsave(..., width = 7, height = 6, dpi = 300)` for 6 samples
+#' and 4 rows.
 #'
 #' @return ggplot object
 #'
 #' @export
 #'
 #' @importFrom ggplot2 ggplot aes geom_point geom_vline scale_colour_manual facet_wrap vars
-#' @importFrom ggplot2 labs theme element_text
+#' @importFrom ggplot2 labs theme element_text scale_x_continuous
+#' @importFrom scales label_number cut_short_scale breaks_extended
 #' @importFrom rlang .data
 #' @examples
 #' qmo_data <- read_qmo_data(file.path(tso500r_example("dragen_run"), "Results"))
 #' plot_qc_overview(qmo_data)
-plot_qc_overview <- function(qmo_data, extra_metrics = c("TOTAL_PF_READS", "MEDIAN_INSERT_SIZE"),
+#' plot_qc_overview(qmo_data, analyte = "RNA")
+plot_qc_overview <- function(qmo_data, analyte = c("DNA", "RNA"),
+                             extra_metrics = c("TOTAL_PF_READS", "MEDIAN_INSERT_SIZE"),
                              metrics = NULL, ncol = 4) {
+  analyte <- match.arg(analyte)
   if (inherits(qmo_data, "combined.quality.metrics.output")) {
     qmo_data <- list(qmo_data)
   }
@@ -39,15 +50,20 @@ plot_qc_overview <- function(qmo_data, extra_metrics = c("TOTAL_PF_READS", "MEDI
     )
   }
   runs <- if (is.null(names(qmo_data))) as.character(seq_along(qmo_data)) else names(qmo_data)
-  sections <- list(
-    "DNA library" = get_dna_qc_metrics,
-    "Small variants and TMB" = get_dna_qc_metrics_snvtmb,
-    "MSI" = get_dna_qc_metrics_msi,
-    "CNV" = get_dna_qc_metrics_cnv,
-    "RNA library" = get_rna_qc_metrics,
-    "DNA expanded" = get_dna_expanded_metrics,
-    "RNA expanded" = get_rna_expanded_metrics
-  )
+  sections <- if (analyte == "DNA") {
+    list(
+      "DNA library" = get_dna_qc_metrics,
+      "Small variants and TMB" = get_dna_qc_metrics_snvtmb,
+      "MSI" = get_dna_qc_metrics_msi,
+      "CNV" = get_dna_qc_metrics_cnv,
+      "DNA expanded" = get_dna_expanded_metrics
+    )
+  } else {
+    list(
+      "RNA library" = get_rna_qc_metrics,
+      "RNA expanded" = get_rna_expanded_metrics
+    )
+  }
 
   plot_df <- do.call(rbind, lapply(seq_along(qmo_data), function(i) {
     run_df <- do.call(rbind, lapply(names(sections), function(section) {
@@ -70,7 +86,7 @@ plot_qc_overview <- function(qmo_data, extra_metrics = c("TOTAL_PF_READS", "MEDI
     run_df
   }))
   if (is.null(plot_df)) {
-    stop("`qmo_data` contains no numeric QC metrics", call. = FALSE)
+    stop("`qmo_data` contains no numeric ", analyte, " QC metrics", call. = FALSE)
   }
 
   # metrics reported in several sections (e.g. MEDIAN_EXON_COVERAGE) are kept in the first one
@@ -93,7 +109,12 @@ plot_qc_overview <- function(qmo_data, extra_metrics = c("TOTAL_PF_READS", "MEDI
   }
   plot_df$section <- factor(plot_df$section, levels = c("Run", names(sections)))
   plot_df <- plot_df[order(plot_df$section), , drop = FALSE]
-  plot_df$panel <- paste0(plot_df$section, "\n", plot_df$metric)
+  in_several_sections <- tapply(plot_df$section, plot_df$metric, function(x) length(unique(x)) > 1)
+  plot_df$panel <- ifelse(
+    in_several_sections[plot_df$metric],
+    paste0(wrap_metric_name(plot_df$metric), "\n", plot_df$section),
+    wrap_metric_name(plot_df$metric)
+  )
   plot_df$panel <- factor(plot_df$panel, levels = unique(plot_df$panel))
   plot_df$sample_id <- factor(plot_df$sample_id, levels = rev(unique(plot_df$sample_id)))
   plot_df$status <- factor(plot_df$status, levels = c("Within limits", "Outside limits"))
@@ -103,18 +124,45 @@ plot_qc_overview <- function(qmo_data, extra_metrics = c("TOTAL_PF_READS", "MEDI
     data.frame(panel = plot_df$panel, limit = plot_df$usl)
   ))
   limits_df <- limits_df[!is.na(limits_df$limit), , drop = FALSE]
+  n_samples <- nlevels(plot_df$sample_id)
+  y_text_size <- if (n_samples > 24) 6 else 7
 
   ggplot(plot_df, aes(x = .data$value, y = .data$sample_id, colour = .data$status)) +
     geom_vline(
       data = limits_df, aes(xintercept = .data$limit),
       linetype = "dashed", colour = "grey40", linewidth = 0.4, inherit.aes = FALSE
     ) +
-    geom_point(size = 2) +
+    # show.legend = TRUE draws the key of unused levels (drop = FALSE) since ggplot2 3.5.0
+    geom_point(size = 1.2, show.legend = TRUE) +
     facet_wrap(vars(.data$panel), ncol = ncol, scales = "free_x") +
+    scale_x_continuous(
+      breaks = breaks_extended(n = 3),
+      labels = label_number(scale_cut = cut_short_scale())
+    ) +
     scale_colour_manual(values = c("Within limits" = "grey40", "Outside limits" = "#E31A1C"), drop = FALSE) +
     labs(x = NULL, y = NULL, colour = NULL) +
-    theme_tso500() +
-    theme(strip.text = element_text(face = "plain", hjust = 0, size = 9, lineheight = 1.1))
+    theme_tso500(base_size = 9) +
+    theme(
+      strip.text = element_text(face = "plain", hjust = 0, size = 7, lineheight = 1),
+      axis.text.x = element_text(size = 6.5),
+      axis.text.y = element_text(size = y_text_size),
+      panel.spacing.x = grid::unit(8, "pt")
+    )
+}
+
+#' Wrap metric names at underscores and before the unit, so they fit narrow panel titles
+#'
+#' @param metric metric names, e.g. `MEDIAN_EXON_COVERAGE (Count)`
+#' @param width maximum line length
+#'
+#' @return character vector with line breaks
+#'
+#' @noRd
+wrap_metric_name <- function(metric, width = 20) {
+  vapply(metric, function(m) {
+    lines <- strwrap(gsub("_", "_ ", m, fixed = TRUE), width = width)
+    paste(gsub("_ ", "_", lines, fixed = TRUE), collapse = "\n")
+  }, character(1), USE.NAMES = FALSE)
 }
 
 #' Reshape a QC table into one row per sample and metric with pass/fail status

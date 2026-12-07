@@ -58,8 +58,9 @@
   (placed with ggrepel if installed).
 - New `plot_variant_classes()`: number or share of variants per sample and variant class.
 - New `plot_qc_overview()`: key QC metrics (all metrics with guidelines plus selected
-  extra metrics) of all QC sections and runs in one figure, flagging samples outside
-  the limits with the same rules as `make_qc_table()`.
+  extra metrics) of the DNA or RNA libraries (`analyte`) of all runs in one figure,
+  flagging samples outside the limits with the same rules as `make_qc_table()`. Large
+  values are labelled in short form (e.g. `40M`).
 - New `plot_cnv_fold_change()`: gene x sample heatmap of copy number fold changes.
 - New `classify_variant_consequences()` and `variant_class_colors()`: consequences are
   mapped to variant classes by their most severe term, with fixed colors.
@@ -104,7 +105,7 @@
 
 ## Internal changes
 - New test suite based on testthat with synthetic TSO500 output files.
-- New dependencies: `tidyselect`, `grid`, `grDevices` and `stats` (Imports),
+- New dependencies: `tidyselect`, `scales`, `grid`, `grDevices` and `stats` (Imports),
   `ggrepel` and `withr` (Suggests).
 - Plotting code is split into topic files (`R/plot-*.R`).
 - CNV VCF files are parsed about twice as fast and without progress output from vcfR.

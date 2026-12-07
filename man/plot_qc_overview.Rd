@@ -2,10 +2,11 @@
 % Please edit documentation in R/plot-qc.R
 \name{plot_qc_overview}
 \alias{plot_qc_overview}
-\title{Plot an overview of the key QC metrics of all QC sections}
+\title{Plot an overview of the key QC metrics of the DNA or RNA libraries}
 \usage{
 plot_qc_overview(
   qmo_data,
+  analyte = c("DNA", "RNA"),
   extra_metrics = c("TOTAL_PF_READS", "MEDIAN_INSERT_SIZE"),
   metrics = NULL,
   ncol = 4
@@ -14,6 +15,9 @@ plot_qc_overview(
 \arguments{
 \item{qmo_data}{a combined.quality.metrics.output object or a list of them,
 e.g. from \code{\link[=read_qmo_data]{read_qmo_data()}}}
+
+\item{analyte}{\code{"DNA"} (default) or \code{"RNA"}: which library metrics to show. Run
+metrics are shown in both, for the samples of the selected analyte.}
 
 \item{extra_metrics}{metrics without guidelines to show in addition, given with or
 without unit (default: total reads and median insert size)}
@@ -26,17 +30,24 @@ without unit (default: total reads and median insert size)}
 ggplot object
 }
 \description{
-One figure with a panel per key QC metric and samples as rows. Panels
-are grouped by QC section (run, DNA library, small variants and TMB, MSI, CNV, RNA,
-expanded metrics). By default, the key metrics are all metrics with an LSL or USL
-guideline, i.e. the metrics used for QC pass/fail, plus \code{extra_metrics}. Run
-metrics are shown for every sample of the run, and metrics reported in several
-sections are shown once. Limits are drawn as dashed lines and samples outside them
+One figure with a panel per key QC metric and samples as rows, either
+for the DNA or the RNA libraries. Panels are ordered by QC section (run, library,
+small variants and TMB, MSI, CNV, expanded metrics). By default, the key metrics are
+all metrics with an LSL or USL guideline, i.e. the metrics used for QC pass/fail,
+plus \code{extra_metrics}. Metrics reported in several sections are shown once. Limits
+are drawn as dashed lines and samples outside them
 are highlighted. As in \code{\link[=make_qc_table]{make_qc_table()}}, a contamination score above its limit
 only counts if its p-value is at or below the p-value limit, and the p-value itself
 is not flagged.
 }
+\details{
+All panels share the sample axis, so sample names are only shown in the first
+column. The figure needs about 0.6 inches plus 0.12 inches per sample for each row of
+panels, e.g. \code{ggplot2::ggsave(..., width = 7, height = 6, dpi = 300)} for 6 samples
+and 4 rows.
+}
 \examples{
 qmo_data <- read_qmo_data(file.path(tso500r_example("dragen_run"), "Results"))
 plot_qc_overview(qmo_data)
+plot_qc_overview(qmo_data, analyte = "RNA")
 }
