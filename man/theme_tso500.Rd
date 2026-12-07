@@ -4,10 +4,10 @@
 \alias{theme_tso500}
 \title{Theme for tso500R plots}
 \usage{
-theme_tso500(base_size = 11)
+theme_tso500(base_size = 10)
 }
 \arguments{
-\item{base_size}{base font size}
+\item{base_size}{base font size (default: 10)}
 }
 \value{
 ggplot2 theme object

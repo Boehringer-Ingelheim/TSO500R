@@ -48,7 +48,7 @@
   use `utils::glob2rx()` for glob patterns.
 - `read_qmo_data()` and `read_cnv_data()` name list elements by relative file path
   if file names are not unique (e.g. when reading recursively).
-- New `theme_tso500()`: minimal theme without strip backgrounds, used by all plots.
+- New `theme_tso500()`: minimal theme without strip backgrounds (base font size 10), used by all plots.
 - New `plot_af_per_sample()`: allele frequencies per sample colored by variant class,
   optionally one panel per class, with reference lines at VAF 0.5 and 1.0.
 - New `plot_af_vs_depth()`: allele frequency vs. depth per sample, colored by variant class.
@@ -56,6 +56,8 @@
   configurable thresholds.
 - New `plot_tmb_vs_msi()`: TMB vs. MSI scatter plot with cutoff lines and sample labels
   (placed with ggrepel if installed).
+- New `plot_tmb_variants()`: allele frequencies of the TMB trace variants per sample,
+  colored by whether they count towards TMB or were removed by the germline filters.
 - New `plot_variant_classes()`: number or share of variants per sample and variant class.
 - New `plot_substitution_spectrum()`: share of the six single base substitution classes
   per sample, optionally per VAF range, e.g. to spot C>T artefacts in FFPE samples.

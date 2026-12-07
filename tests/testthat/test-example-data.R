@@ -64,6 +64,12 @@ test_that("the example run works with the processing and plotting functions", {
     expect_true(all(low_vaf_sample04$substitution == "C>T"))
     expect_s3_class(plot_tmb_msi(metrics), "ggplot")
     expect_s3_class(plot_tmb_vs_msi(metrics), "ggplot")
+    tmb_plot <- plot_tmb_variants(read_tmb_trace_data(run_dir))
+    counted <- tapply(tmb_plot$data$status == "Counted for TMB", as.character(tmb_plot$data$sample), sum)
+    expect_equal(
+        as.vector(counted),
+        as.numeric(metrics$number_of_passing_eligible_variants[order(metrics$sample_id)])
+    )
     expect_s3_class(plot_cnv_fold_change(amplifications), "ggplot")
 
     qmo_data <- read_qmo_data(file.path(run_dir, "Results"))

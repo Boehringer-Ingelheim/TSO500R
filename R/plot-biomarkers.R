@@ -174,3 +174,71 @@ plot_tmb_vs_msi <- function(metrics_df, thresholds = c(total_tmb = 10, percent_u
   }
   g
 }
+
+#' Plot the allele frequencies of the TMB trace variants
+#'
+#' @description Histogram of the variant allele frequencies (VAF) of all variants in
+#' the TMB trace files, one panel per sample, colored by whether a variant counts
+#' towards TMB or was removed as germline variant by the database or the proxi filter.
+#' Panel titles show how many variants were counted. The plot explains a TMB value:
+#' e.g. germline variants clustering at VAF 0.5 and 1.0 that were not filtered, or many
+#' counted variants at low VAF, which can point to artefacts.
+#'
+#' @param tmb_trace_df TMB trace data, e.g. from [read_tmb_trace_data()], with columns
+#' `sample_id`, `VAF`, `IncludedInTMBNumerator`, `GermlineFilterDatabase` and
+#' `GermlineFilterProxi`
+#' @param binwidth width of the VAF bins
+#' @param ncol number of panel columns
+#'
+#' @return ggplot object
+#'
+#' @export
+#'
+#' @importFrom ggplot2 ggplot aes geom_histogram geom_vline scale_fill_manual scale_x_continuous
+#' @importFrom ggplot2 coord_cartesian facet_wrap vars labs theme element_text
+#' @importFrom rlang .data
+#' @examples
+#' tmb_trace <- read_tmb_trace_data(tso500r_example("dragen_run"))
+#' plot_tmb_variants(tmb_trace)
+plot_tmb_variants <- function(tmb_trace_df, binwidth = 0.02, ncol = 3) {
+  check_plot_columns(tmb_trace_df, c(
+    "sample_id", "VAF", "IncludedInTMBNumerator", "GermlineFilterDatabase", "GermlineFilterProxi"
+  ))
+  flag <- function(column) as.logical(tmb_trace_df[[column]]) %in% TRUE
+  counted <- flag("IncludedInTMBNumerator")
+  status <- ifelse(
+    counted, "Counted for TMB",
+    ifelse(flag("GermlineFilterDatabase"), "Germline (database)",
+      ifelse(flag("GermlineFilterProxi"), "Germline (proxi)", "Not counted")
+    )
+  )
+
+  sample_ids <- as.character(tmb_trace_df$sample_id)
+  n_counted <- tapply(counted, sample_ids, sum)
+  n_total <- table(sample_ids)
+  panel_labels <- paste0(names(n_total), "\n", n_counted[names(n_total)], " of ", n_total, " counted")
+  plot_df <- data.frame(
+    sample = factor(sample_ids, levels = names(n_total), labels = panel_labels),
+    vaf = suppressWarnings(as.numeric(tmb_trace_df$VAF)),
+    status = factor(status, levels = names(tmb_status_colors))
+  )
+  plot_df <- plot_df[!is.na(plot_df$vaf), , drop = FALSE]
+
+  ggplot(plot_df, aes(x = .data$vaf, fill = .data$status)) +
+    geom_vline(xintercept = c(0.5, 1), linetype = "dashed", colour = "grey50", linewidth = 0.3) +
+    geom_histogram(binwidth = binwidth, boundary = 0, show.legend = TRUE) +
+    scale_fill_manual(values = tmb_status_colors, drop = FALSE) +
+    scale_x_continuous(breaks = seq(0, 1, 0.25)) +
+    coord_cartesian(xlim = c(0, 1)) +
+    facet_wrap(vars(.data$sample), ncol = ncol) +
+    labs(x = "Variant allele frequency", y = "Number of variants", fill = NULL) +
+    theme_tso500(base_size = 9) +
+    theme(strip.text = element_text(size = 8, lineheight = 1))
+}
+
+tmb_status_colors <- c(
+  "Counted for TMB" = "#B2182B",
+  "Germline (database)" = "#2166AC",
+  "Germline (proxi)" = "#92C5DE",
+  "Not counted" = "grey75"
+)

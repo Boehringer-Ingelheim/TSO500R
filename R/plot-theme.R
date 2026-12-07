@@ -4,7 +4,7 @@
 #' without background and the legend at the bottom. All tso500R plots use it;
 #' add it to your own ggplots with `+` for a consistent look.
 #'
-#' @param base_size base font size
+#' @param base_size base font size (default: 10)
 #'
 #' @return ggplot2 theme object
 #'
@@ -17,7 +17,7 @@
 #' ggplot(mtcars, aes(wt, mpg)) +
 #'   geom_point() +
 #'   theme_tso500()
-theme_tso500 <- function(base_size = 11) {
+theme_tso500 <- function(base_size = 10) {
   theme_minimal(base_size = base_size) +
     theme(
       panel.grid.minor = element_blank(),

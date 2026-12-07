@@ -201,6 +201,25 @@ test_that("plot_substitution_spectrum stacks substitution classes per sample", {
     expect_error(plot_substitution_spectrum(variants[, 1:3], vaf_breaks = c(0, 1)), "allele_frequency")
 })
 
+test_that("plot_tmb_variants colors TMB trace variants by filter status", {
+    trace <- data.frame(
+        sample_id = c("S1", "S1", "S1", "S1", "S2"),
+        VAF = c(0.1, 0.5, 0.48, 0.03, 0.2),
+        IncludedInTMBNumerator = c(TRUE, FALSE, FALSE, FALSE, TRUE),
+        GermlineFilterDatabase = c(FALSE, TRUE, FALSE, FALSE, FALSE),
+        GermlineFilterProxi = c(FALSE, FALSE, TRUE, FALSE, FALSE)
+    )
+
+    expect_warning(p <- plot_tmb_variants(trace), NA)
+    expect_equal(
+        as.character(p$data$status),
+        c("Counted for TMB", "Germline (database)", "Germline (proxi)", "Not counted", "Counted for TMB")
+    )
+    expect_equal(levels(p$data$sample), c("S1\n1 of 4 counted", "S2\n1 of 1 counted"))
+    expect_true(p$layers[[2]]$show.legend)
+    expect_error(plot_tmb_variants(trace[, 1:3]), "GermlineFilterDatabase")
+})
+
 test_that("qc_long_format flags samples outside limits like make_qc_table", {
     qc <- qc_long_format(qc_metrics_df())
 

@@ -78,6 +78,15 @@ and without microsatellite instability:
 plot_tmb_vs_msi(metrics, thresholds = c(total_tmb = 10, percent_unstable_msi_sites = 20))
 ```
 
+`plot_tmb_variants()` shows which variants a TMB value is based on: the allele
+frequencies of all variants in the TMB trace files, colored by whether they were counted
+or removed by the germline filters. Germline variants cluster at VAF 0.5 and 1.0;
+unfiltered variants there, or many counted variants at very low VAF, deserve a closer look.
+
+```{r, fig.height = 5}
+plot_tmb_variants(read_tmb_trace_data(run_dir))
+```
+
 ## Small variants
 
 `plot_variant_classes()` shows the number of variants per sample and variant class.
