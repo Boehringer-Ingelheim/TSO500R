@@ -47,6 +47,7 @@ Imports:
     tibble,
     tidyr (>= 1.1.0),
     tidyselect (>= 1.1.0),
+    utils,
     vcfR
 Suggests:
     testthat (>= 3.0.0),

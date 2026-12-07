@@ -21,7 +21,7 @@ TSO500R offers functionality to:
 
 ## Installation
 
-You can install the development version of TSO500R from GitHub:
+TSO500R requires R >= 4.1. You can install the development version of TSO500R from GitHub:
 
 ```r
 # install.packages("pak")
@@ -69,6 +69,18 @@ metrics <- get_metrics_df(cvo_data)
 ```
 
 For detailed instructions and examples, see the [documentation](#documentation) below.
+
+### Example data
+
+The package includes synthetic example data, so all functions can be tried without own data: a DRAGEN run (`dragen_run`), a ctDNA run with two patients and two timepoints each (`ctdna_run`), and the QC metrics of twelve runs (`qc_runs`). All IDs, genes, variants and values in them are made up.
+
+```r
+run_dir <- tso500r_example("dragen_run")
+cvo_data <- read_cvo_data(run_dir)
+qmo_data <- read_qmo_data(file.path(run_dir, "Results"))
+```
+
+The vignettes "Getting Started" and "Visualising TSO500 results" walk through the package with this data.
 
 ## Documentation
 
@@ -319,13 +331,17 @@ The other filterting functions that can be applied on your small variant data fr
 
 ### Plotting
 
-*TSO500R(eader)* also provides some (basic) plotting functions. The following functions exist in the current version:
+*TSO500R(eader)* also provides plotting functions. The following functions exist in the current version:
 
 - plot allele frequencies per sample, colored by variant class (optionally one panel per variant class)
 - plot allele frequency against depth per sample
 - plot number of variants per sample and variant class
+- plot the single base substitution spectrum per sample, optionally per VAF range (e.g. to spot FFPE artefacts)
 - plot TMB and MSI per sample with thresholds
-- plot an overview of the key QC metrics of all QC sections against their limits
+- plot the allele frequencies of the TMB trace variants, colored by germline filter and TMB inclusion
+- plot the allele frequency of variants across the timepoints of a patient (e.g. ctDNA monitoring)
+- plot an overview of the key QC metrics of the DNA or RNA libraries against their limits
+- plot QC metrics over several runs as control chart
 - plot copy number fold changes as gene x sample heatmap
 - OncoPrint of the most frequently altered genes
 
@@ -337,8 +353,15 @@ plot_af_per_sample(small_variant_df, facet_by_class = TRUE)
 plot_af_vs_depth(small_variant_df, depth_threshold = 100)
 plot_variant_classes(small_variant_df)
 
-# overview of the key QC metrics of all QC sections
+# substitution spectrum of variants below and above 5% VAF
+plot_substitution_spectrum(small_variant_df, vaf_breaks = c(0, 0.05, 1))
+
+# overview of the key QC metrics of the DNA and RNA libraries
 plot_qc_overview(qmo_data)
+plot_qc_overview(qmo_data, analyte = "RNA")
+
+# QC metrics over several runs, e.g. read with read_qmo_data(dir, recursive = TRUE)
+plot_qc_trend(qmo_data, c("MEDIAN_INSERT_SIZE", "MEDIAN_EXON_COVERAGE"))
 
 # copy number fold changes, including samples without copy number variants
 plot_cnv_fold_change(read_gene_amplifications(cvo_data), samples = names(cvo_data))
@@ -348,6 +371,12 @@ plot_tmb_msi(get_metrics_df(cvo_data))
 
 # alternative for few samples: TMB vs. MSI scatter plot with labelled samples
 plot_tmb_vs_msi(get_metrics_df(cvo_data))
+
+# variants counted for TMB and removed by the germline filters
+plot_tmb_variants(tmb_trace_data)
+
+# VAF per variant across timepoints; sample_info has the columns sample_id, patient, timepoint
+plot_vaf_tracking(small_variant_df, sample_info)
 ```
 
 All plots share the theme `theme_tso500()`, which you can also add to your own ggplots:
