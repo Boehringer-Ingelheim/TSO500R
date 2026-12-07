@@ -129,3 +129,111 @@ plot_variant_classes <- function(small_variant_df, proportion = FALSE) {
     theme_tso500() +
     theme(panel.grid.major.y = element_blank())
 }
+
+#' Plot the single base substitution spectrum per sample
+#'
+#' @description Horizontal stacked bars with the share (or number) of the six single
+#' base substitution classes per sample, with the number of substitutions next to each
+#' bar. Substitutions are given relative to the pyrimidine of the base pair, e.g. G>A
+#' counts as C>T. Indels and multi-base substitutions are not shown.
+#'
+#' An excess of C>T among low-frequency variants is typical of cytosine deamination in
+#' formalin-fixed (FFPE) samples. Use `vaf_breaks` to compare the spectrum of low- and
+#' high-frequency variants side by side.
+#'
+#' @param small_variant_df data frame with columns `sample_id`, `reference_call` and
+#' `alternative_call`, and `allele_frequency` if `vaf_breaks` is given
+#' @param vaf_breaks optional allele frequency breaks for one panel per VAF range, e.g.
+#' `c(0, 0.05, 1)`; ranges include the lower and exclude the upper break (except the last)
+#' @param proportion whether to show the share of each class instead of counts (default: TRUE)
+#'
+#' @return ggplot object
+#'
+#' @export
+#'
+#' @importFrom ggplot2 ggplot aes geom_bar geom_text position_fill position_stack scale_fill_manual
+#' @importFrom ggplot2 scale_x_continuous expansion waiver labs theme element_blank facet_wrap vars
+#' @importFrom dplyr count across any_of
+#' @importFrom rlang .data
+#' @examples
+#' small_variants <- read_small_variants(read_cvo_data(tso500r_example("dragen_run")))
+#' plot_substitution_spectrum(small_variants)
+#' plot_substitution_spectrum(small_variants, vaf_breaks = c(0, 0.05, 1))
+plot_substitution_spectrum <- function(small_variant_df, vaf_breaks = NULL, proportion = TRUE) {
+  required <- c("sample_id", "reference_call", "alternative_call")
+  check_plot_columns(small_variant_df, if (is.null(vaf_breaks)) required else c(required, "allele_frequency"))
+  plot_df <- data.frame(
+    sample_id = as.character(small_variant_df$sample_id),
+    substitution = substitution_class(small_variant_df$reference_call, small_variant_df$alternative_call)
+  )
+  keep <- !is.na(plot_df$substitution)
+  if (!is.null(vaf_breaks)) {
+    vaf_breaks <- sort(vaf_breaks)
+    plot_df$vaf_range <- cut(
+      small_variant_df$allele_frequency,
+      breaks = vaf_breaks, right = FALSE, include.lowest = TRUE,
+      labels = paste0("VAF ", vaf_breaks[-length(vaf_breaks)] * 100, "-", vaf_breaks[-1] * 100, "%")
+    )
+    keep <- keep & !is.na(plot_df$vaf_range)
+  }
+  plot_df <- plot_df[keep, , drop = FALSE]
+  if (nrow(plot_df) == 0) {
+    stop("No single base substitutions to plot", call. = FALSE)
+  }
+  plot_df$sample_id <- factor(plot_df$sample_id, levels = rev(sort(unique(plot_df$sample_id))))
+  n_df <- count(plot_df, across(any_of(c("sample_id", "vaf_range"))))
+  n_df$x <- if (proportion) 1 else n_df$n
+
+  g <- ggplot(plot_df, aes(y = .data$sample_id, fill = .data$substitution)) +
+    geom_bar(
+      position = if (proportion) position_fill(reverse = TRUE) else position_stack(reverse = TRUE),
+      width = 0.7, show.legend = TRUE
+    ) +
+    geom_text(
+      data = n_df, aes(x = .data$x, y = .data$sample_id, label = .data$n),
+      inherit.aes = FALSE, hjust = -0.3, size = 2.5, colour = "grey30"
+    ) +
+    scale_fill_manual(values = substitution_colors, drop = FALSE) +
+    scale_x_continuous(
+      expand = expansion(mult = c(0, 0.12)),
+      labels = if (proportion) function(x) paste0(x * 100, "%") else waiver()
+    ) +
+    labs(
+      x = if (proportion) "Share of substitutions" else "Number of substitutions",
+      y = NULL, fill = "Substitution"
+    ) +
+    theme_tso500() +
+    theme(panel.grid.major.y = element_blank())
+
+  if (!is.null(vaf_breaks)) {
+    g <- g + facet_wrap(vars(.data$vaf_range), nrow = 1)
+  }
+  g
+}
+
+# colors of the six substitution classes as commonly used for mutational signatures
+substitution_colors <- c(
+  "C>A" = "#1EBFF0", "C>G" = "#050708", "C>T" = "#E62725",
+  "T>A" = "#CBCACB", "T>C" = "#A1CF64", "T>G" = "#EDC8C5"
+)
+
+#' Single base substitution class relative to the pyrimidine of the base pair
+#'
+#' @param ref reference bases
+#' @param alt alternative bases
+#'
+#' @return factor with levels C>A, C>G, C>T, T>A, T>C, T>G; `NA` for indels, multi-base
+#' substitutions and missing calls
+#'
+#' @noRd
+substitution_class <- function(ref, alt) {
+  ref <- toupper(as.character(ref))
+  alt <- toupper(as.character(alt))
+  bases <- c("A", "C", "G", "T")
+  is_snv <- ref %in% bases & alt %in% bases & ref != alt
+  complement <- c(A = "T", C = "G", G = "C", T = "A")
+  purine <- is_snv & ref %in% c("A", "G")
+  ref[purine] <- unname(complement[ref[purine]])
+  alt[purine] <- unname(complement[alt[purine]])
+  factor(ifelse(is_snv, paste0(ref, ">", alt), NA), levels = names(substitution_colors))
+}

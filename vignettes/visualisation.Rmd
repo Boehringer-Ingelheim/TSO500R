@@ -112,6 +112,14 @@ are supported by few reads; `depth_threshold` adds a reference line.
 plot_af_vs_depth(small_variants, depth_threshold = 250)
 ```
 
+`plot_substitution_spectrum()` shows the share of the six single base substitution
+classes per sample, with the number of substitutions next to each bar. Split by allele
+frequency, the FFPE artefacts of `SAMPLE04` stand out as C>T substitutions below 5 % VAF:
+
+```{r}
+plot_substitution_spectrum(small_variants, vaf_breaks = c(0, 0.05, 1))
+```
+
 ## Copy number variants
 
 `plot_cnv_fold_change()` shows the reported copy number changes as a gene x sample

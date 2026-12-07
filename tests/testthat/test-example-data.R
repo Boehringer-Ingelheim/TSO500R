@@ -59,6 +59,9 @@ test_that("the example run works with the processing and plotting functions", {
     expect_s3_class(plot_af_per_sample(small_variants), "ggplot")
     expect_s3_class(plot_af_vs_depth(small_variants), "ggplot")
     expect_s3_class(plot_variant_classes(small_variants), "ggplot")
+    spectrum <- plot_substitution_spectrum(small_variants, vaf_breaks = c(0, 0.05, 1))
+    low_vaf_sample04 <- spectrum$data[spectrum$data$sample_id == "SAMPLE04" & spectrum$data$vaf_range == "VAF 0-5%", ]
+    expect_true(all(low_vaf_sample04$substitution == "C>T"))
     expect_s3_class(plot_tmb_msi(metrics), "ggplot")
     expect_s3_class(plot_tmb_vs_msi(metrics), "ggplot")
     expect_s3_class(plot_cnv_fold_change(amplifications), "ggplot")

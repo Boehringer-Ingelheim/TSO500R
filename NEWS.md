@@ -57,6 +57,8 @@
 - New `plot_tmb_vs_msi()`: TMB vs. MSI scatter plot with cutoff lines and sample labels
   (placed with ggrepel if installed).
 - New `plot_variant_classes()`: number or share of variants per sample and variant class.
+- New `plot_substitution_spectrum()`: share of the six single base substitution classes
+  per sample, optionally per VAF range, e.g. to spot C>T artefacts in FFPE samples.
 - New `plot_qc_overview()`: key QC metrics (all metrics with guidelines plus selected
   extra metrics) of the DNA or RNA libraries (`analyte`) of all runs in one figure,
   flagging samples outside the limits with the same rules as `make_qc_table()`. Large

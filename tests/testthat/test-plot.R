@@ -168,6 +168,39 @@ qc_metrics_df <- function() {
     )
 }
 
+test_that("substitution_class collapses to pyrimidine reference and skips indels", {
+    expect_equal(
+        as.character(substitution_class(c("C", "G", "A", "T", "CA", NA, "C"), c("T", "A", "G", "G", "C", "T", "C"))),
+        c("C>T", "C>T", "T>C", "T>G", NA, NA, NA)
+    )
+    expect_equal(levels(substitution_class("C", "A")), c("C>A", "C>G", "C>T", "T>A", "T>C", "T>G"))
+})
+
+test_that("plot_substitution_spectrum stacks substitution classes per sample", {
+    variants <- data.frame(
+        sample_id = c("S1", "S1", "S1", "S2", "S2"),
+        reference_call = c("C", "G", "CA", "A", "T"),
+        alternative_call = c("T", "A", "C", "G", "G"),
+        allele_frequency = c(0.02, 0.03, 0.2, 0.4, 0.05)
+    )
+
+    expect_warning(p <- plot_substitution_spectrum(variants), NA)
+    bars <- ggplot2::layer_data(p, 1)
+    expect_equal(max(bars$xmax), 1)
+    expect_equal(levels(p$data$sample_id), c("S2", "S1"))
+    expect_equal(sort(ggplot2::layer_data(p, 2)$label), c(2, 2))
+
+    counts <- ggplot2::layer_data(plot_substitution_spectrum(variants, proportion = FALSE), 1)
+    expect_equal(max(counts$xmax), 2)
+
+    p <- plot_substitution_spectrum(variants, vaf_breaks = c(0, 0.05, 1))
+    expect_equal(levels(p$data$vaf_range), c("VAF 0-5%", "VAF 5-100%"))
+    expect_equal(as.character(p$data$vaf_range), c("VAF 0-5%", "VAF 0-5%", "VAF 5-100%", "VAF 5-100%"))
+
+    expect_error(plot_substitution_spectrum(variants[3, ]), "No single base substitutions")
+    expect_error(plot_substitution_spectrum(variants[, 1:3], vaf_breaks = c(0, 1)), "allele_frequency")
+})
+
 test_that("qc_long_format flags samples outside limits like make_qc_table", {
     qc <- qc_long_format(qc_metrics_df())
 
