@@ -40,57 +40,7 @@ plot_qc_overview <- function(qmo_data, analyte = c("DNA", "RNA"),
                              extra_metrics = c("TOTAL_PF_READS", "MEDIAN_INSERT_SIZE"),
                              metrics = NULL, ncol = 4) {
   analyte <- match.arg(analyte)
-  if (inherits(qmo_data, "combined.quality.metrics.output")) {
-    qmo_data <- list(qmo_data)
-  }
-  is_qmo <- vapply(qmo_data, inherits, logical(1), "combined.quality.metrics.output")
-  if (!is.list(qmo_data) || length(qmo_data) == 0 || !all(is_qmo)) {
-    stop("`qmo_data` must be a combined.quality.metrics.output object or a list of them, e.g. from read_qmo_data()",
-      call. = FALSE
-    )
-  }
-  runs <- if (is.null(names(qmo_data))) as.character(seq_along(qmo_data)) else names(qmo_data)
-  sections <- if (analyte == "DNA") {
-    list(
-      "DNA library" = get_dna_qc_metrics,
-      "Small variants and TMB" = get_dna_qc_metrics_snvtmb,
-      "MSI" = get_dna_qc_metrics_msi,
-      "CNV" = get_dna_qc_metrics_cnv,
-      "DNA expanded" = get_dna_expanded_metrics
-    )
-  } else {
-    list(
-      "RNA library" = get_rna_qc_metrics,
-      "RNA expanded" = get_rna_expanded_metrics
-    )
-  }
-
-  plot_df <- do.call(rbind, lapply(seq_along(qmo_data), function(i) {
-    run_df <- do.call(rbind, lapply(names(sections), function(section) {
-      qc_df <- sections[[section]](qmo_data[[i]])
-      if (!"sample_id" %in% names(qc_df)) {
-        return(NULL)
-      }
-      section_df <- qc_long_format(qc_df)
-      if (nrow(section_df) == 0) {
-        return(NULL)
-      }
-      section_df$section <- section
-      section_df
-    }))
-    if (is.null(run_df)) {
-      return(NULL)
-    }
-    run_df <- rbind(run_qc_long_format(qmo_data[[i]], unique(run_df$sample_id)), run_df)
-    run_df$run <- runs[i]
-    run_df
-  }))
-  if (is.null(plot_df)) {
-    stop("`qmo_data` contains no numeric ", analyte, " QC metrics", call. = FALSE)
-  }
-
-  # metrics reported in several sections (e.g. MEDIAN_EXON_COVERAGE) are kept in the first one
-  plot_df <- plot_df[!duplicated(plot_df[c("run", "sample_id", "metric")]), , drop = FALSE]
+  plot_df <- qc_values(qmo_data, analyte)
   metric_base <- sub("\\s*\\(.*\\)$", "", plot_df$metric)
   if (is.null(metrics)) {
     has_limit <- tapply(!is.na(plot_df$lsl) | !is.na(plot_df$usl), plot_df$metric, any)
@@ -104,10 +54,10 @@ plot_qc_overview <- function(qmo_data, analyte = c("DNA", "RNA"),
     stop("None of the selected QC metrics are present", call. = FALSE)
   }
 
-  if (length(runs) > 1 && anyDuplicated(unique(plot_df[c("run", "sample_id")])$sample_id)) {
+  if (length(unique(plot_df$run)) > 1 && anyDuplicated(unique(plot_df[c("run", "sample_id")])$sample_id)) {
     plot_df$sample_id <- paste0(plot_df$run, ": ", plot_df$sample_id)
   }
-  plot_df$section <- factor(plot_df$section, levels = c("Run", names(sections)))
+  plot_df$section <- factor(plot_df$section, levels = c("Run", names(qc_sections(analyte))))
   plot_df <- plot_df[order(plot_df$section), , drop = FALSE]
   in_several_sections <- tapply(plot_df$section, plot_df$metric, function(x) length(unique(x)) > 1)
   plot_df$panel <- ifelse(
@@ -148,6 +98,157 @@ plot_qc_overview <- function(qmo_data, analyte = c("DNA", "RNA"),
       axis.text.y = element_text(size = y_text_size),
       panel.spacing.x = grid::unit(8, "pt")
     )
+}
+
+#' Plot QC metrics over several runs as control chart
+#'
+#' @description Values of selected QC metrics per run, one panel per metric, to monitor
+#' the assay over time: each point is a sample, colored by whether it is within the
+#' guidelines (dashed lines), and the black line connects the run medians. The solid and
+#' dotted grey lines mark the median and median +/- 3 standard deviations of all values,
+#' so runs outside this range or a drift of the run medians stand out.
+#'
+#' Runs are ordered by the output date in the header of their `MetricsOutput.tsv`; runs
+#' without a valid date keep their order in `qmo_data`.
+#'
+#' @param qmo_data a list of combined.quality.metrics.output objects, e.g. from
+#' `read_qmo_data(directory, recursive = TRUE)`; list names are used as run names
+#' @param metrics metrics to show, given with or without unit, e.g. `"MEDIAN_INSERT_SIZE"`
+#' @param analyte `"DNA"` (default) or `"RNA"`: whether to show the values of DNA or RNA samples
+#' @param ncol number of panel columns
+#'
+#' @return ggplot object
+#'
+#' @export
+#'
+#' @importFrom ggplot2 ggplot aes geom_hline geom_point geom_line position_jitter scale_colour_manual
+#' @importFrom ggplot2 scale_linetype_manual scale_y_continuous facet_wrap vars labs theme element_text
+#' @importFrom scales label_number cut_short_scale
+#' @importFrom stats median sd aggregate
+#' @importFrom rlang .data
+#' @examples
+#' qmo_data <- read_qmo_data(tso500r_example("qc_runs"), recursive = TRUE)
+#' plot_qc_trend(qmo_data, c("MEDIAN_INSERT_SIZE", "MEDIAN_EXON_COVERAGE"))
+plot_qc_trend <- function(qmo_data, metrics, analyte = c("DNA", "RNA"), ncol = 1) {
+  analyte <- match.arg(analyte)
+  plot_df <- qc_values(qmo_data, analyte)
+  metric_base <- sub("\\s*\\(.*\\)$", "", plot_df$metric)
+  plot_df <- plot_df[plot_df$metric %in% metrics | metric_base %in% metrics, , drop = FALSE]
+  if (nrow(plot_df) == 0) {
+    stop("None of the selected QC metrics are present", call. = FALSE)
+  }
+
+  runs <- unique(plot_df[c("run", "run_date")])
+  run_levels <- runs$run[order(runs$run_date, seq_len(nrow(runs)), na.last = TRUE)]
+  run_labels <- sub("/?MetricsOutput$", "", run_levels)
+  run_labels[run_labels == ""] <- run_levels[run_labels == ""]
+  plot_df$run <- factor(plot_df$run, levels = run_levels, labels = run_labels)
+  plot_df$status <- factor(plot_df$status, levels = c("Within limits", "Outside limits"))
+
+  run_medians <- aggregate(value ~ run + metric, data = plot_df, FUN = median)
+  reference_df <- do.call(rbind, lapply(split(plot_df, plot_df$metric), function(metric_df) {
+    center <- median(metric_df$value)
+    spread <- 3 * sd(metric_df$value)
+    guidelines <- unique(stats::na.omit(c(metric_df$lsl, metric_df$usl)))
+    data.frame(
+      metric = metric_df$metric[1],
+      value = c(center, center - spread, center + spread, guidelines),
+      type = c("Median", "Median +/- 3 SD", "Median +/- 3 SD", rep("Guideline", length(guidelines)))
+    )
+  }))
+  reference_df <- reference_df[!is.na(reference_df$value), , drop = FALSE]
+
+  ggplot(plot_df, aes(x = .data$run, y = .data$value)) +
+    geom_hline(data = reference_df, aes(yintercept = .data$value, linetype = .data$type), colour = "grey45", linewidth = 0.4) +
+    geom_point(
+      aes(colour = .data$status),
+      position = position_jitter(width = 0.15, height = 0, seed = 1), size = 1.2, alpha = 0.8, show.legend = TRUE
+    ) +
+    geom_line(data = run_medians, aes(group = 1), colour = "black", linewidth = 0.5) +
+    geom_point(data = run_medians, colour = "black", size = 1.5, shape = 18) +
+    scale_colour_manual(values = c("Within limits" = "grey40", "Outside limits" = "#E31A1C"), drop = FALSE) +
+    scale_linetype_manual(values = c("Guideline" = "dashed", "Median" = "solid", "Median +/- 3 SD" = "dotted")) +
+    scale_y_continuous(labels = label_number(scale_cut = cut_short_scale())) +
+    facet_wrap(vars(.data$metric), ncol = ncol, scales = "free_y") +
+    labs(x = "Run", y = NULL, colour = NULL, linetype = NULL) +
+    theme_tso500(base_size = 9) +
+    theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust = 1))
+}
+
+#' QC sections of one analyte with their getter functions
+#'
+#' @param analyte `"DNA"` or `"RNA"`
+#'
+#' @return named list of getter functions, in plot order
+#'
+#' @noRd
+qc_sections <- function(analyte) {
+  if (analyte == "DNA") {
+    list(
+      "DNA library" = get_dna_qc_metrics,
+      "Small variants and TMB" = get_dna_qc_metrics_snvtmb,
+      "MSI" = get_dna_qc_metrics_msi,
+      "CNV" = get_dna_qc_metrics_cnv,
+      "DNA expanded" = get_dna_expanded_metrics
+    )
+  } else {
+    list(
+      "RNA library" = get_rna_qc_metrics,
+      "RNA expanded" = get_rna_expanded_metrics
+    )
+  }
+}
+
+#' All numeric QC values of the DNA or RNA samples of one or several runs
+#'
+#' @param qmo_data a combined.quality.metrics.output object or a list of them
+#' @param analyte `"DNA"` or `"RNA"`
+#'
+#' @return data frame in the format of qc_long_format() with the columns section, run
+#' and run_date; run metrics are included for the samples of the run
+#'
+#' @noRd
+qc_values <- function(qmo_data, analyte) {
+  if (inherits(qmo_data, "combined.quality.metrics.output")) {
+    qmo_data <- list(qmo_data)
+  }
+  is_qmo <- vapply(qmo_data, inherits, logical(1), "combined.quality.metrics.output")
+  if (!is.list(qmo_data) || length(qmo_data) == 0 || !all(is_qmo)) {
+    stop("`qmo_data` must be a combined.quality.metrics.output object or a list of them, e.g. from read_qmo_data()",
+      call. = FALSE
+    )
+  }
+  runs <- if (is.null(names(qmo_data))) as.character(seq_along(qmo_data)) else names(qmo_data)
+  sections <- qc_sections(analyte)
+
+  values_df <- do.call(rbind, lapply(seq_along(qmo_data), function(i) {
+    run_df <- do.call(rbind, lapply(names(sections), function(section) {
+      qc_df <- sections[[section]](qmo_data[[i]])
+      if (!"sample_id" %in% names(qc_df)) {
+        return(NULL)
+      }
+      section_df <- qc_long_format(qc_df)
+      if (nrow(section_df) == 0) {
+        return(NULL)
+      }
+      section_df$section <- section
+      section_df
+    }))
+    if (is.null(run_df)) {
+      return(NULL)
+    }
+    run_df <- rbind(run_qc_long_format(qmo_data[[i]], unique(run_df$sample_id)), run_df)
+    run_df$run <- runs[i]
+    output_date <- qmo_data[[i]]$header$output_date
+    run_df$run_date <- if (is.null(output_date)) as.Date(NA) else as.Date(output_date, optional = TRUE)
+    run_df
+  }))
+  if (is.null(values_df)) {
+    stop("`qmo_data` contains no numeric ", analyte, " QC metrics", call. = FALSE)
+  }
+
+  # metrics reported in several sections (e.g. MEDIAN_EXON_COVERAGE) are kept in the first one
+  values_df[!duplicated(values_df[c("run", "sample_id", "metric")]), , drop = FALSE]
 }
 
 #' Wrap metric names at underscores and before the unit, so they fit narrow panel titles

@@ -135,6 +135,25 @@ test_that("plot_qc_overview shows metrics with limits from all sections plus ext
     )
 })
 
+test_that("plot_qc_trend orders runs by output date and draws control limits", {
+    root <- local_tempdir()
+    qmo_data <- list(
+        late = qualitymetrics(write_qmo(file.path(root, "a", "MetricsOutput.tsv"))),
+        early = qualitymetrics(write_qmo(file.path(root, "b", "MetricsOutput.tsv")))
+    )
+    qmo_data$early$header$output_date <- "2023-12-01"
+
+    expect_warning(p <- plot_qc_trend(qmo_data, "MEDIAN_INSERT_SIZE"), NA)
+    expect_equal(levels(p$data$run), c("early", "late"))
+    expect_equal(nrow(p$data), 4)
+    references <- ggplot2::layer_data(p, 1)
+    expect_equal(sort(unique(references$linetype)), sort(c("dashed", "solid", "dotted")))
+    expect_true(70 %in% references$yintercept)
+
+    expect_error(plot_qc_trend(qmo_data, "NOT_A_METRIC"), "None of the selected")
+    expect_error(plot_qc_trend(qmo_data, "MEDIAN_INSERT_SIZE", analyte = "RNA"), "no numeric RNA QC metrics")
+})
+
 test_that("plot_qc_overview selects metrics and combines runs", {
     root <- local_tempdir()
     qmo_data <- list(

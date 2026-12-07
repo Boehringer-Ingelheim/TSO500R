@@ -1,6 +1,6 @@
 #' Get paths to the example data
 #'
-#' @description tso500R includes two synthetic example runs:
+#' @description tso500R includes three synthetic example data sets:
 #'
 #' * `dragen_run`, laid out like the output of the TSO500 DRAGEN analysis pipeline: six
 #'   samples (`SAMPLE01` to `SAMPLE06`) with `CombinedVariantOutput.tsv`, TMB trace and
@@ -8,6 +8,9 @@
 #' * `ctdna_run`, laid out like the output of the DRAGEN ctDNA pipeline: two patients
 #'   (`PAT07`, `PAT08`) with two timepoints each (`CTDNA01` to `CTDNA04`); the sample sheet
 #'   has the columns `Pat_ID` and `Timepoint`. Read it with `ctdna = TRUE`.
+#' * `qc_runs`, the `MetricsOutput.tsv` of twelve weekly runs (`RUN01` to `RUN12`) with four
+#'   samples each, for QC trends: insert sizes drift down in the last runs and `RUN07` has
+#'   low coverage. Read it with `recursive = TRUE`.
 #'
 #' All values, IDs, gene names (`GENEA` to `GENEL`), positions and sequences are made up.
 #'

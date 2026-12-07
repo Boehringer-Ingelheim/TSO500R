@@ -61,6 +61,17 @@ run name is added to the sample names.
 plot_qc_overview(qmo_data, metrics = c("MEDIAN_EXON_COVERAGE", "PCT_EXON_50X"), ncol = 2)
 ```
 
+`plot_qc_trend()` follows selected metrics over many runs, here the twelve weekly runs
+of the `qc_runs` example data. Points are samples, the black line connects the run
+medians, and the grey lines mark the median and median +/- 3 SD of all values. The coverage
+drop of `RUN07` and the drift of the insert sizes in the last runs stand out, even though
+the insert sizes are still within the guideline.
+
+```{r, fig.height = 5}
+qc_runs <- read_qmo_data(tso500r_example("qc_runs"), recursive = TRUE)
+plot_qc_trend(qc_runs, c("MEDIAN_INSERT_SIZE", "MEDIAN_EXON_COVERAGE"))
+```
+
 ## TMB and MSI
 
 `plot_tmb_msi()` shows TMB and MSI per sample and highlights samples at or above the

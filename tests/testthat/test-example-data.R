@@ -1,7 +1,7 @@
 example_run <- function() tso500r_example("dragen_run")
 
 test_that("tso500r_example lists and locates the example data", {
-    expect_setequal(tso500r_example(), c("ctdna_run", "dragen_run"))
+    expect_setequal(tso500r_example(), c("ctdna_run", "dragen_run", "qc_runs"))
     expect_true(dir.exists(example_run()))
     expect_error(tso500r_example("does_not_exist"))
 })
@@ -65,6 +65,17 @@ test_that("the ctDNA example run is read with ctdna = TRUE and tracks variants o
     p <- plot_vaf_tracking(read_small_variants(cvo_data), sample_info)
     expect_equal(nrow(p$data), 20)
     expect_equal(sum(p$data$status == "Not detected"), 3)
+})
+
+test_that("the QC runs show a trend over twelve runs in date order", {
+    qmo_data <- read_qmo_data(tso500r_example("qc_runs"), recursive = TRUE)
+    expect_length(qmo_data, 12)
+
+    p <- plot_qc_trend(qmo_data, c("MEDIAN_INSERT_SIZE", "MEDIAN_EXON_COVERAGE"))
+    expect_equal(levels(p$data$run), sprintf("RUN%02d", 1:12))
+    expect_setequal(unique(p$data$metric), c("MEDIAN_INSERT_SIZE (bp)", "MEDIAN_EXON_COVERAGE (Count)"))
+    low_coverage <- p$data[p$data$metric == "MEDIAN_EXON_COVERAGE (Count)" & p$data$status == "Outside limits", ]
+    expect_true(all(low_coverage$run == "RUN07"))
 })
 
 test_that("the example run works with the processing and plotting functions", {
