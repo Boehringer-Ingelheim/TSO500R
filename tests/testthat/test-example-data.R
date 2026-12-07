@@ -1,7 +1,7 @@
 example_run <- function() tso500r_example("dragen_run")
 
 test_that("tso500r_example lists and locates the example data", {
-    expect_true("dragen_run" %in% tso500r_example())
+    expect_setequal(tso500r_example(), c("ctdna_run", "dragen_run"))
     expect_true(dir.exists(example_run()))
     expect_error(tso500r_example("does_not_exist"))
 })
@@ -41,6 +41,30 @@ test_that("the example run can be read with all readers", {
 
     samplesheet <- parse_illumina_samplesheet(file.path(run_dir, "SampleSheet.csv"))
     expect_equal(nrow(samplesheet$data), 12)
+})
+
+test_that("the ctDNA example run is read with ctdna = TRUE and tracks variants over time", {
+    ctdna_dir <- tso500r_example("ctdna_run")
+    sample_ids <- sprintf("CTDNA%02d", 1:4)
+
+    cvo_data <- read_cvo_data(ctdna_dir, ctdna = TRUE)
+    expect_named(cvo_data, sample_ids)
+    expect_equal(nrow(read_gene_amplifications(cvo_data)), 1)
+    expect_true("sum_jsd" %in% names(get_metrics_df(cvo_data)))
+
+    qmo_data <- read_qmo_data(file.path(ctdna_dir, "Results"), ctdna = TRUE)
+    expect_setequal(setdiff(get_dna_qc_metrics(qmo_data[[1]])$sample_id, c("lsl_guideline", "usl_guideline")), sample_ids)
+    expect_error(read_qmo_data(file.path(ctdna_dir, "Results")), "local_app")
+
+    samplesheet <- parse_illumina_samplesheet(file.path(ctdna_dir, "SampleSheet.csv"))
+    sample_info <- data.frame(
+        sample_id = samplesheet$data$Sample_ID,
+        patient = samplesheet$data$Pat_ID,
+        timepoint = samplesheet$data$Timepoint
+    )
+    p <- plot_vaf_tracking(read_small_variants(cvo_data), sample_info)
+    expect_equal(nrow(p$data), 20)
+    expect_equal(sum(p$data$status == "Not detected"), 3)
 })
 
 test_that("the example run works with the processing and plotting functions", {

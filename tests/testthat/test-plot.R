@@ -220,6 +220,34 @@ test_that("plot_tmb_variants colors TMB trace variants by filter status", {
     expect_error(plot_tmb_variants(trace[, 1:3]), "GermlineFilterDatabase")
 })
 
+test_that("plot_vaf_tracking shows each variant at all timepoints of its patient", {
+    variants <- data.frame(
+        sample_id = c("S1", "S2", "S2", "S1", "S3"),
+        gene = c("GENEA", "GENEA", "GENEB", "GENEC", "GENED"),
+        chromosome = c("chr1", "chr1", "chr2", "chr3", "chr4"),
+        genomic_position = c(100, 100, 200, 300, 400),
+        reference_call = c("C", "C", "G", "A", "T"),
+        alternative_call = c("T", "T", "A", "G", "C"),
+        allele_frequency = c(0.08, 0.01, 0.02, 0.03, 0.05),
+        p_dot_notation = c("NP_FAKE01.1:p.(Ala10Gly)", "NP_FAKE01.1:p.(Ala10Gly)", NA, NA, NA)
+    )
+    sample_info <- data.frame(sample_id = c("S1", "S2", "S3"), patient = c("P1", "P1", "P2"), timepoint = c("T1", "T2", "T1"))
+
+    expect_warning(p <- plot_vaf_tracking(variants, sample_info), NA)
+    expect_equal(nrow(p$data), 7)
+    expect_equal(levels(p$data$timepoint), c("T1", "T2"))
+    not_detected <- p$data[p$data$status == "Not detected", ]
+    expect_setequal(paste(not_detected$gene, not_detected$timepoint), c("GENEB T1", "GENEC T2"))
+    expect_true(all(not_detected$allele_frequency == 0))
+    expect_setequal(unique(p$data$label), c("Ala10Gly", "chr2:200 G>A", "chr3:300 A>G", "chr4:400 T>C"))
+    expect_equal(nrow(ggplot2::layer_data(p, 3)), 4)
+
+    expect_length(plot_vaf_tracking(variants, sample_info, label_variants = FALSE)$layers, 2)
+    expect_error(plot_vaf_tracking(variants, sample_info[, 1:2]), "timepoint")
+    conflicting <- rbind(sample_info, data.frame(sample_id = "S1", patient = "P2", timepoint = "T1"))
+    expect_error(plot_vaf_tracking(variants, conflicting), "exactly one")
+})
+
 test_that("qc_long_format flags samples outside limits like make_qc_table", {
     qc <- qc_long_format(qc_metrics_df())
 

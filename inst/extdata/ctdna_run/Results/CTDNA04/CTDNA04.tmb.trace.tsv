@@ -1,0 +1,5 @@
+Chromosome	Position	RefCall	AltCall	VAF	Depth	GeneName	VariantType	CodingVariant	Nonsynonymous	GermlineFilterDatabase	GermlineFilterProxi	IncludedInTMBNumerator
+chr4	23981044	A	AC	0.092	4232	GENED	frameshift_variant	TRUE	TRUE	FALSE	FALSE	TRUE
+chr3	48809830	C	CG	0.041	6679	GENEC	frameshift_variant	TRUE	TRUE	FALSE	FALSE	FALSE
+chr3	48791687	T	TT	0.017	5284	GENEC	frameshift_variant	TRUE	TRUE	FALSE	FALSE	FALSE
+chr1	41884649	T	G	0.022	7073	GENEA	stop_gained	TRUE	TRUE	FALSE	FALSE	FALSE

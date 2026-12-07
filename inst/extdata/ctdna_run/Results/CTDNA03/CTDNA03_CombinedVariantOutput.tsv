@@ -1,0 +1,32 @@
+[Analysis Details]		
+DNA Sample ID	CTDNA03	
+Output Date	2024-02-01	
+Output Time	12:00:00	
+		
+[Sequencing Run Details]		
+DNA Sequencing Run Name	RUN_CTDNA_T1	
+DNA Sequencing Run Date	2024-02-01	
+		
+[TMB]		
+Total TMB	0	
+Coding Region Size in Megabases	1.9	
+Number of Passing Eligible Variants	0	
+		
+[MSI]		
+Usable MSI Sites	1686	
+SUM_JSD	1.16	
+		
+[Copy Number Variants]		
+Gene	Fold Change
+NA
+		
+[DNA Fusions]		
+Gene Pair	Breakpoint 1	Breakpoint 2	Fusion Supporting Reads
+NA
+		
+[Small Variants]		
+Gene	Chromosome	Genomic Position	Reference Call	Alternative Call	Allele Frequency	Depth	P-Dot Notation	C-Dot Notation	Consequence(s)	Affected Exon(s)
+GENED	chr4	23981044	A	AC	0.024	3052	NP_FAKE04.1:p.(Arg316TrpfsTer32)	NM_FAKE04.1:c.948_949insC	frameshift_variant	15/27
+GENEC	chr3	48809830	C	CG	0.013	7623	NP_FAKE03.1:p.(Cys836TrpfsTer7)	NM_FAKE03.1:c.2508_2509insG	frameshift_variant	16/22
+GENEC	chr3	48791687	T	TT	0.008	6604	NP_FAKE03.1:p.(Phe313AlafsTer11)	NM_FAKE03.1:c.937_938insT	frameshift_variant	6/22
+		

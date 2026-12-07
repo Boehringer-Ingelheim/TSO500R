@@ -1,4 +1,4 @@
-# Generates the synthetic example run in inst/extdata/dragen_run.
+# Generates the synthetic example runs in inst/extdata (dragen_run, ctdna_run).
 # Run from the repository root: source("data-raw/make_extdata.R", local = new.env())
 #
 # Everything in the generated files is made up: sample, patient and run IDs, gene names
@@ -16,6 +16,8 @@ if (!file.exists("DESCRIPTION") || read.dcf("DESCRIPTION", fields = "Package")[1
 }
 out_dir <- file.path("inst", "extdata", "dragen_run")
 unlink(out_dir, recursive = TRUE)
+ctdna_dir <- file.path("inst", "extdata", "ctdna_run")
+unlink(ctdna_dir, recursive = TRUE)
 
 # ---- helpers ------------------------------------------------------------------------
 
@@ -516,5 +518,175 @@ for (i in seq_len(nrow(samples))) {
 write_example_qmo()
 write_example_samplesheet()
 
-message("Example data written to ", out_dir, ":")
-message(paste(" ", list.files(out_dir, recursive = TRUE), collapse = "\n"))
+# ---- ctDNA run: two patients with two timepoints each --------------------------------
+# Generated after the DRAGEN run, so that the DRAGEN files do not change.
+
+ctdna_samples <- data.frame(
+    id = sprintf("CTDNA%02d", 1:4),
+    patient = rep(c("PAT07", "PAT08"), each = 2),
+    timepoint = rep(c("T1", "T2"), 2),
+    run_date = rep(c("2024-02-01", "2024-05-01"), 2)
+)
+
+# VAF per variant at T1 and T2 (0: not detected); PAT07 responds with one new variant at
+# T2, PAT08 progresses
+ctdna_vafs <- list(
+    PAT07 = cbind(T1 = c(0.081, 0.052, 0.021, 0.012, 0.009, 0), T2 = c(0.011, 0.006, 0, 0.003, 0.010, 0.014)),
+    PAT08 = cbind(T1 = c(0.024, 0.013, 0.008, 0), T2 = c(0.092, 0.041, 0.017, 0.022))
+)
+
+ctdna_variants <- lapply(ctdna_vafs, function(vafs) {
+    variants <- make_variants(
+        nrow(vafs),
+        sample(c("missense_variant", "frameshift_variant", "stop_gained"), nrow(vafs), replace = TRUE)
+    )
+    cbind(variants, vafs)
+})
+
+write_example_ctdna_sample <- function(s) {
+    patient_variants <- ctdna_variants[[s$patient]]
+    variants <- patient_variants[patient_variants[[s$timepoint]] > 0, ]
+    variants$vaf <- variants[[s$timepoint]]
+    variants$depth <- round(runif(nrow(variants), 2000, 8000))
+    variants$germline_like <- FALSE
+    trace <- make_tmb_trace(variants)
+    n_counted <- sum(trace$IncludedInTMBNumerator)
+    amps <- if (s$id == "CTDNA04") data.frame(gene = "GENEE", fold_change = 2.3) else data.frame()
+
+    lines <- c(
+        cvo_records(
+            "Analysis Details", c("DNA Sample ID", "Output Date", "Output Time"),
+            list(s$id, s$run_date, "12:00:00")
+        ),
+        cvo_records(
+            "Sequencing Run Details", c("DNA Sequencing Run Name", "DNA Sequencing Run Date"),
+            list(paste0("RUN_CTDNA_", s$timepoint), s$run_date)
+        ),
+        cvo_records(
+            "TMB",
+            c("Total TMB", "Coding Region Size in Megabases", "Number of Passing Eligible Variants"),
+            list(round(n_counted / 1.9, 1), 1.9, n_counted)
+        ),
+        cvo_records(
+            "MSI", c("Usable MSI Sites", "SUM_JSD"),
+            list(round(runif(1, 1500, 2500)), round(runif(1, 0.3, 1.5), 2))
+        ),
+        cvo_table("Copy Number Variants", amps, c("Gene", "Fold Change")),
+        cvo_table("DNA Fusions", data.frame(), c("Gene Pair", "Breakpoint 1", "Breakpoint 2", "Fusion Supporting Reads")),
+        cvo_table(
+            "Small Variants",
+            variants[c("gene", "chromosome", "position", "ref", "alt", "vaf", "depth", "p_dot", "c_dot", "consequence", "exon")],
+            c(
+                "Gene", "Chromosome", "Genomic Position", "Reference Call", "Alternative Call",
+                "Allele Frequency", "Depth", "P-Dot Notation", "C-Dot Notation", "Consequence(s)",
+                "Affected Exon(s)"
+            )
+        )
+    )
+    sample_dir <- file.path(ctdna_dir, "Results", s$id)
+    write_example_lines(lines, file.path(sample_dir, paste0(s$id, "_CombinedVariantOutput.tsv")))
+    write_example_lines(tsv_lines(trace), file.path(sample_dir, paste0(s$id, ".tmb.trace.tsv")))
+}
+
+write_example_ctdna_qmo <- function() {
+    ids <- ctdna_samples$id
+    n <- length(ids)
+    in_range <- function(low, high, digits = 1) round(runif(n, low, high), digits)
+    lines <- c(
+        "[Header]\t\t",
+        "Output Date\t2024-05-01\t",
+        "Workflow Version\t0.0.0-example\t",
+        "\t\t",
+        "[Run QC Metrics]\t\t\t",
+        "Metric (UOM)\tLSL Guideline\tUSL Guideline\tValue",
+        "PCT_PF_READS (%)\t80\tNA\t92.6",
+        "PCT_Q30_R1 (%)\t80\tNA\t94.1",
+        "PCT_Q30_R2 (%)\t80\tNA\t91.7",
+        "\t\t\t",
+        "[Analysis Status]\t\t\t",
+        paste(c("", ids), collapse = "\t"),
+        paste(c("COMPLETED_ALL_STEPS", rep("TRUE", n)), collapse = "\t"),
+        "\t\t\t",
+        example_qmo_section(
+            "DNA Library QC Metrics", ids,
+            list(c("MEDIAN_INSERT_SIZE (bp)", "80", "NA"), c("MEDIAN_EXON_COVERAGE (Count)", "1000", "NA")),
+            list(round(runif(n, 140, 180)), round(runif(n, 1500, 4000)))
+        ),
+        example_qmo_section(
+            "DNA Library QC Metrics for Small Variant Calling and TMB", ids,
+            list(c("PCT_EXON_1000X (%)", "50", "NA")),
+            list(in_range(60, 90))
+        ),
+        example_qmo_section(
+            "DNA Library QC Metrics for MSI", ids,
+            list(c("USABLE_MSI_SITES (Count)", "1000", "NA")),
+            list(round(runif(n, 1500, 2500)))
+        ),
+        example_qmo_section(
+            "DNA Library QC Metrics for CNV", ids,
+            list(c("COVERAGE_MAD (Count)", "NA", "0.25")),
+            list(in_range(0.05, 0.15, 3))
+        ),
+        example_qmo_section(
+            "DNA Expanded Metrics", ids,
+            list(c("TOTAL_PF_READS (Count)", "NA", "NA")),
+            list(round(runif(n, 8e7, 1.5e8)))
+        ),
+        "[Notes]\t\t",
+        "Metric Info\tSynthetic example data generated by data-raw/make_extdata.R\t"
+    )
+    write_example_lines(lines, file.path(ctdna_dir, "Results", "MetricsOutput.tsv"))
+}
+
+write_example_ctdna_samplesheet <- function() {
+    n <- nrow(ctdna_samples)
+    indices <- random_sequence(2 * n, 10)
+    data <- data.frame(
+        Sample_ID = ctdna_samples$id,
+        Sample_Name = ctdna_samples$id,
+        Sample_Plate = "PLATE2",
+        Sample_Well = sprintf("A%02d", seq_len(n)),
+        Index_ID = sprintf("IDX%02d", seq_len(n)),
+        index = indices[seq_len(n)],
+        index2 = indices[n + seq_len(n)],
+        Sample_Type = "DNA",
+        Pat_ID = ctdna_samples$patient,
+        Timepoint = ctdna_samples$timepoint
+    )
+    empty <- paste(rep(",", ncol(data) - 1), collapse = "")
+    key_value <- function(key, value) paste0(key, ",", value, paste(rep(",", ncol(data) - 2), collapse = ""))
+    adapters <- random_sequence(2, 20)
+
+    lines <- c(
+        paste0("[Header]", empty),
+        key_value("IEMFileVersion", "4"),
+        key_value("InvestigatorName", "example"),
+        key_value("ExperimentName", "RUN_CTDNA_EXAMPLE"),
+        key_value("Date", "2024-02-01"),
+        key_value("Chemistry", "Default"),
+        empty,
+        paste0("[Reads]", empty),
+        paste0("101", empty),
+        paste0("101", empty),
+        empty,
+        paste0("[Settings]", empty),
+        key_value("AdapterRead1", adapters[1]),
+        key_value("AdapterRead2", adapters[2]),
+        key_value("AdapterBehavior", "trim"),
+        key_value("OverrideCycles", "Y101;I10;I10;Y101"),
+        empty,
+        paste0("[Data]", empty),
+        paste(names(data), collapse = ","),
+        do.call(paste, c(unname(data), sep = ","))
+    )
+    write_example_lines(lines, file.path(ctdna_dir, "SampleSheet.csv"))
+}
+
+for (i in seq_len(nrow(ctdna_samples))) {
+    write_example_ctdna_sample(ctdna_samples[i, ])
+}
+write_example_ctdna_qmo()
+write_example_ctdna_samplesheet()
+
+message("Example data written to ", dirname(out_dir), ":")
+message(paste(" ", list.files(dirname(out_dir), recursive = TRUE), collapse = "\n"))

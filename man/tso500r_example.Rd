@@ -14,10 +14,16 @@ example data sets are listed.}
 a character vector of example data set names, or the full path to \code{path}
 }
 \description{
-tso500R includes a synthetic example run, \code{dragen_run}, laid out like
-the output of the TSO500 DRAGEN analysis pipeline: six samples (\code{SAMPLE01} to
-\code{SAMPLE06}) with \code{CombinedVariantOutput.tsv}, TMB trace and CNV VCF files in
-\verb{Results/<sample>/}, \code{Results/MetricsOutput.tsv} and a \code{SampleSheet.csv}.
+tso500R includes two synthetic example runs:
+\itemize{
+\item \code{dragen_run}, laid out like the output of the TSO500 DRAGEN analysis pipeline: six
+samples (\code{SAMPLE01} to \code{SAMPLE06}) with \code{CombinedVariantOutput.tsv}, TMB trace and
+CNV VCF files in \verb{Results/<sample>/}, \code{Results/MetricsOutput.tsv} and a \code{SampleSheet.csv}.
+\item \code{ctdna_run}, laid out like the output of the DRAGEN ctDNA pipeline: two patients
+(\code{PAT07}, \code{PAT08}) with two timepoints each (\code{CTDNA01} to \code{CTDNA04}); the sample sheet
+has the columns \code{Pat_ID} and \code{Timepoint}. Read it with \code{ctdna = TRUE}.
+}
+
 All values, IDs, gene names (\code{GENEA} to \code{GENEL}), positions and sequences are made up.
 }
 \examples{

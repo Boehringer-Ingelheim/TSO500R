@@ -1,9 +1,14 @@
 #' Get paths to the example data
 #'
-#' @description tso500R includes a synthetic example run, `dragen_run`, laid out like
-#' the output of the TSO500 DRAGEN analysis pipeline: six samples (`SAMPLE01` to
-#' `SAMPLE06`) with `CombinedVariantOutput.tsv`, TMB trace and CNV VCF files in
-#' `Results/<sample>/`, `Results/MetricsOutput.tsv` and a `SampleSheet.csv`.
+#' @description tso500R includes two synthetic example runs:
+#'
+#' * `dragen_run`, laid out like the output of the TSO500 DRAGEN analysis pipeline: six
+#'   samples (`SAMPLE01` to `SAMPLE06`) with `CombinedVariantOutput.tsv`, TMB trace and
+#'   CNV VCF files in `Results/<sample>/`, `Results/MetricsOutput.tsv` and a `SampleSheet.csv`.
+#' * `ctdna_run`, laid out like the output of the DRAGEN ctDNA pipeline: two patients
+#'   (`PAT07`, `PAT08`) with two timepoints each (`CTDNA01` to `CTDNA04`); the sample sheet
+#'   has the columns `Pat_ID` and `Timepoint`. Read it with `ctdna = TRUE`.
+#'
 #' All values, IDs, gene names (`GENEA` to `GENEL`), positions and sequences are made up.
 #'
 #' @param path file or folder within the example data. If `NULL`, the available

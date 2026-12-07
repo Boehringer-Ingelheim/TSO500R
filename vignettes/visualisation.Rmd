@@ -129,6 +129,26 @@ frequency, the FFPE artefacts of `SAMPLE04` stand out as C>T substitutions below
 plot_substitution_spectrum(small_variants, vaf_breaks = c(0, 0.05, 1))
 ```
 
+## Tracking variants over time
+
+`plot_vaf_tracking()` follows the allele frequency of each variant across the timepoints
+of a patient, e.g. for monitoring with ctDNA. It needs the patient and timepoint of each
+sample, here from the sample sheet of the ctDNA example run. Variants not detected at a
+timepoint are drawn at 0 % as open circles. In the example, `PAT07` responds (falling
+VAFs, one new variant), while the variants of `PAT08` rise.
+
+```{r, fig.height = 4}
+ctdna_dir <- tso500r_example("ctdna_run")
+ctdna_variants <- read_small_variants(read_cvo_data(ctdna_dir, ctdna = TRUE))
+samplesheet <- parse_illumina_samplesheet(file.path(ctdna_dir, "SampleSheet.csv"))
+sample_info <- data.frame(
+  sample_id = samplesheet$data$Sample_ID,
+  patient = samplesheet$data$Pat_ID,
+  timepoint = samplesheet$data$Timepoint
+)
+plot_vaf_tracking(ctdna_variants, sample_info)
+```
+
 ## Copy number variants
 
 `plot_cnv_fold_change()` shows the reported copy number changes as a gene x sample

@@ -237,3 +237,120 @@ substitution_class <- function(ref, alt) {
   alt[purine] <- unname(complement[alt[purine]])
   factor(ifelse(is_snv, paste0(ref, ">", alt), NA), levels = names(substitution_colors))
 }
+
+#' Plot allele frequencies of variants across the timepoints of a patient
+#'
+#' @description Tracks the variant allele frequency (VAF) of each variant over the
+#' timepoints of a patient, e.g. for monitoring with ctDNA samples: one panel per patient,
+#' one line per variant, colored by gene. Variants not detected at a timepoint of the
+#' patient are drawn at VAF 0 as open circles. Variants are identified by position and
+#' alleles and labelled with the protein change (or the genomic change if there is none)
+#' at the last timepoint.
+#'
+#' Filter the variants first (e.g. with [process_and_filter_small_variant_data()]) to show
+#' only the relevant ones.
+#'
+#' @param small_variant_df small variants of all samples, e.g. from [read_small_variants()],
+#' with columns `sample_id`, `gene`, `chromosome`, `genomic_position`, `reference_call`,
+#' `alternative_call` and `allele_frequency`; `p_dot_notation` is used for the labels if present
+#' @param sample_info data frame with one row per sample and columns `sample_id`, `patient`
+#' and `timepoint`. Text timepoints (e.g. `"T1"`) are shown evenly spaced in the order of
+#' their first appearance; numbers (e.g. days since start of treatment) and dates are shown
+#' on a continuous axis.
+#' @param label_variants whether to label the variants at the last timepoint (default: TRUE);
+#' labels are placed with ggrepel if installed
+#'
+#' @return ggplot object
+#'
+#' @export
+#'
+#' @importFrom ggplot2 ggplot aes geom_line geom_point geom_text scale_shape_manual scale_y_continuous
+#' @importFrom ggplot2 scale_x_discrete scale_x_date expansion facet_wrap vars labs
+#' @importFrom scales label_percent
+#' @importFrom stats ave
+#' @importFrom rlang .data
+#' @examples
+#' ctdna_dir <- tso500r_example("ctdna_run")
+#' small_variants <- read_small_variants(read_cvo_data(ctdna_dir, ctdna = TRUE))
+#' samplesheet <- parse_illumina_samplesheet(file.path(ctdna_dir, "SampleSheet.csv"))
+#' sample_info <- data.frame(
+#'   sample_id = samplesheet$data$Sample_ID,
+#'   patient = samplesheet$data$Pat_ID,
+#'   timepoint = samplesheet$data$Timepoint
+#' )
+#' plot_vaf_tracking(small_variants, sample_info)
+plot_vaf_tracking <- function(small_variant_df, sample_info, label_variants = TRUE) {
+  check_plot_columns(small_variant_df, c(
+    "sample_id", "gene", "chromosome", "genomic_position", "reference_call", "alternative_call",
+    "allele_frequency"
+  ))
+  check_plot_columns(sample_info, c("sample_id", "patient", "timepoint"))
+  sample_info <- unique(as.data.frame(sample_info)[c("sample_id", "patient", "timepoint")])
+  if (anyDuplicated(sample_info$sample_id)) {
+    stop("Each sample needs exactly one patient and timepoint in `sample_info`", call. = FALSE)
+  }
+  if (is.character(sample_info$timepoint)) {
+    sample_info$timepoint <- factor(sample_info$timepoint, levels = unique(sample_info$timepoint))
+  }
+
+  variants <- as.data.frame(small_variant_df)
+  variants <- variants[variants$sample_id %in% sample_info$sample_id, , drop = FALSE]
+  if (nrow(variants) == 0) {
+    stop("None of the samples in `sample_info` has variants in `small_variant_df`", call. = FALSE)
+  }
+  variants$patient <- sample_info$patient[match(variants$sample_id, sample_info$sample_id)]
+  variants$key <- paste(
+    variants$patient, variants$chromosome, variants$genomic_position,
+    variants$reference_call, variants$alternative_call,
+    sep = ":"
+  )
+  protein <- if ("p_dot_notation" %in% names(variants)) {
+    sub("^.*:p\\.\\(?([^)]*)\\)?$", "\\1", variants$p_dot_notation)
+  } else {
+    NA_character_
+  }
+  genomic_change <- paste0(
+    variants$chromosome, ":", variants$genomic_position, " ",
+    variants$reference_call, ">", variants$alternative_call
+  )
+  variants$label <- ifelse(is.na(protein) | protein == "", genomic_change, protein)
+
+  # every variant of a patient at every timepoint of the patient; not detected: VAF 0
+  variant_df <- variants[!duplicated(variants$key), c("patient", "key", "gene", "label")]
+  plot_df <- merge(variant_df, sample_info, by = "patient")
+  detected <- match(paste(plot_df$sample_id, plot_df$key), paste(variants$sample_id, variants$key))
+  plot_df$allele_frequency <- suppressWarnings(as.numeric(variants$allele_frequency[detected]))
+  plot_df$allele_frequency[is.na(detected)] <- 0
+  plot_df$status <- factor(ifelse(is.na(detected), "Not detected", "Detected"), levels = c("Detected", "Not detected"))
+
+  g <- ggplot(plot_df, aes(x = .data$timepoint, y = .data$allele_frequency, group = .data$key, colour = .data$gene)) +
+    geom_line(linewidth = 0.5) +
+    geom_point(aes(shape = .data$status), size = 2, fill = "white", show.legend = TRUE) +
+    scale_shape_manual(values = c("Detected" = 16, "Not detected" = 21), drop = FALSE) +
+    scale_y_continuous(labels = label_percent(), expand = expansion(mult = c(0.02, 0.1))) +
+    facet_wrap(vars(.data$patient), scales = "free_x") +
+    labs(x = "Timepoint", y = "Variant allele frequency", colour = "Gene", shape = NULL) +
+    theme_tso500()
+
+  if (label_variants) {
+    timepoint_rank <- as.numeric(plot_df$timepoint)
+    last_df <- plot_df[timepoint_rank == ave(timepoint_rank, plot_df$patient, FUN = max), , drop = FALSE]
+    label_aes <- aes(label = .data$label)
+    if (requireNamespace("ggrepel", quietly = TRUE)) {
+      g <- g + ggrepel::geom_text_repel(
+        data = last_df, mapping = label_aes, size = 2.5, hjust = 0, nudge_x = 0.1,
+        direction = "y", segment.colour = "grey70", show.legend = FALSE, seed = 1
+      )
+    } else {
+      g <- g + geom_text(data = last_df, mapping = label_aes, size = 2.5, hjust = -0.15, show.legend = FALSE)
+    }
+    g <- g + if (is.factor(plot_df$timepoint)) {
+      scale_x_discrete(expand = expansion(add = c(0.3, 1.2)))
+    } else if (inherits(plot_df$timepoint, "Date")) {
+      scale_x_date(expand = expansion(mult = c(0.05, 0.35)))
+    } else {
+      scale_x_continuous(expand = expansion(mult = c(0.05, 0.35)))
+    }
+  }
+  g
+}
