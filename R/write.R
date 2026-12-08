@@ -15,6 +15,13 @@
 #'
 #' @importFrom openxlsx createWorkbook saveWorkbook
 #' @importFrom purrr walk pwalk
+#' @examples
+#' cvo_data <- read_cvo_data(tso500r_example("dragen_run"))
+#' write_workbook(
+#'   file.path(tempdir(), "tso500_results"),
+#'   list(get_metrics_df(cvo_data), read_small_variants(cvo_data)),
+#'   c("TMB and MSI", "Small variants")
+#' )
 write_workbook <- function(workbook_name, data_frames, sheet_names) {
   sheet_indices <- seq_along(data_frames)
   workbook <- createWorkbook()
@@ -51,6 +58,9 @@ write_worksheet <- function(data, sheet_name, sheet_index, workbook) {
 #' @return the provided data frames as RData object
 #'
 #' @export
+#' @examples
+#' cvo_data <- read_cvo_data(tso500r_example("dragen_run"))
+#' write_rdata_file(list(metrics = get_metrics_df(cvo_data)), file.path(tempdir(), "tso500_results.RData"))
 write_rdata_file <- function(data_frames, file_path) {
   save(data_frames, file = file_path)
 }
@@ -60,19 +70,34 @@ write_rdata_file <- function(data_frames, file_path) {
 #' @param sequencing_run_details_frame data frame with sequencing run details (get_sequencing_run_details_df)
 #' @param variant_stats data frame with variant type statistics (get_count_df)
 #' @param tmb_msi_data_frame data frame with tmb and msi statistics (get_metrics_df)
-#' @param folder_path path to output folder
+#' @param folder_path path to output folder; created if it does not exist
 #'
-#' @return the files needed for generating a MultiQC report
+#' @return the paths of the written tab-separated files, invisibly
 #'
 #' @export
 #'
 #' @importFrom utils write.table
+#' @examples
+#' cvo_data <- read_cvo_data(tso500r_example("dragen_run"))
+#' write_multiqc_data(
+#'   get_analysis_details_df(cvo_data), get_sequencing_run_details_df(cvo_data),
+#'   get_count_df(cvo_data), get_metrics_df(cvo_data),
+#'   file.path(tempdir(), "multiqc")
+#' )
 write_multiqc_data <- function(analysis_details_frame, sequencing_run_details_frame, variant_stats, tmb_msi_data_frame,
                                folder_path) {
-  write.table(analysis_details_frame, paste0(folder_path, "analysis_details.txt"), row.names = FALSE)
-  write.table(sequencing_run_details_frame, paste0(folder_path, "sequencing_run_details.txt"), row.names = FALSE)
-  write.table(variant_stats, paste0(folder_path, "variant_stats.txt"), row.names = FALSE)
-  write.table(tmb_msi_data_frame, paste0(folder_path, "tmb_msi_statistics.txt"), row.names = FALSE)
+  dir.create(folder_path, recursive = TRUE, showWarnings = FALSE)
+  tables <- list(
+    analysis_details.txt = analysis_details_frame,
+    sequencing_run_details.txt = sequencing_run_details_frame,
+    variant_stats.txt = variant_stats,
+    tmb_msi_statistics.txt = tmb_msi_data_frame
+  )
+  paths <- file.path(folder_path, names(tables))
+  for (i in seq_along(tables)) {
+    write.table(tables[[i]], paths[i], sep = "\t", quote = FALSE, row.names = FALSE)
+  }
+  invisible(paths)
 }
 
 #' Generate sample sheet for DRAGEN TSO500 Anaylsis Pipeline input based on TSO500 sample sheet.
@@ -94,11 +119,19 @@ write_multiqc_data <- function(analysis_details_frame, sequencing_run_details_fr
 #'
 #' @export
 #'
-#' @importFrom dplyr mutate mutate_all select
+#' @importFrom dplyr mutate mutate_all select all_of
 #' @importFrom tibble add_column
 #' @importFrom readr format_csv
 #' @importFrom stringr str_sub str_interp str_replace_all
 #' @importFrom rlang .data
+#' @examples
+#' out_file <- file.path(tempdir(), "SampleSheet_dragen.csv")
+#' generate_dragen_samplesheet(
+#'   file.path(tso500r_example("dragen_run"), "SampleSheet.csv"),
+#'   adapter_read1 = "ACGTACGTACGTACGTACGT", adapter_read2 = "TGCATGCATGCATGCATGCA",
+#'   outfile = out_file
+#' )
+#' readLines(out_file)
 generate_dragen_samplesheet <- function(samplesheet, file_format_version = "2", run_name = "RunName", instrument_type =
                                           "NovaSeq", software_version = "3.10.9", adapter_read1, adapter_read2,
                                         adapter_behavior = "trim", patient_column = "Pat_ID",
@@ -141,7 +174,7 @@ ${tso500_data}"
   # transform bclconvert data
   bclconvert_data <- samplesheet_data$data |>
     mutate(Sample_ID = paste(.data$Sample_ID, .data$Index_ID, sep = "_")) |>
-    select(c(.data$Sample_ID, .data$index, .data$index2)) |>
+    select(c("Sample_ID", "index", "index2")) |>
     add_column(
       col_name1 = "",
       col_name2 = "",
@@ -153,7 +186,7 @@ ${tso500_data}"
 
   # transform tso500 data
   tso500_data <- samplesheet_data$data |>
-    select(c(.data$Sample_ID, .data$Index_ID, .data$Sample_Plate, .data$Sample_Well, .data$Sample_Type, .data[[patient_column]])) |>
+    select(c("Sample_ID", "Index_ID", "Sample_Plate", "Sample_Well", "Sample_Type", all_of(patient_column))) |>
     mutate(Sample_ID = paste(.data$Sample_ID, .data$Index_ID, sep = "_")) |>
     mutate(Pair_ID = .data$Sample_ID) |>
     add_column(Sample_Feature = "") |>
@@ -176,5 +209,5 @@ ${tso500_data}"
   tso500_data_string <- stringr::str_interp(dragen_samplesheet_tso500_data, list(tso500_data = str_sub(tso500_data, end = -2)))
 
   # write csv file
-  cat(paste(dragen_header_string, dragen_samplesheet_reads, bclconvert_string, bclconvert_data_string, tso500_data_string, sep = "\n"), file = outfile)
+  cat(paste0(paste(dragen_header_string, dragen_samplesheet_reads, bclconvert_string, bclconvert_data_string, tso500_data_string, sep = "\n"), "\n"), file = outfile)
 }

@@ -1,0 +1,200 @@
+---
+title: "Visualising TSO500 results"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Visualising TSO500 results}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5,
+  dpi = 96,
+  fig.retina = 2
+)
+```
+
+This vignette shows all plots of tso500R using the synthetic example run. All sample IDs,
+genes (`GENEA` to `GENEL`), variants and QC values in it are made up.
+
+```{r}
+library(tso500R)
+
+run_dir <- tso500r_example("dragen_run")
+cvo_data <- read_cvo_data(run_dir)
+qmo_data <- read_qmo_data(file.path(run_dir, "Results"))
+
+small_variants <- read_small_variants(cvo_data)
+amplifications <- read_gene_amplifications(cvo_data)
+metrics <- get_metrics_df(cvo_data)
+```
+
+All plots except the oncoprint are ggplot2 objects. They use `theme_tso500()` and can be
+changed with the usual ggplot2 functions, e.g. `+ ggplot2::labs(title = "Run 1")`, and
+saved with `ggplot2::ggsave()`.
+
+## Quality control
+
+`plot_qc_overview()` shows the key QC metrics of the DNA libraries (or with
+`analyte = "RNA"` of the RNA libraries) in one figure: by default all metrics with a
+guideline plus total reads and insert size. Each panel is one metric, dashed lines are
+the guidelines, and samples outside them are red. Run metrics are shown in both. As in
+`make_qc_table()`, a high contamination score only counts if its p-value is significant.
+
+```{r, fig.height = 6}
+plot_qc_overview(qmo_data)
+```
+
+```{r, fig.height = 3.5}
+plot_qc_overview(qmo_data, analyte = "RNA")
+```
+
+In the example, `SAMPLE04` fails the coverage metrics and `SAMPLE06` the contamination
+check. Use `metrics` to show selected metrics only; with several runs in `qmo_data`, the
+run name is added to the sample names.
+
+```{r, fig.height = 3}
+plot_qc_overview(qmo_data, metrics = c("MEDIAN_EXON_COVERAGE", "PCT_EXON_50X"), ncol = 2)
+```
+
+`plot_qc_trend()` follows selected metrics over many runs, here the twelve weekly runs
+of the `qc_runs` example data. Points are samples, the black line connects the run
+medians, and the grey lines mark the median and median +/- 3 SD of all values. The coverage
+drop of `RUN07` and the drift of the insert sizes in the last runs stand out, even though
+the insert sizes are still within the guideline.
+
+```{r, fig.height = 5}
+qc_runs <- read_qmo_data(tso500r_example("qc_runs"), recursive = TRUE)
+plot_qc_trend(qc_runs, c("MEDIAN_INSERT_SIZE", "MEDIAN_EXON_COVERAGE"))
+```
+
+## TMB and MSI
+
+`plot_tmb_msi()` shows TMB and MSI per sample and highlights samples at or above the
+thresholds. The default thresholds (TMB 10 mutations/Mb, 20 % unstable MSI sites) are for
+illustration only; use the cut-offs validated in your lab.
+
+```{r}
+plot_tmb_msi(metrics)
+```
+
+`plot_tmb_vs_msi()` plots both against each other, which separates TMB-high samples with
+and without microsatellite instability:
+
+```{r}
+plot_tmb_vs_msi(metrics, thresholds = c(total_tmb = 10, percent_unstable_msi_sites = 20))
+```
+
+`plot_tmb_variants()` shows which variants a TMB value is based on: the allele
+frequencies of all variants in the TMB trace files, colored by whether they were counted
+or removed by the germline filters. Germline variants cluster at VAF 0.5 and 1.0;
+unfiltered variants there, or many counted variants at very low VAF, deserve a closer look.
+
+```{r, fig.height = 5}
+plot_tmb_variants(read_tmb_trace_data(run_dir))
+```
+
+## Small variants
+
+`plot_variant_classes()` shows the number of variants per sample and variant class.
+Consequences are mapped to classes by their most severe term with
+`classify_variant_consequences()`, and classes have fixed colours
+(`variant_class_colors()`) in all plots.
+
+```{r}
+plot_variant_classes(small_variants)
+plot_variant_classes(small_variants, proportion = TRUE)
+```
+
+`plot_af_per_sample()` shows the variant allele frequency (VAF) of each variant. Germline
+variants cluster around the reference lines at 0.5 and 1.0. Many variants just above the
+detection limit can point to artefacts: `SAMPLE04` has a group of C>T/G>A variants below
+5 %, the typical pattern of FFPE deamination.
+
+```{r}
+plot_af_per_sample(small_variants)
+```
+
+With `facet_by_class = TRUE`, each variant class gets its own panel:
+
+```{r, fig.height = 6}
+plot_af_per_sample(small_variants, facet_by_class = TRUE)
+```
+
+`plot_af_vs_depth()` shows VAF against read depth per sample. Low-VAF calls at low depth
+are supported by few reads; `depth_threshold` adds a reference line.
+
+```{r}
+plot_af_vs_depth(small_variants, depth_threshold = 250)
+```
+
+`plot_substitution_spectrum()` shows the share of the six single base substitution
+classes per sample, with the number of substitutions next to each bar. Split by allele
+frequency, the FFPE artefacts of `SAMPLE04` stand out as C>T substitutions below 5 % VAF:
+
+```{r}
+plot_substitution_spectrum(small_variants, vaf_breaks = c(0, 0.05, 1))
+```
+
+## Tracking variants over time
+
+`plot_vaf_tracking()` follows the allele frequency of each variant across the timepoints
+of a patient, e.g. for monitoring with ctDNA. It needs the patient and timepoint of each
+sample, here from the sample sheet of the ctDNA example run. Variants not detected at a
+timepoint are drawn at 0 % as open circles. In the example, `PAT07` responds (falling
+VAFs, one new variant), while the variants of `PAT08` rise.
+
+```{r, fig.height = 4}
+ctdna_dir <- tso500r_example("ctdna_run")
+ctdna_variants <- read_small_variants(read_cvo_data(ctdna_dir, ctdna = TRUE))
+samplesheet <- parse_illumina_samplesheet(file.path(ctdna_dir, "SampleSheet.csv"))
+sample_info <- data.frame(
+  sample_id = samplesheet$data$Sample_ID,
+  patient = samplesheet$data$Pat_ID,
+  timepoint = samplesheet$data$Timepoint
+)
+plot_vaf_tracking(ctdna_variants, sample_info)
+```
+
+## Copy number variants
+
+`plot_cnv_fold_change()` shows the reported copy number changes as a gene x sample
+heatmap on a log2 scale (red: gain, blue: loss). Pass all sample IDs to `samples` to also
+show samples without copy number changes.
+
+```{r, fig.height = 3}
+plot_cnv_fold_change(amplifications, samples = names(cvo_data))
+```
+
+## Oncoprint
+
+The oncoprint summarises the alterations of the most frequently altered genes across all
+samples. First, small variants and copy number changes are combined into a gene x sample
+matrix. By default, `prepare_dataframe_for_oncoprint()` keeps missense variants, indels,
+amplifications and deletions (argument `classes`).
+
+```{r}
+variants <- add_amplification_data(small_variants, amplifications)
+oncoprint_matrix <- prepare_dataframe_for_oncoprint(variants, variant_type_column = "variant_type")
+oncoprint_matrix[1:5, ]
+```
+
+`plot_onco_print()` draws the matrix in the style of cBioPortal: copy number changes as
+full cells, mutations as narrower bars on top. `tmb` adds the TMB per sample as bar chart
+above the samples, and `top` sets the number of genes shown.
+
+```{r, fig.height = 5}
+plot_onco_print(oncoprint_matrix, tmb = metrics, top = 10)
+```
+
+The oncoprint is a ComplexHeatmap object; save it with a graphics device:
+
+```{r, eval = FALSE}
+pdf("oncoprint.pdf", width = 8, height = 5)
+ComplexHeatmap::draw(plot_onco_print(oncoprint_matrix, tmb = metrics))
+dev.off()
+```

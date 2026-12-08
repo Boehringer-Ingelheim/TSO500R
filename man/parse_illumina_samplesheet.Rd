@@ -15,3 +15,7 @@ names list of data frames (header, settings, data) holding sample sheet content
 \description{
 Parses DRAGEN sample sheet and returns a dataframe
 }
+\examples{
+samplesheet <- parse_illumina_samplesheet(file.path(tso500r_example("dragen_run"), "SampleSheet.csv"))
+samplesheet$data
+}

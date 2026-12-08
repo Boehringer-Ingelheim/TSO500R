@@ -19,3 +19,7 @@ A data frame with run qc metrics
 Extract run qc metrics from combined.quality.metrics.output object and
 return in data frame format
 }
+\examples{
+qmo_obj <- qualitymetrics(file.path(tso500r_example("dragen_run"), "Results", "MetricsOutput.tsv"))
+get_run_qc_metrics(qmo_obj)
+}

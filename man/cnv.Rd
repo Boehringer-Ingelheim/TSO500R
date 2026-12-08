@@ -9,11 +9,15 @@ cnv(cnv_file_path, local_app = FALSE)
 \arguments{
 \item{cnv_file_path}{a file path to a *CopyNumberVariants.vcf file}
 
-\item{local_app}{specifies whether the data is coming from local app}
+\item{local_app}{deprecated and ignored; CNV files are read the same way for all pipelines}
 }
 \value{
 A cnv.output object
 }
 \description{
 Read in a *CopyNumberVariants.vcf file
+}
+\examples{
+cnv_file <- file.path(tso500r_example("dragen_run"), "Results", "SAMPLE03", "SAMPLE03.cnv.vcf")
+cnv(cnv_file)
 }

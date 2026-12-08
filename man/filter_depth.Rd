@@ -19,3 +19,7 @@ data frame filtered by depth
 Helper function to filter small variant data according
 to specified depth
 }
+\examples{
+small_variants <- read_small_variants(read_cvo_data(tso500r_example("dragen_run")))
+nrow(filter_depth(small_variants, depth_limit = 500))
+}

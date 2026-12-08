@@ -10,11 +10,12 @@
 #'
 #' @importFrom purrr map
 #' @importFrom dplyr bind_rows
+#' @examples
+#' cvo_data <- read_cvo_data(tso500r_example("dragen_run"))
+#' small_variants <- read_small_variants(cvo_data)
+#' table(small_variants$sample_id)
 read_small_variants <- function(cvo_list) {
-  small_variants <- map(cvo_list, get_small_variants) |>
-    bind_rows()
-
-  return(small_variants)
+  combine_results(cvo_list, get_small_variants)
 }
 
 #' Read in a list of combined.variant.output objects
@@ -29,11 +30,11 @@ read_small_variants <- function(cvo_list) {
 #'
 #' @importFrom purrr map
 #' @importFrom dplyr bind_rows
+#' @examples
+#' cvo_data <- read_cvo_data(tso500r_example("dragen_run"))
+#' read_gene_amplifications(cvo_data)
 read_gene_amplifications <- function(cvo_list) {
-  gene_amplifications <- map(cvo_list, get_gene_amplifications) |>
-    bind_rows()
-
-  return(gene_amplifications)
+  combine_results(cvo_list, get_gene_amplifications)
 }
 
 #' Read in a list of combined.variant.output objects
@@ -48,11 +49,11 @@ read_gene_amplifications <- function(cvo_list) {
 #'
 #' @importFrom purrr map
 #' @importFrom dplyr bind_rows
+#' @examples
+#' cvo_data <- read_cvo_data(tso500r_example("dragen_run"))
+#' read_fusions(cvo_data)
 read_fusions <- function(cvo_list) {
-  fusions <- map(cvo_list, get_fusions) |>
-    bind_rows()
-
-  return(fusions)
+  combine_results(cvo_list, get_fusions)
 }
 
 #' Read in a list of combined.variant.output objects
@@ -67,11 +68,11 @@ read_fusions <- function(cvo_list) {
 #'
 #' @importFrom purrr map
 #' @importFrom dplyr bind_rows
+#' @examples
+#' cvo_data <- read_cvo_data(tso500r_example("dragen_run"))
+#' read_splice_variants(cvo_data)
 read_splice_variants <- function(cvo_list) {
-  splice_variants <- map(cvo_list, get_splice_variants) |>
-    bind_rows()
-
-  return(splice_variants)
+  combine_results(cvo_list, get_splice_variants)
 }
 
 #' Read in a list of combined.quality.metrics.output objects
@@ -86,11 +87,11 @@ read_splice_variants <- function(cvo_list) {
 #'
 #' @importFrom purrr map
 #' @importFrom dplyr bind_rows
+#' @examples
+#' qmo_data <- read_qmo_data(file.path(tso500r_example("dragen_run"), "Results"))
+#' read_run_qc_metrics(qmo_data)
 read_run_qc_metrics <- function(qmo_list) {
-  run_qc_metrics <- map(qmo_list, get_run_qc_metrics) |>
-    bind_rows()
-
-  return(run_qc_metrics)
+  combine_results(qmo_list, get_run_qc_metrics)
 }
 
 #' Read in a list of combined.quality.metrics.output objects
@@ -105,11 +106,11 @@ read_run_qc_metrics <- function(qmo_list) {
 #'
 #' @importFrom purrr map
 #' @importFrom dplyr bind_rows
+#' @examples
+#' qmo_data <- read_qmo_data(file.path(tso500r_example("dragen_run"), "Results"))
+#' read_analysis_status(qmo_data)
 read_analysis_status <- function(qmo_list) {
-  analysis_status <- map(qmo_list, get_analysis_status) |>
-    bind_rows()
-
-  return(analysis_status)
+  combine_results(qmo_list, get_analysis_status)
 }
 
 #' Read in a list of combined.quality.metrics.output objects
@@ -124,11 +125,11 @@ read_analysis_status <- function(qmo_list) {
 #'
 #' @importFrom purrr map
 #' @importFrom dplyr bind_rows
+#' @examples
+#' qmo_data <- read_qmo_data(file.path(tso500r_example("dragen_run"), "Results"))
+#' read_dna_qc_metrics(qmo_data)
 read_dna_qc_metrics <- function(qmo_list) {
-  dna_qc_metrics <- map(qmo_list, get_dna_qc_metrics) |>
-    bind_rows()
-
-  return(dna_qc_metrics)
+  combine_results(qmo_list, get_dna_qc_metrics)
 }
 
 #' Read in a list of combined.quality.metrics.output objects
@@ -143,11 +144,11 @@ read_dna_qc_metrics <- function(qmo_list) {
 #'
 #' @importFrom purrr map
 #' @importFrom dplyr bind_rows
+#' @examples
+#' qmo_data <- read_qmo_data(file.path(tso500r_example("dragen_run"), "Results"))
+#' read_dna_qc_metrics_snvtmb(qmo_data)
 read_dna_qc_metrics_snvtmb <- function(qmo_list) {
-  dna_qc_metrics_snvtmb <- map(qmo_list, get_dna_qc_metrics_snvtmb) |>
-    bind_rows()
-
-  return(dna_qc_metrics_snvtmb)
+  combine_results(qmo_list, get_dna_qc_metrics_snvtmb)
 }
 
 #' Read in a list of combined.quality.metrics.output objects
@@ -162,11 +163,11 @@ read_dna_qc_metrics_snvtmb <- function(qmo_list) {
 #'
 #' @importFrom purrr map
 #' @importFrom dplyr bind_rows
+#' @examples
+#' qmo_data <- read_qmo_data(file.path(tso500r_example("dragen_run"), "Results"))
+#' read_dna_qc_metrics_msi(qmo_data)
 read_dna_qc_metrics_msi <- function(qmo_list) {
-  dna_qc_metrics_msi <- map(qmo_list, get_dna_qc_metrics_msi) |>
-    bind_rows()
-
-  return(dna_qc_metrics_msi)
+  combine_results(qmo_list, get_dna_qc_metrics_msi)
 }
 
 #' Read in a list of combined.quality.metrics.output objects
@@ -181,11 +182,11 @@ read_dna_qc_metrics_msi <- function(qmo_list) {
 #'
 #' @importFrom purrr map
 #' @importFrom dplyr bind_rows
+#' @examples
+#' qmo_data <- read_qmo_data(file.path(tso500r_example("dragen_run"), "Results"))
+#' read_dna_qc_metrics_cnv(qmo_data)
 read_dna_qc_metrics_cnv <- function(qmo_list) {
-  dna_qc_metrics_cnv <- map(qmo_list, get_dna_qc_metrics_cnv) |>
-    bind_rows()
-
-  return(dna_qc_metrics_cnv)
+  combine_results(qmo_list, get_dna_qc_metrics_cnv)
 }
 
 #' Read in a list of combined.quality.metrics.output objects
@@ -200,11 +201,11 @@ read_dna_qc_metrics_cnv <- function(qmo_list) {
 #'
 #' @importFrom purrr map
 #' @importFrom dplyr bind_rows
+#' @examples
+#' qmo_data <- read_qmo_data(file.path(tso500r_example("dragen_run"), "Results"))
+#' read_dna_expanded_metrics(qmo_data)
 read_dna_expanded_metrics <- function(qmo_list) {
-  dna_expanded_metrics <- map(qmo_list, get_dna_expanded_metrics) |>
-    bind_rows()
-
-  return(dna_expanded_metrics)
+  combine_results(qmo_list, get_dna_expanded_metrics)
 }
 
 #' Read in a list of combined.quality.metrics.output objects
@@ -219,11 +220,11 @@ read_dna_expanded_metrics <- function(qmo_list) {
 #'
 #' @importFrom purrr map
 #' @importFrom dplyr bind_rows
+#' @examples
+#' qmo_data <- read_qmo_data(file.path(tso500r_example("dragen_run"), "Results"))
+#' read_rna_qc_metrics(qmo_data)
 read_rna_qc_metrics <- function(qmo_list) {
-  rna_qc_metrics <- map(qmo_list, get_rna_qc_metrics) |>
-    bind_rows()
-
-  return(rna_qc_metrics)
+  combine_results(qmo_list, get_rna_qc_metrics)
 }
 
 #' Read in a list of combined.quality.metrics.output objects
@@ -237,11 +238,25 @@ read_rna_qc_metrics <- function(qmo_list) {
 #' @export
 #' @importFrom purrr map
 #' @importFrom dplyr bind_rows
+#' @examples
+#' qmo_data <- read_qmo_data(file.path(tso500r_example("dragen_run"), "Results"))
+#' read_rna_expanded_metrics(qmo_data)
 read_rna_expanded_metrics <- function(qmo_list) {
-  rna_expanded_metrics <- map(qmo_list, get_rna_expanded_metrics) |>
-    bind_rows()
+  combine_results(qmo_list, get_rna_expanded_metrics)
+}
 
-  return(rna_expanded_metrics)
+#' Combine one result type of several objects into one data frame
+#'
+#' @param objects list of combined.variant.output or combined.quality.metrics.output objects
+#' @param getter getter function returning a data frame per object, e.g. [get_small_variants()]
+#'
+#' @return data frame with the rows of all objects
+#'
+#' @importFrom purrr map
+#' @importFrom dplyr bind_rows
+#' @noRd
+combine_results <- function(objects, getter) {
+  bind_rows(map(objects, getter))
 }
 
 #' Parse VCF files for a provided path and construct data frame.
@@ -250,27 +265,14 @@ read_rna_expanded_metrics <- function(qmo_list) {
 #'
 #' @return {tibble} new data frame with all variants (fixed field and genotype information)
 #'
-#' @importFrom dplyr mutate left_join
+#' @importFrom dplyr left_join
 #' @importFrom vcfR read.vcfR vcfR2tidy
-#' @importFrom stringr str_split_i
 #' @importFrom tibble as_tibble
 parse_vcf_to_df <- function(path) {
-  # parse VCF file
-  vcf_content <- read.vcfR(path)
+  vcf_tidy <- vcfR2tidy(read.vcfR(path, verbose = FALSE), verbose = FALSE)
 
-  # fixed field content to data frame
-  fixed_df <- vcfR2tidy(vcf_content)$fix
-
-  # GT content to data frame
-  gt_df <- vcfR2tidy(vcf_content)$gt
-
-  # create addition column with observed nucleotides in order to avoid collisions when we do the left_join
-  # gt_df <- gt_df |>
-  #  dplyr::mutate(ALT = str_split_i(gt_GT_alleles, "/", 2))
-
-  # next use ChromKey, POS and ALT for joining vcf content data frames
-  joined_vcf_df <- fixed_df |>
-    left_join(gt_df, by = c("ChromKey", "POS"))
+  joined_vcf_df <- vcf_tidy$fix |>
+    left_join(vcf_tidy$gt, by = c("ChromKey", "POS"))
 
   as_tibble(joined_vcf_df)
 }
@@ -311,6 +313,10 @@ parse_vcf_to_df <- function(path) {
 #' @return processed and filtered data frame
 #'
 #' @export
+#' @examples
+#' small_variants <- read_small_variants(read_cvo_data(tso500r_example("dragen_run")))
+#' processed <- process_and_filter_small_variant_data(small_variants)
+#' table(processed$consequence_s)
 process_and_filter_small_variant_data <- function(small_variant_df) {
   variant_consequences <- c(
     "3_prime_UTR_variant",
@@ -329,7 +335,7 @@ process_and_filter_small_variant_data <- function(small_variant_df) {
     parse_p_dot_notation() |>
     update_annotation_join_columns()
 
-  return(updated_df)
+  updated_df
 }
 
 #' Filters variant data for variant consequences. Removes
@@ -346,10 +352,14 @@ process_and_filter_small_variant_data <- function(small_variant_df) {
 #'
 #' @importFrom dplyr filter
 #' @importFrom rlang .data
+#' @examples
+#' small_variants <- read_small_variants(read_cvo_data(tso500r_example("dragen_run")))
+#' coding <- filter_consequences(small_variants, c("intron_variant", "upstream_gene_variant"))
+#' table(coding$consequence_s)
 filter_consequences <- function(variant_df, consequences, type_column = "consequence_s") {
   filtered_df <- variant_df |>
     filter(!((.data[[type_column]] %in% consequences) | is.na(.data[[type_column]]) | .data[[type_column]] == ""))
-  return(filtered_df)
+  filtered_df
 }
 
 #' Filters for variant data for variant consequences. Keeps
@@ -364,10 +374,14 @@ filter_consequences <- function(variant_df, consequences, type_column = "consequ
 #' @export
 #' @importFrom dplyr filter
 #' @importFrom rlang .data
+#' @examples
+#' small_variants <- read_small_variants(read_cvo_data(tso500r_example("dragen_run")))
+#' missense <- keep_consequences(small_variants, "missense_variant")
+#' nrow(missense)
 keep_consequences <- function(variant_df, consequences, type_column = "consequence_s") {
   filtered_df <- variant_df |>
     filter(.data[[type_column]] %in% consequences)
-  return(filtered_df)
+  filtered_df
 }
 
 #' Helper function to filter small variant data according
@@ -382,9 +396,12 @@ keep_consequences <- function(variant_df, consequences, type_column = "consequen
 #'
 #' @importFrom dplyr filter
 #' @importFrom rlang .data
+#' @examples
+#' small_variants <- read_small_variants(read_cvo_data(tso500r_example("dragen_run")))
+#' nrow(filter_depth(small_variants, depth_limit = 500))
 filter_depth <- function(small_variant_df, depth_limit = 0) {
   filtered_df <- filter(small_variant_df, .data$depth > depth_limit)
-  return(filtered_df)
+  filtered_df
 }
 
 #' Helper function to filter small variant data according
@@ -398,9 +415,14 @@ filter_depth <- function(small_variant_df, depth_limit = 0) {
 #'
 #' @importFrom dplyr filter
 #' @importFrom rlang .data
+#' @examples
+#' run_dir <- tso500r_example("dragen_run")
+#' small_variants <- read_small_variants(read_cvo_data(run_dir)) |>
+#'   add_tmb_variant_data(read_tmb_trace_data(run_dir))
+#' nrow(filter_germline_db(small_variants))
 filter_germline_db <- function(small_variant_df) {
   filtered_df <- filter(small_variant_df, !.data$GermlineFilterDatabase)
-  return(filtered_df)
+  filtered_df
 }
 
 #' Helper function to filter small variant data according
@@ -414,9 +436,14 @@ filter_germline_db <- function(small_variant_df) {
 #'
 #' @importFrom dplyr filter
 #' @importFrom rlang .data
+#' @examples
+#' run_dir <- tso500r_example("dragen_run")
+#' small_variants <- read_small_variants(read_cvo_data(run_dir)) |>
+#'   add_tmb_variant_data(read_tmb_trace_data(run_dir))
+#' nrow(filter_germline_proxi(small_variants))
 filter_germline_proxi <- function(small_variant_df) {
   filtered_df <- filter(small_variant_df, !.data$GermlineFilterProxi)
-  return(filtered_df)
+  filtered_df
 }
 
 #' Helper function to filter small variant data and keep
@@ -430,9 +457,12 @@ filter_germline_proxi <- function(small_variant_df) {
 #'
 #' @importFrom dplyr filter
 #' @importFrom rlang .data
+#' @examples
+#' variants <- data.frame(gene = c("GENEA", "GENEB"), CosmicIDs = c("COSM_FAKE01", NA))
+#' filter_for_cosmic_id(variants)
 filter_for_cosmic_id <- function(small_variant_df) {
   filtered_df <- filter(small_variant_df, !is.na(.data$CosmicIDs))
-  return(filtered_df)
+  filtered_df
 }
 
 #' Helper function to filter small variant data and keep
@@ -446,9 +476,14 @@ filter_for_cosmic_id <- function(small_variant_df) {
 #'
 #' @importFrom dplyr filter
 #' @importFrom rlang .data
+#' @examples
+#' run_dir <- tso500r_example("dragen_run")
+#' small_variants <- read_small_variants(read_cvo_data(run_dir)) |>
+#'   add_tmb_variant_data(read_tmb_trace_data(run_dir))
+#' table(filter_for_included_in_tmb(small_variants)$sample_id)
 filter_for_included_in_tmb <- function(small_variant_df) {
   filtered_df <- filter(small_variant_df, .data$IncludedInTMBNumerator)
-  return(filtered_df)
+  filtered_df
 }
 
 #' Parses P-Dot notation column, splitting it into distinct NP ID and
@@ -461,6 +496,9 @@ filter_for_included_in_tmb <- function(small_variant_df) {
 #' @export
 #'
 #' @importFrom tidyr extract
+#' @examples
+#' small_variants <- read_small_variants(read_cvo_data(tso500r_example("dragen_run")))
+#' head(parse_p_dot_notation(small_variants)[c("p_dot_notation", "np_id", "protein")])
 parse_p_dot_notation <- function(small_variant_df) {
   extract(
     data = small_variant_df,
@@ -485,7 +523,7 @@ update_annotation_join_columns <- function(small_variant_df) {
       protein = paste(.data$gene, .data$protein, sep = "_"),
       coord_id = paste(.data$chromosome, .data$genomic_position, sep = "_")
     )
-  return(mutated_df)
+  mutated_df
 }
 
 #' Adds GEL annotation data to small variant data
@@ -498,11 +536,17 @@ update_annotation_join_columns <- function(small_variant_df) {
 #' @export
 #'
 #' @importFrom purrr reduce2
+#' @examples
+#' \dontrun{
+#' # requires an annotation workbook with the expected seven sheets
+#' annotations <- read_annotation_data("annotations.xlsx", sheet_names)
+#' add_annotation_data(process_and_filter_small_variant_data(small_variants), annotations)
+#' }
 add_annotation_data <- function(small_variant_df, annotation_data_list) {
   key_order <- c("protein", "coord_id", "gene", "gene", "gene", "gene", "gene")
   to_join <- c(list(small_variant_df), annotation_data_list)
   joined_data <- reduce2(.x = to_join, .y = key_order, .f = left_join)
-  return(joined_data)
+  joined_data
 }
 
 #' Adds information from TMB trace table to small variant data
@@ -515,10 +559,15 @@ add_annotation_data <- function(small_variant_df, annotation_data_list) {
 #' @export
 #'
 #' @importFrom dplyr left_join
+#' @examples
+#' run_dir <- tso500r_example("dragen_run")
+#' small_variants <- read_small_variants(read_cvo_data(run_dir))
+#' with_tmb <- add_tmb_variant_data(small_variants, read_tmb_trace_data(run_dir))
+#' table(with_tmb$IncludedInTMBNumerator)
 add_tmb_variant_data <- function(small_variant_df, tmb_variant_df) {
   joined_data <- small_variant_df |>
     left_join(tmb_variant_df, by = c("sample_id", "chromosome" = "Chromosome", "genomic_position" = "Position", "reference_call" = "RefCall", "alternative_call" = "AltCall"))
-  return(joined_data)
+  joined_data
 }
 
 #' Adds amplifications to small variant data,
@@ -533,15 +582,19 @@ add_tmb_variant_data <- function(small_variant_df, tmb_variant_df) {
 #'
 #' @importFrom dplyr mutate select rename bind_rows if_else
 #' @importFrom rlang .data
+#' @examples
+#' cvo_data <- read_cvo_data(tso500r_example("dragen_run"))
+#' variants <- add_amplification_data(read_small_variants(cvo_data), read_gene_amplifications(cvo_data))
+#' table(variants$variant_type %in% c("DUP", "DEL"))
 add_amplification_data <- function(small_variant_df, amplification_df) {
   prepared_amplification_df <- amplification_df |>
     mutate(variant_type = if_else(.data$fold_change < 1.0, "DEL", "DUP")) |>
-    select(-.data$fold_change)
+    select(-"fold_change")
 
   joined_data <- small_variant_df |>
-    rename(variant_type = .data$consequence_s) |>
+    rename(variant_type = "consequence_s") |>
     bind_rows(prepared_amplification_df)
-  return(joined_data)
+  joined_data
 }
 
 #' Helper function to extract TMB/MSI metrics from
@@ -552,10 +605,10 @@ add_amplification_data <- function(small_variant_df, amplification_df) {
 #'
 #' @return data.frame
 #'
-#' @importFrom purrr map_dfr
+#' @importFrom purrr map
+#' @importFrom dplyr bind_rows
 extract_metrics <- function(cvo_data, category = "tmb") {
-  df <- map_dfr(cvo_data, purrr::pluck, category)
-  return(df)
+  bind_rows(map(cvo_data, category))
 }
 
 #' Extracts all TMB/MSI metrics from list of combined.variant.output
@@ -571,17 +624,17 @@ extract_metrics <- function(cvo_data, category = "tmb") {
 #' @importFrom purrr map_chr
 #' @importFrom tidyr everything
 #' @importFrom rlang .data
+#' @examples
+#' cvo_data <- read_cvo_data(tso500r_example("dragen_run"))
+#' get_metrics_df(cvo_data)
 get_metrics_df <- function(cvo_data) {
   tmb_df <- extract_metrics(cvo_data, category = "tmb")
   msi_df <- extract_metrics(cvo_data, category = "msi")
 
   metrics_df <- bind_cols(tmb_df, msi_df) |>
-    mutate(sample_id = map_chr(cvo_data, ~ ifelse(is.null(.x$analysis_details$pair_id),
-      .x$analysis_details$dna_sample_id,
-      .x$analysis_details$pair_id
-    ))) |>
-    select(.data$sample_id, everything())
-  return(metrics_df)
+    mutate(sample_id = map_chr(unname(cvo_data), cvo_sample_id)) |>
+    select("sample_id", everything())
+  metrics_df
 }
 
 #' Extracts all analysis details from list of combined.variant.output
@@ -597,15 +650,15 @@ get_metrics_df <- function(cvo_data) {
 #' @importFrom purrr map_chr
 #' @importFrom tidyr everything
 #' @importFrom rlang .data
+#' @examples
+#' cvo_data <- read_cvo_data(tso500r_example("dragen_run"))
+#' get_analysis_details_df(cvo_data)
 get_analysis_details_df <- function(cvo_data) {
   analysis_details <- extract_metrics(cvo_data, category = "analysis_details")
   analysis_details_df <- analysis_details |>
-    mutate(sample_id = map_chr(cvo_data, ~ ifelse(is.null(.x$analysis_details$pair_id),
-      .x$analysis_details$dna_sample_id,
-      .x$analysis_details$pair_id
-    ))) |>
-    select(.data$sample_id, everything())
-  return(analysis_details_df)
+    mutate(sample_id = map_chr(unname(cvo_data), cvo_sample_id)) |>
+    select("sample_id", everything())
+  analysis_details_df
 }
 
 #' Extracts all sequencing run details from list of combined.variant.output
@@ -621,39 +674,15 @@ get_analysis_details_df <- function(cvo_data) {
 #' @importFrom purrr map_chr
 #' @importFrom tidyr everything
 #' @importFrom rlang .data
+#' @examples
+#' cvo_data <- read_cvo_data(tso500r_example("dragen_run"))
+#' get_sequencing_run_details_df(cvo_data)
 get_sequencing_run_details_df <- function(cvo_data) {
   sequencing_run_details <- extract_metrics(cvo_data, category = "sequencing_run_details")
   sequencing_run_details_df <- sequencing_run_details |>
-    mutate(sample_id = map_chr(cvo_data, ~ ifelse(is.null(.x$analysis_details$pair_id),
-      .x$analysis_details$dna_sample_id,
-      .x$analysis_details$pair_id
-    ))) |>
-    select(.data$sample_id, everything())
-  return(sequencing_run_details_df)
-}
-
-#' Helper function to extract summarized counts based on sample_id
-#'
-#' @param data_df data frame
-#' @param column_name column name
-#'
-#' @return data.frame
-#'
-#' @importFrom dplyr group_by summarise select n
-#' @importFrom tibble add_column
-#' @importFrom rlang .data :=
-get_summarised_statistics_df <- function(data_df, column_name) {
-  if (!(nrow(data_df) == 0)) {
-    summarized_data_df <- data_df |>
-      group_by(.data$sample_id) |>
-      summarise({{ column_name }} := n()) |>
-      select(.data$sample_id, {{ column_name }})
-  } else {
-    summarized_data_df <- data_df |>
-      add_column(sample_id = "") |>
-      add_column({{ column_name }} := "")
-  }
-  return(summarized_data_df)
+    mutate(sample_id = map_chr(unname(cvo_data), cvo_sample_id)) |>
+    select("sample_id", everything())
+  sequencing_run_details_df
 }
 
 #' Extracts the counts of the different variant types from list of combined.variant.output
@@ -665,76 +694,84 @@ get_summarised_statistics_df <- function(data_df, column_name) {
 #'
 #' @export
 #'
-#' @importFrom dplyr mutate select full_join coalesce
 #' @importFrom purrr map_chr
-#' @importFrom tibble add_column
-#' @importFrom rlang .data
+#' @importFrom tibble tibble
+#' @examples
+#' cvo_data <- read_cvo_data(tso500r_example("dragen_run"))
+#' get_count_df(cvo_data)
 get_count_df <- function(cvo_data) {
-  # most of the following steps are taken to make sure that we get numbers for all samples and
-  # variant types
-  default_df <- extract_metrics(cvo_data, category = "sequencing_run_details") |>
-    mutate(sample_id = map_chr(cvo_data, ~ ifelse(is.null(.x$analysis_details$pair_id),
-      .x$analysis_details$dna_sample_id,
-      .x$analysis_details$pair_id
-    ))) |>
-    select(.data$sample_id) |>
-    add_column(number_of_amplifications = NA) |>
-    add_column(number_of_small_variants = NA) |>
-    add_column(number_of_fusions = NA) |>
-    add_column(number_of_splice_variants = NA)
+  sample_ids <- map_chr(unname(cvo_data), cvo_sample_id)
+  count_per_sample <- function(results) {
+    vapply(sample_ids, function(id) sum(results$sample_id == id), integer(1), USE.NAMES = FALSE)
+  }
 
-  amps <- read_gene_amplifications(cvo_data) |>
-    get_summarised_statistics_df("number_of_amplifications")
-  small_variants <- read_small_variants(cvo_data) |>
-    get_summarised_statistics_df("number_of_small_variants")
-  fusions <- read_fusions(cvo_data) |>
-    get_summarised_statistics_df("number_of_fusions")
-  splice_variants <- read_splice_variants(cvo_data) |>
-    get_summarised_statistics_df("number_of_splice_variants")
-
-  counts_df <- default_df |>
-    full_join(amps, by = "sample_id") |>
-    mutate(number_of_amplifications = coalesce(.data$number_of_amplifications.x, .data$number_of_amplifications.y)) |>
-    full_join(small_variants, by = "sample_id") |>
-    mutate(number_of_small_variants = coalesce(.data$number_of_small_variants.x, .data$number_of_small_variants.y)) |>
-    full_join(fusions, by = "sample_id") |>
-    mutate(number_of_fusions = coalesce(.data$number_of_fusions.x, .data$number_of_fusions.y)) |>
-    full_join(splice_variants, by = "sample_id") |>
-    mutate(number_of_splice_variants = coalesce(.data$number_of_splice_variants.x, .data$number_of_splice_variants.y)) |>
-    select(.data$sample_id, .data$number_of_amplifications, .data$number_of_small_variants, .data$number_of_fusions, .data$number_of_splice_variants) |>
-    mutate(
-      number_of_amplifications = ifelse(is.na(.data$number_of_amplifications), 0, .data$number_of_amplifications),
-      number_of_fusions = ifelse(is.na(.data$number_of_fusions), 0, .data$number_of_fusions),
-      number_of_small_variants = ifelse(is.na(.data$number_of_small_variants), 0, .data$number_of_small_variants),
-      number_of_splice_variants = ifelse(is.na(.data$number_of_splice_variants), 0, .data$number_of_splice_variants)
-    )
-
-  return(counts_df)
+  tibble(
+    sample_id = sample_ids,
+    number_of_amplifications = count_per_sample(read_gene_amplifications(cvo_data)),
+    number_of_small_variants = count_per_sample(read_small_variants(cvo_data)),
+    number_of_fusions = count_per_sample(read_fusions(cvo_data)),
+    number_of_splice_variants = count_per_sample(read_splice_variants(cvo_data))
+  )
 }
 
 #' Transforms data frame holding variant information to a matrix that can be used as OncoPrint input
+#'
+#' @description Variants without a gene (e.g. intergenic variants) are skipped.
+#' By default, consequences are converted to variant classes with
+#' [classify_variant_consequences()], frameshift and in-frame indels are combined
+#' into `InDel`, and only the classes in `classes` are kept. Copy number values
+#' (e.g. from [add_amplification_data()]) become `Amplification` and `Deletion`.
+#' All classes of a gene in one sample are kept, separated by `;`.
 #'
 #' @param variant_data_frame Data frame holding variant information
 #' @param id_column Column holding identifiers
 #' @param gene_column Column holding genes
 #' @param variant_type_column Column holding variant types
+#' @param classify whether to convert consequences to variant classes (default: TRUE).
+#' If FALSE, all values of `variant_type_column` are kept as they are, separated by `;`.
+#' @param classes variant classes to keep (default: `Missense`, `InDel`,
+#' `Amplification`, `Deletion`). If NULL, all classes of
+#' [classify_variant_consequences()] are kept without combining indels.
 #'
-#' @return data frame as needed for onocprint plot
+#' @return gene x sample matrix as needed for [plot_onco_print()]
 #'
 #' @export
 #'
 #' @importFrom tidyr pivot_wider
-prepare_dataframe_for_oncoprint <- function(variant_data_frame, id_column = "sample_id", gene_column = "gene", variant_type_column = "consequence_s") {
+#' @importFrom dplyr all_of filter
+#' @importFrom rlang .data
+#' @examples
+#' cvo_data <- read_cvo_data(tso500r_example("dragen_run"))
+#' variants <- add_amplification_data(read_small_variants(cvo_data), read_gene_amplifications(cvo_data))
+#' oncoprint_matrix <- prepare_dataframe_for_oncoprint(variants, variant_type_column = "variant_type")
+#' oncoprint_matrix[1:4, ]
+prepare_dataframe_for_oncoprint <- function(variant_data_frame, id_column = "sample_id", gene_column = "gene",
+                                            variant_type_column = "consequence_s", classify = TRUE,
+                                            classes = c("Missense", "InDel", "Amplification", "Deletion")) {
+  variant_data_frame <- filter(variant_data_frame, !is.na(.data[[gene_column]]) & .data[[gene_column]] != "")
+  if (classify) {
+    variant_class <- classify_variant_consequences(variant_data_frame[[variant_type_column]])
+    if (!is.null(classes)) {
+      variant_class[variant_class %in% c("Frameshift", "In-frame indel")] <- "InDel"
+      variant_class[!variant_class %in% classes] <- NA
+    }
+    variant_data_frame[[variant_type_column]] <- variant_class
+    variant_data_frame <- filter(variant_data_frame, !is.na(.data[[variant_type_column]]))
+    values_fn <- function(x) paste(c(intersect(cnv_classes, x), setdiff(unique(x), cnv_classes)), collapse = ";")
+  } else {
+    values_fn <- function(x) paste(x, collapse = ";")
+  }
+
   oncoprint_df <- variant_data_frame |>
-    pivot_wider(id_cols = id_column, names_from = gene_column, values_from = variant_type_column, values_fn = function(x) paste(x, collapse = ";"))
+    pivot_wider(id_cols = all_of(id_column), names_from = all_of(gene_column), values_from = all_of(variant_type_column), values_fn = values_fn)
 
   oncoprint_matrix <- as.matrix(oncoprint_df)
   oncoprint_matrix[is.na(oncoprint_matrix)] <- ""
   rownames(oncoprint_matrix) <- oncoprint_matrix[, 1]
-  oncoprint_matrix <- oncoprint_matrix[, -1]
+  oncoprint_matrix <- oncoprint_matrix[, -1, drop = FALSE]
   oncoprint_matrix <- t(as.matrix(oncoprint_matrix))
 
-  return(oncoprint_matrix)
+  oncoprint_matrix
 }
 
 #' Parses DRAGEN sample sheet and returns a dataframe
@@ -750,6 +787,9 @@ prepare_dataframe_for_oncoprint <- function(variant_data_frame, id_column = "sam
 #' @importFrom purrr discard
 #' @importFrom tidyr pivot_wider
 #' @importFrom rlang .data
+#' @examples
+#' samplesheet <- parse_illumina_samplesheet(file.path(tso500r_example("dragen_run"), "SampleSheet.csv"))
+#' samplesheet$data
 parse_illumina_samplesheet <- function(samplesheet) {
   # illumina sample sheet sections
   HEADER_STRING <- "[Header]"
@@ -760,7 +800,7 @@ parse_illumina_samplesheet <- function(samplesheet) {
 
   # Read text file into string
   samplesheet_file <- readr::read_file(samplesheet)
-  split_samplesheet_string <- stringr::str_split(string = samplesheet_file, pattern = "\r\n") |>
+  split_samplesheet_string <- stringr::str_split(string = samplesheet_file, pattern = "\r?\n") |>
     unlist()
 
   # parse header part of provided sample sheet
@@ -768,18 +808,18 @@ parse_illumina_samplesheet <- function(samplesheet) {
   end_header <- which(grepl(CHEMISTRY_STRING, split_samplesheet_string))
   header <- read_csv(I(split_samplesheet_string[start_header:end_header]), col_names = FALSE) |>
     discard(~ all(is.na(.))) |>
-    pivot_wider(names_from = .data$X1, values_from = .data$X2)
+    pivot_wider(names_from = "X1", values_from = "X2")
 
   # parse settings part of provided sample sheet
   start_settings <- pmatch(SETTINGS_STRING, split_samplesheet_string) + 1
   end_settings <- which(grepl(OVERRIDE_CYCLES_STRING, split_samplesheet_string))
   settings <- read_csv(I(split_samplesheet_string[start_settings:end_settings]), col_names = FALSE) |>
     discard(~ all(is.na(.))) |>
-    pivot_wider(names_from = .data$X1, values_from = .data$X2)
+    pivot_wider(names_from = "X1", values_from = "X2")
 
   # prase data part of provided sample sheet
   start_data <- pmatch(DATA_STRING, split_samplesheet_string) + 1
   data <- read_csv(I(split_samplesheet_string[start_data:length(split_samplesheet_string)]))
 
-  return(list(header = header, settings = settings, data = data))
+  list(header = header, settings = settings, data = data)
 }

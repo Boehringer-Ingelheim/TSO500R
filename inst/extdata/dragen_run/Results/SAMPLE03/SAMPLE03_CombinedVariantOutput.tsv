@@ -1,0 +1,104 @@
+[Analysis Details]		
+Pair ID	SAMPLE03	
+DNA Sample ID	SAMPLE03	
+RNA Sample ID	SAMPLE03_RNA	
+Output Date	2024-01-01	
+Output Time	12:00:00	
+		
+[Sequencing Run Details]		
+DNA Sequencing Run Name	RUN_EXAMPLE	
+DNA Sequencing Run Date	2024-01-01	
+RNA Sequencing Run Name	RUN_EXAMPLE	
+RNA Sequencing Run Date	2024-01-01	
+		
+[TMB]		
+Total TMB	35.6	
+Coding Region Size in Megabases	1.18	
+Number of Passing Eligible Variants	42	
+		
+[MSI]		
+Usable MSI Sites	110	
+Total MSI Sites Unstable	4	
+Percent Unstable MSI Sites	3.3	
+		
+[Gene Amplifications]		
+Gene	Fold Change
+GENEE	2.4
+GENEJ	5.1
+		
+[Splice Variants]		
+Gene	Genomic Location	Affected Exon(s)	Splice Supporting Reads	Reference Reads
+GENEF	chr7:11081096-11088096	4-6	85	120
+		
+[Fusions]		
+Gene Pair	Breakpoint 1	Breakpoint 2	Fusion Supporting Reads	Gene 1 Reference Reads	Gene 2 Reference Reads
+NA
+		
+[Exon Level CNVs]		
+Gene	Exon Number	Fold Change
+NA
+		
+[Small Variants]		
+Gene	Chromosome	Genomic Position	Reference Call	Alternative Call	Allele Frequency	Depth	P-Dot Notation	C-Dot Notation	Consequence(s)	Affected Exon(s)
+GENEA	chr1	41855262	C	CA	0.426	817	NP_FAKE01.1:p.(Thr593AspfsTer16)	NM_FAKE01.1:c.1779_1780insA	frameshift_variant	6/12
+GENEA	chr1	41856776	A	T	0.063	834	NP_FAKE01.1:p.(Asp993=)	NM_FAKE01.1:c.2977A>T	synonymous_variant	10/12
+GENEA	chr1	41883547	T	G	0.46	190	NP_FAKE01.1:p.(Trp408=)	NM_FAKE01.1:c.1222T>G	synonymous_variant	5/12
+GENEA	chr1	41886871	C	A	0.499	891	NP_FAKE01.1:p.(Asn439Ter)	NM_FAKE01.1:c.1315C>A	stop_gained	5/12
+GENEA	chr1	41893702	CG	C	0.229	362	NP_FAKE01.1:p.(Thr782ProfsTer17)	NM_FAKE01.1:c.2347_2347del	frameshift_variant	8/12
+GENEA	chr1	41901207	A	G	0.223	637	NP_FAKE01.1:p.(Lys95Cys)	NM_FAKE01.1:c.285A>G	missense_variant	1/12
+GENEA	chr1	41905081	A	C	0.162	1316	NP_FAKE01.1:p.(Asp95=)	NM_FAKE01.1:c.285A>C	synonymous_variant	1/12
+GENEA	chr1	41920218	G	C	0.112	782	NP_FAKE01.1:p.(Tyr704Val)	NM_FAKE01.1:c.2112G>C	missense_variant	7/12
+GENEA	chr1	41924650	GC	G	0.065	859	NP_FAKE01.1:p.(Ile104AsnfsTer6)	NM_FAKE01.1:c.312_312del	frameshift_variant	2/12
+GENEA	chr1	41927015	A	G	0.057	481	NP_FAKE01.1:p.(Leu1205=)	NM_FAKE01.1:c.3615A>G	synonymous_variant	12/12
+GENEA	chr1	41931436	T	C	0.15	769	NP_FAKE01.1:p.(Phe1174His)	NM_FAKE01.1:c.3520T>C	missense_variant	12/12
+GENEB	chr2	36531102	T	C	0.171	1019	NA	NM_FAKE02.1:c.660-240T>C	intron_variant	NA
+GENEB	chr2	36535569	C	T	0.529	409	NP_FAKE02.1:p.(Tyr307=)	NM_FAKE02.1:c.920C>T	synonymous_variant	16/25
+GENEB	chr2	36542389	G	A	0.988	689	NP_FAKE02.1:p.(Tyr317Asn)	NM_FAKE02.1:c.951G>A	missense_variant	16/25
+GENEB	chr2	36556601	C	G	0.144	1148	NP_FAKE02.1:p.(Pro340His)	NM_FAKE02.1:c.1018C>G	missense_variant	18/25
+GENEB	chr2	36558987	T	A	0.148	289	NP_FAKE02.1:p.(Thr54Gln)	NM_FAKE02.1:c.161T>A	missense_variant	3/25
+GENEB	chr2	36560293	CA	C	0.088	910	NP_FAKE02.1:p.(Glu116TyrfsTer38)	NM_FAKE02.1:c.347_347del	frameshift_variant	6/25
+GENEB	chr2	36561294	A	C	0.095	196	NA	NM_FAKE02.1:c.*540A>C	3_prime_UTR_variant	NA
+GENEB	chr2	36595470	C	A	0.109	1141	NP_FAKE02.1:p.(Phe8Ter)	NM_FAKE02.1:c.23C>A	stop_gained	1/25
+GENEB	chr2	36599932	G	T	0.259	260	NP_FAKE02.1:p.(Tyr58Ala)	NM_FAKE02.1:c.173G>T	missense_variant	3/25
+GENEB	chr2	36604607	T	C	0.05	822	NP_FAKE02.1:p.(Glu36Cys)	NM_FAKE02.1:c.107T>C	missense_variant	2/25
+GENEC	chr3	48795895	TT	T	0.55	1486	NP_FAKE03.1:p.(Asp742IlefsTer14)	NM_FAKE03.1:c.2227_2227del	frameshift_variant	14/22
+GENEC	chr3	48814002	TTGC	T	0.474	612	NP_FAKE03.1:p.(Met882del)	NM_FAKE03.1:c.2646_2648del	inframe_deletion	17/22
+GENEC	chr3	48820519	A	C	0.327	470	NP_FAKE03.1:p.(Pro749Glu)	NM_FAKE03.1:c.2246A>C	missense_variant	14/22
+GENEC	chr3	48823099	A	C	0.332	1118	NP_FAKE03.1:p.(Gly907Leu)	NM_FAKE03.1:c.2721A>C	missense_variant	17/22
+GENEC	chr3	48835809	T	G	0.534	373	NA	NM_FAKE03.1:c.1084-199T>G	intron_variant	NA
+GENEC	chr3	48846066	T	A	0.303	791	NP_FAKE03.1:p.(Asp509Phe)	NM_FAKE03.1:c.1526T>A	missense_variant	10/22
+GENEC	chr3	48848398	C	T	0.2	1174	NP_FAKE03.1:p.(Gly666Phe)	NM_FAKE03.1:c.1997C>T	missense_variant	13/22
+GENEC	chr3	48849760	T	A	0.32	325	NP_FAKE03.1:p.(Gly957Thr)	NM_FAKE03.1:c.2871T>A	missense_variant	18/22
+GENEC	chr3	48872376	T	G	0.171	246	NP_FAKE03.1:p.(Met510Trp)	NM_FAKE03.1:c.1528T>G	missense_variant	10/22
+GENED	chr4	23938444	T	A	0.189	1073	NP_FAKE04.1:p.(Gly522Pro)	NM_FAKE04.1:c.1565T>A	missense_variant	24/27
+GENED	chr4	23939650	C	A	0.135	732	NA	NM_FAKE04.1:c.1601-160C>A	intron_variant	NA
+GENED	chr4	23947829	T	C	0.427	1456	NA	NM_FAKE04.1:c.1052-362T>C	splice_acceptor_variant	NA
+GENED	chr4	23957669	A	C	0.221	1275	NA	NM_FAKE04.1:c.909-302A>C	intron_variant	NA
+GENEE	chr5	40804765	C	G	0.224	1442	NP_FAKE05.1:p.(Phe213=)	NM_FAKE05.1:c.639C>G	synonymous_variant	2/6
+GENEE	chr5	40822029	A	C	0.111	640	NP_FAKE05.1:p.(Pro638Val)	NM_FAKE05.1:c.1914A>C	missense_variant	5/6
+GENEE	chr5	40847216	T	C	0.123	500	NA	NM_FAKE05.1:c.134-153T>C	intron_variant	NA
+GENEE	chr5	40849953	C	A	0.082	1131	NP_FAKE05.1:p.(Tyr537Thr)	NM_FAKE05.1:c.1611C>A	missense_variant	4/6
+GENEF	chr7	11082312	GTTT	G	0.167	1097	NP_FAKE06.1:p.(Glu592del)	NM_FAKE06.1:c.1776_1778del	inframe_deletion	5/8
+GENEF	chr7	11085869	T	A	0.452	769	NP_FAKE06.1:p.(Ala441Thr)	NM_FAKE06.1:c.1322T>A	missense_variant	4/8
+GENEF	chr7	11089034	C	T	0.177	1330	NP_FAKE06.1:p.(Gly913Asn)	NM_FAKE06.1:c.2737C>T	missense_variant	8/8
+GENEF	chr7	11092469	T	TT	0.566	820	NP_FAKE06.1:p.(Cys932HisfsTer21)	NM_FAKE06.1:c.2795_2796insT	frameshift_variant	8/8
+GENEF	chr7	11118931	G	A	0.084	893	NP_FAKE06.1:p.(Cys317Thr)	NM_FAKE06.1:c.950G>A	missense_variant	3/8
+GENEF	chr7	11165258	G	C	0.147	961	NP_FAKE06.1:p.(Ile724=)	NM_FAKE06.1:c.2172G>C	synonymous_variant	6/8
+	chr7	17343058	C	G	0.061	1236	NA	NA	intergenic_variant	NA
+GENEG	chr8	26123804	A	T	0.976	317	NP_FAKE07.1:p.(Pro624Ter)	NM_FAKE07.1:c.1871A>T	stop_gained	5/7
+GENEG	chr8	26151857	CG	C	0.424	1036	NP_FAKE07.1:p.(Glu901AsnfsTer20)	NM_FAKE07.1:c.2703_2703del	frameshift_variant	7/7
+GENEG	chr8	26171519	C	CT	0.454	693	NP_FAKE07.1:p.(Lys672PhefsTer3)	NM_FAKE07.1:c.2016_2017insT	frameshift_variant	5/7
+GENEH	chr10	46366177	G	C	0.221	171	NP_FAKE08.1:p.(Ala566Glu)	NM_FAKE08.1:c.1697G>C	missense_variant	6/6
+GENEH	chr10	46373592	A	C	0.223	359	NP_FAKE08.1:p.(Trp132Val)	NM_FAKE08.1:c.396A>C	missense_variant	2/6
+GENEH	chr10	46401529	T	C	0.098	521	NP_FAKE08.1:p.(Gly344Asp)	NM_FAKE08.1:c.1032T>C	missense_variant	4/6
+GENEH	chr10	46424071	T	G	0.518	1402	NA	NM_FAKE08.1:c.1238-310T>G	intron_variant	NA
+GENEI	chr12	41620147	AACT	A	0.438	237	NP_FAKE09.1:p.(Ile291del)	NM_FAKE09.1:c.872_874del	inframe_deletion	15/20
+GENEI	chr12	41652324	A	T	0.284	606	NP_FAKE09.1:p.(Gly32His)	NM_FAKE09.1:c.96A>T	missense_variant	2/20
+GENEI	chr12	41667840	T	A	0.105	599	NP_FAKE09.1:p.(Trp241Thr)	NM_FAKE09.1:c.723T>A	missense_variant	13/20
+GENEJ	chr13	35883571	C	A	0.473	1141	NP_FAKE10.1:p.(Ala454=)	NM_FAKE10.1:c.1361C>A	synonymous_variant	3/7
+GENEJ	chr13	35902780	G	C	0.103	1388	NP_FAKE10.1:p.(Asn975Ala)	NM_FAKE10.1:c.2923G>C	missense_variant	6/7
+GENEJ	chr13	35924412	T	A	0.169	1136	NP_FAKE10.1:p.(His873Met)	NM_FAKE10.1:c.2619T>A	missense_variant	5/7
+GENEL	chr19	44786676	TA	T	0.501	982	NP_FAKE12.1:p.(Gln876ArgfsTer15)	NM_FAKE12.1:c.2629_2629del	frameshift_variant	25/26
+GENEL	chr19	44791281	A	T	0.34	701	NP_FAKE12.1:p.(Pro720Lys)	NM_FAKE12.1:c.2160A>T	missense_variant	20/26
+GENEL	chr19	44828342	A	G	0.454	750	NP_FAKE12.1:p.(Asn894Ter)	NM_FAKE12.1:c.2682A>G	stop_gained	25/26
+		

@@ -4,7 +4,13 @@
 \alias{read_qmo_data}
 \title{Read in a batch of MetricsOutput.tsv files into a list}
 \usage{
-read_qmo_data(qmo_directory, local_app = FALSE, ctdna = FALSE)
+read_qmo_data(
+  qmo_directory,
+  local_app = FALSE,
+  ctdna = FALSE,
+  recursive = FALSE,
+  pattern = NULL
+)
 }
 \arguments{
 \item{qmo_directory}{a file path to a directory containing one of more
@@ -13,10 +19,21 @@ MetricsOutput.tsv files}
 \item{local_app}{specifies whether quality metrics are coming from local app (default: FALSE)}
 
 \item{ctdna}{specifies whether quality metrics have been generated using ctdna workflow}
+
+\item{recursive}{whether to search subdirectories of \code{qmo_directory} (default: FALSE)}
+
+\item{pattern}{optional regular expression to further restrict the files read.
+It is matched against the file path relative to \code{qmo_directory} (e.g. \code{"run1/"}).
+Use \code{\link[utils:glob2rx]{utils::glob2rx()}} to convert glob patterns.}
 }
 \value{
-A named list of combined.quality.metrics.output objects
+A named list of combined.quality.metrics.output objects. Names are
+derived from the file names, or from the relative file paths if file names are not unique.
 }
 \description{
 Read in a batch of MetricsOutput.tsv files into a list
+}
+\examples{
+qmo_data <- read_qmo_data(file.path(tso500r_example("dragen_run"), "Results"))
+names(qmo_data)
 }

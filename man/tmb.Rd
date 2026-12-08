@@ -15,3 +15,8 @@ A tmb.variant.output object
 \description{
 Read in a TMB_trace.tsv file
 }
+\examples{
+trace_file <- file.path(tso500r_example("dragen_run"), "Results", "SAMPLE01", "SAMPLE01.tmb.trace.tsv")
+tmb_obj <- tmb(trace_file)
+head(get_tmb_data(tmb_obj))
+}

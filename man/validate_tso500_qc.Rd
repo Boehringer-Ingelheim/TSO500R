@@ -2,17 +2,22 @@
 % Please edit documentation in R/qualitymetrics.R
 \name{validate_tso500_qc}
 \alias{validate_tso500_qc}
-\title{Validator function for quality.metrics.output constructor
-Not to be called directly
-NOT IMPLEMENTED}
+\title{Validator function for combined.quality.metrics.output objects
+Not to be called directly}
 \usage{
-validate_tso500_qc()
+validate_tso500_qc(x, section_titles, file_path)
+}
+\arguments{
+\item{x}{a combined.quality.metrics.output object}
+
+\item{section_titles}{titles of the parsed sections in the file, in the order of \code{x}}
+
+\item{file_path}{path of the parsed file, used in error messages}
 }
 \value{
-boolean
+\code{x}, or an error listing the mismatched sections
 }
 \description{
-Validator function for quality.metrics.output constructor
-Not to be called directly
-NOT IMPLEMENTED
+Checks that each section was parsed under the name matching its title in the
+file, which fails if \code{local_app} or \code{ctdna} do not fit the file.
 }

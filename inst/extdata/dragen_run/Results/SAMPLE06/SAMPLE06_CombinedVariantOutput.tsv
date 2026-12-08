@@ -1,0 +1,53 @@
+[Analysis Details]		
+Pair ID	SAMPLE06	
+DNA Sample ID	SAMPLE06	
+RNA Sample ID	SAMPLE06_RNA	
+Output Date	2024-01-01	
+Output Time	12:00:00	
+		
+[Sequencing Run Details]		
+DNA Sequencing Run Name	RUN_EXAMPLE	
+DNA Sequencing Run Date	2024-01-01	
+RNA Sequencing Run Name	RUN_EXAMPLE	
+RNA Sequencing Run Date	2024-01-01	
+		
+[TMB]		
+Total TMB	4.4	
+Coding Region Size in Megabases	1.14	
+Number of Passing Eligible Variants	5	
+		
+[MSI]		
+Usable MSI Sites	104	
+Total MSI Sites Unstable	7	
+Percent Unstable MSI Sites	6.8	
+		
+[Gene Amplifications]		
+Gene	Fold Change
+GENEB	2.1
+		
+[Splice Variants]		
+Gene	Genomic Location	Affected Exon(s)	Splice Supporting Reads	Reference Reads
+NA
+		
+[Fusions]		
+Gene Pair	Breakpoint 1	Breakpoint 2	Fusion Supporting Reads	Gene 1 Reference Reads	Gene 2 Reference Reads
+NA
+		
+[Exon Level CNVs]		
+Gene	Exon Number	Fold Change
+NA
+		
+[Small Variants]		
+Gene	Chromosome	Genomic Position	Reference Call	Alternative Call	Allele Frequency	Depth	P-Dot Notation	C-Dot Notation	Consequence(s)	Affected Exon(s)
+GENEA	chr1	41896823	C	T	0.151	950	NP_FAKE01.1:p.(Thr241Ter)	NM_FAKE01.1:c.723C>T	stop_gained	3/12
+GENEB	chr2	36548502	C	G	0.53	181	NP_FAKE02.1:p.(Glu18=)	NM_FAKE02.1:c.52C>G	synonymous_variant	1/25
+GENED	chr4	23969896	T	C	0.066	758	NP_FAKE04.1:p.(Asp100Val)	NM_FAKE04.1:c.300T>C	missense_variant	5/27
+GENED	chr4	23979207	T	G	0.426	1075	NP_FAKE04.1:p.(His311Lys)	NM_FAKE04.1:c.932T>G	missense_variant	14/27
+GENEE	chr5	40833213	G	A	0.336	897	NP_FAKE05.1:p.(Lys858Ser)	NM_FAKE05.1:c.2574G>A	missense_variant	6/6
+GENEE	chr5	40835029	ACCT	A	0.976	1395	NP_FAKE05.1:p.(Gln318del)	NM_FAKE05.1:c.954_956del	inframe_deletion	3/6
+GENEE	chr5	40884787	C	A	0.494	543	NP_FAKE05.1:p.(Met332Ter)	NM_FAKE05.1:c.995C>A	stop_gained	3/6
+GENEG	chr8	26112510	AT	A	0.53	627	NP_FAKE07.1:p.(Tyr427GlnfsTer38)	NM_FAKE07.1:c.1282_1282del	frameshift_variant	3/7
+GENEI	chr12	41697412	G	A	0.334	255	NA	NM_FAKE09.1:c.610-201G>A	intron_variant	NA
+	chr13	44471152	G	T	0.179	333	NA	NA	intergenic_variant	NA
+GENEK	chr17	14840266	A	G	0.151	654	NP_FAKE11.1:p.(Phe35=)	NM_FAKE11.1:c.104A>G	synonymous_variant	2/14
+		

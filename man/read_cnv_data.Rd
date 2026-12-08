@@ -4,16 +4,32 @@
 \alias{read_cnv_data}
 \title{Read in a batch of *CopyNumberVariants.vcf files into a list of CNV objects}
 \usage{
-read_cnv_data(cnv_directory, local_app = FALSE)
+read_cnv_data(
+  cnv_directory,
+  local_app = FALSE,
+  recursive = TRUE,
+  pattern = NULL
+)
 }
 \arguments{
 \item{cnv_directory}{a file path to a directory containing one of more *CopyNumberVariants.vcf files}
 
-\item{local_app}{specifies whether the data is coming from local app}
+\item{local_app}{deprecated and ignored; CNV files are read the same way for all pipelines}
+
+\item{recursive}{whether to search subdirectories of \code{cnv_directory} (default: TRUE)}
+
+\item{pattern}{optional regular expression to further restrict the files read.
+It is matched against the file path relative to \code{cnv_directory} (e.g. \code{"run1/"}).
+Use \code{\link[utils:glob2rx]{utils::glob2rx()}} to convert glob patterns.}
 }
 \value{
-A named list of combined.cnv.output objects
+A named list of combined.cnv.output objects. Names are derived from
+the file names, or from the relative file paths if file names are not unique.
 }
 \description{
 Read in a batch of *CopyNumberVariants.vcf files into a list of CNV objects
+}
+\examples{
+cnv_data <- read_cnv_data(tso500r_example("dragen_run"))
+names(cnv_data)
 }

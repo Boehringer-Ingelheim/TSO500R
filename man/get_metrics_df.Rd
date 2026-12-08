@@ -17,3 +17,7 @@ data frame with TMB/MSI metrics
 Extracts all TMB/MSI metrics from list of combined.variant.output
 objects, returning a data frame of TMB/MSI per sample
 }
+\examples{
+cvo_data <- read_cvo_data(tso500r_example("dragen_run"))
+get_metrics_df(cvo_data)
+}

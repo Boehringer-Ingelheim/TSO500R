@@ -19,3 +19,7 @@ A data frame with expanded rna qc metrics
 Extract expanded rna qc metrics combined.quality.metrics.output object and
 return in data frame format
 }
+\examples{
+qmo_obj <- qualitymetrics(file.path(tso500r_example("dragen_run"), "Results", "MetricsOutput.tsv"))
+get_rna_expanded_metrics(qmo_obj)
+}

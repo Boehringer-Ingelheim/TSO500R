@@ -17,3 +17,7 @@ data frame with analysis details
 Extracts all analysis details from list of combined.variant.output
 objects, returning a data frame of analysis details per sample
 }
+\examples{
+cvo_data <- read_cvo_data(tso500r_example("dragen_run"))
+get_analysis_details_df(cvo_data)
+}

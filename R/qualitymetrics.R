@@ -9,6 +9,10 @@
 #' @return A quality.metrics.output object
 #'
 #' @export
+#' @examples
+#' qmo_file <- file.path(tso500r_example("dragen_run"), "Results", "MetricsOutput.tsv")
+#' qmo_obj <- qualitymetrics(qmo_file)
+#' names(qmo_obj)
 qualitymetrics <- function(metrics_file_path, local_app = FALSE, ctdna = FALSE) {
   new_combined_quality_metrics_output(metrics_file_path, local_app, ctdna)
 }
@@ -23,54 +27,83 @@ qualitymetrics <- function(metrics_file_path, local_app = FALSE, ctdna = FALSE) 
 #' @return A quality.metrics.output object
 #'
 #' @importFrom readr read_file
-#' @importFrom stringr str_split
+#' @importFrom stringr str_split str_extract
 #' @importFrom purrr map
 new_combined_quality_metrics_output <- function(metrics_file_path, local_app = FALSE, ctdna = FALSE) {
-  qm_file <- read_file(metrics_file_path)
+  qm_file <- gsub("\r\n", "\n", read_file(metrics_file_path), fixed = TRUE)
   split_qmo_string <- str_split(string = qm_file, pattern = "\\[") |> unlist()
+  section_titles <- str_extract(split_qmo_string, "^[^\\]]*")
 
-  notes_section_index <- ifelse(ctdna, 10, 12)
+  # capped so that a wrong `ctdna` flag is reported by the validator instead of failing here
+  notes_section_index <- min(ifelse(ctdna, 10, 12), length(split_qmo_string))
+  record_indices <- c(2, notes_section_index)
+  table_indices <- 3:(notes_section_index - 1)
 
   # handle the parts of the file that are structured as key-value pairs
   # i.e. header and notes sections
-  records <- map(split_qmo_string[c(2, notes_section_index)], parse_qmo_record)
+  records <- map(split_qmo_string[record_indices], parse_qmo_record)
   names(records) <- c("header", "notes")
 
   # handle the parts of the file that are structured as tabular data
   # i.e. run qc metrics, analysis status etc.
-  tables <- map(split_qmo_string[3:(notes_section_index - 1)], parse_qmo_table)
+  tables <- map(split_qmo_string[table_indices], parse_qmo_table)
 
   # the order of tables is different between local app and DRAGEN analysis pipeline
   if (local_app) {
-    names(tables) <- c(
+    table_names <- c(
       "run_qc_metrics", "analysis_status", "dna_qc_metrics", "dna_qc_metrics_snvtmb",
       "dna_qc_metrics_msi", "dna_qc_metrics_cnv", "dna_expanded_metrics", "rna_qc_metrics",
       "rna_expanded_metrics"
     )
   } else {
     if (ctdna) {
-      names(tables) <- c(
+      table_names <- c(
         "run_qc_metrics", "analysis_status", "dna_qc_metrics", "dna_qc_metrics_snvtmb",
         "dna_qc_metrics_msi", "dna_qc_metrics_cnv", "dna_expanded_metrics"
       )
     } else {
-      names(tables) <- c(
+      table_names <- c(
         "run_qc_metrics", "analysis_status", "dna_qc_metrics", "dna_qc_metrics_snvtmb",
         "dna_qc_metrics_msi", "dna_qc_metrics_cnv", "rna_qc_metrics", "dna_expanded_metrics",
         "rna_expanded_metrics"
       )
     }
   }
+  names(tables) <- table_names[seq_along(tables)]
 
-  return(structure(c(records, tables), class = "combined.quality.metrics.output"))
+  qmo_obj <- structure(c(records, tables), class = "combined.quality.metrics.output")
+  validate_tso500_qc(qmo_obj, section_titles[c(record_indices, table_indices)], metrics_file_path)
 }
 
-#' Validator function for quality.metrics.output constructor
+qmo_section_patterns <- c(
+  header = "^Header$",
+  notes = "^Notes$",
+  run_qc_metrics = "^Run (QC )?Metrics$",
+  analysis_status = "^Analysis Status$",
+  dna_qc_metrics = "^DNA Library QC Metrics$",
+  dna_qc_metrics_snvtmb = "^DNA Library QC Metrics for Small Variant",
+  dna_qc_metrics_msi = "^DNA Library QC Metrics for MSI",
+  dna_qc_metrics_cnv = "^DNA Library QC Metrics for CNV",
+  dna_expanded_metrics = "^DNA Expanded Metrics$",
+  rna_qc_metrics = "^RNA Library QC Metrics$",
+  rna_expanded_metrics = "^RNA Expanded Metrics$"
+)
+
+#' Validator function for combined.quality.metrics.output objects
 #' Not to be called directly
-#' NOT IMPLEMENTED
 #'
-#' @return boolean
-validate_tso500_qc <- function() {}
+#' Checks that each section was parsed under the name matching its title in the
+#' file, which fails if `local_app` or `ctdna` do not fit the file.
+#'
+#' @param x a combined.quality.metrics.output object
+#' @param section_titles titles of the parsed sections in the file, in the order of `x`
+#' @param file_path path of the parsed file, used in error messages
+#'
+#' @return `x`, or an error listing the mismatched sections
+validate_tso500_qc <- function(x, section_titles, file_path) {
+  check_section_titles(names(x), section_titles, qmo_section_patterns, file_path)
+  x
+}
 
 #' Read in a batch of MetricsOutput.tsv files into a list
 #'
@@ -78,22 +111,30 @@ validate_tso500_qc <- function() {}
 #' MetricsOutput.tsv files
 #' @param local_app specifies whether quality metrics are coming from local app (default: FALSE)
 #' @param ctdna specifies whether quality metrics have been generated using ctdna workflow
+#' @param recursive whether to search subdirectories of `qmo_directory` (default: FALSE)
+#' @param pattern optional regular expression to further restrict the files read.
+#' It is matched against the file path relative to `qmo_directory` (e.g. `"run1/"`).
+#' Use [utils::glob2rx()] to convert glob patterns.
 #'
-#' @return A named list of combined.quality.metrics.output objects
+#' @return A named list of combined.quality.metrics.output objects. Names are
+#' derived from the file names, or from the relative file paths if file names are not unique.
 #'
 #' @export
 #'
 #' @importFrom purrr map set_names
-#' @importFrom stringr str_remove
-read_qmo_data <- function(qmo_directory, local_app = FALSE, ctdna = FALSE) {
-  qmo_files <- list.files(
-    path = qmo_directory,
-    pattern = "*MetricsOutput\\.tsv$",
-    full.names = TRUE
+#' @examples
+#' qmo_data <- read_qmo_data(file.path(tso500r_example("dragen_run"), "Results"))
+#' names(qmo_data)
+read_qmo_data <- function(qmo_directory, local_app = FALSE, ctdna = FALSE, recursive = FALSE, pattern = NULL) {
+  qmo_files <- list_tso500_files(
+    directory = qmo_directory,
+    default_pattern = "*MetricsOutput\\.tsv$",
+    recursive = recursive,
+    pattern = pattern
   )
 
   qmo_data <- map(qmo_files, qualitymetrics, local_app, ctdna) |>
-    set_names(str_remove(basename(qmo_files), "\\.tsv$"))
+    set_names(name_tso500_files(qmo_files, qmo_directory, "\\.tsv$"))
 
   qmo_data
 }
@@ -107,6 +148,9 @@ read_qmo_data <- function(qmo_directory, local_app = FALSE, ctdna = FALSE) {
 #' @return A data frame with run qc metrics
 #'
 #' @export
+#' @examples
+#' qmo_obj <- qualitymetrics(file.path(tso500r_example("dragen_run"), "Results", "MetricsOutput.tsv"))
+#' get_run_qc_metrics(qmo_obj)
 get_run_qc_metrics <- function(qmo_obj, ...) {
   UseMethod("get_run_qc_metrics", qmo_obj)
 }
@@ -120,6 +164,9 @@ get_run_qc_metrics <- function(qmo_obj, ...) {
 #' @return A data frame with the analysis status
 #'
 #' @export
+#' @examples
+#' qmo_obj <- qualitymetrics(file.path(tso500r_example("dragen_run"), "Results", "MetricsOutput.tsv"))
+#' get_analysis_status(qmo_obj)
 get_analysis_status <- function(qmo_obj, ...) {
   UseMethod("get_analysis_status", qmo_obj)
 }
@@ -133,6 +180,9 @@ get_analysis_status <- function(qmo_obj, ...) {
 #' @return A data frame with the dna qc metrics
 #'
 #' @export
+#' @examples
+#' qmo_obj <- qualitymetrics(file.path(tso500r_example("dragen_run"), "Results", "MetricsOutput.tsv"))
+#' get_dna_qc_metrics(qmo_obj)
 get_dna_qc_metrics <- function(qmo_obj, ...) {
   UseMethod("get_dna_qc_metrics", qmo_obj)
 }
@@ -146,6 +196,9 @@ get_dna_qc_metrics <- function(qmo_obj, ...) {
 #' @return A data frame with dna qc metrics (small variants/TMB)
 #'
 #' @export
+#' @examples
+#' qmo_obj <- qualitymetrics(file.path(tso500r_example("dragen_run"), "Results", "MetricsOutput.tsv"))
+#' get_dna_qc_metrics_snvtmb(qmo_obj)
 get_dna_qc_metrics_snvtmb <- function(qmo_obj, ...) {
   UseMethod("get_dna_qc_metrics_snvtmb", qmo_obj)
 }
@@ -159,6 +212,9 @@ get_dna_qc_metrics_snvtmb <- function(qmo_obj, ...) {
 #' @return A data frame with dna qc metrics (MSI)
 #'
 #' @export
+#' @examples
+#' qmo_obj <- qualitymetrics(file.path(tso500r_example("dragen_run"), "Results", "MetricsOutput.tsv"))
+#' get_dna_qc_metrics_msi(qmo_obj)
 get_dna_qc_metrics_msi <- function(qmo_obj, ...) {
   UseMethod("get_dna_qc_metrics_msi", qmo_obj)
 }
@@ -172,6 +228,9 @@ get_dna_qc_metrics_msi <- function(qmo_obj, ...) {
 #' @return A data frame with dna qc metrics (CNV)
 #'
 #' @export
+#' @examples
+#' qmo_obj <- qualitymetrics(file.path(tso500r_example("dragen_run"), "Results", "MetricsOutput.tsv"))
+#' get_dna_qc_metrics_cnv(qmo_obj)
 get_dna_qc_metrics_cnv <- function(qmo_obj, ...) {
   UseMethod("get_dna_qc_metrics_cnv", qmo_obj)
 }
@@ -185,6 +244,9 @@ get_dna_qc_metrics_cnv <- function(qmo_obj, ...) {
 #' @return A data frame with extended dna qc metrics
 #'
 #' @export
+#' @examples
+#' qmo_obj <- qualitymetrics(file.path(tso500r_example("dragen_run"), "Results", "MetricsOutput.tsv"))
+#' get_dna_expanded_metrics(qmo_obj)
 get_dna_expanded_metrics <- function(qmo_obj, ...) {
   UseMethod("get_dna_expanded_metrics", qmo_obj)
 }
@@ -198,6 +260,9 @@ get_dna_expanded_metrics <- function(qmo_obj, ...) {
 #' @return A data frame with rna qc metrics
 #'
 #' @export
+#' @examples
+#' qmo_obj <- qualitymetrics(file.path(tso500r_example("dragen_run"), "Results", "MetricsOutput.tsv"))
+#' get_rna_qc_metrics(qmo_obj)
 get_rna_qc_metrics <- function(qmo_obj, ...) {
   UseMethod("get_rna_qc_metrics", qmo_obj)
 }
@@ -211,6 +276,9 @@ get_rna_qc_metrics <- function(qmo_obj, ...) {
 #' @return A data frame with expanded rna qc metrics
 #'
 #' @export
+#' @examples
+#' qmo_obj <- qualitymetrics(file.path(tso500r_example("dragen_run"), "Results", "MetricsOutput.tsv"))
+#' get_rna_expanded_metrics(qmo_obj)
 get_rna_expanded_metrics <- function(qmo_obj, ...) {
   UseMethod("get_rna_expanded_metrics", qmo_obj)
 }
@@ -227,15 +295,10 @@ get_rna_expanded_metrics <- function(qmo_obj, ...) {
 #'
 #' @importFrom dplyr select
 get_run_qc_metrics.combined.quality.metrics.output <- function(qmo_obj, ...) {
-  suppressWarnings(
-    if (all(is.na(qmo_obj$run_qc_metrics))) {
-      run_qc_metrics_df <- data.frame()
-    } else {
-      run_qc_metrics_df <- qmo_obj$run_qc_metrics |>
-        select(.data$metric_uom, .data$lsl_guideline, .data$usl_guideline, .data$value)
-    }
-  )
-  return(run_qc_metrics_df)
+  if (is_empty_qmo_section(qmo_obj$run_qc_metrics)) {
+    return(data.frame())
+  }
+  select(qmo_obj$run_qc_metrics, "metric_uom", "lsl_guideline", "usl_guideline", "value")
 }
 
 #' Get analysis status from combined.quality.metrics.output object
@@ -249,20 +312,16 @@ get_run_qc_metrics.combined.quality.metrics.output <- function(qmo_obj, ...) {
 #'
 #' @importFrom dplyr rename mutate across
 #' @importFrom tidyr pivot_longer pivot_wider
-#' @importFrom rlang .data
+#' @importFrom tidyselect where
 get_analysis_status.combined.quality.metrics.output <- function(qmo_obj, ...) {
-  suppressWarnings(
-    if (all(is.na(qmo_obj$analysis_status))) {
-      analysis_status_df <- data.frame()
-    } else {
-      analysis_status_df <- qmo_obj$analysis_status |>
-        rename(metric = .data$x) |>
-        mutate(across(is.logical, ~ as.character(.x))) |> # otherwise pivot_longer will fail due to logical + character
-        pivot_longer(!.data$metric, names_to = "sample_id") |>
-        pivot_wider(names_from = .data$metric, values_from = .data$value)
-    }
-  )
-  return(analysis_status_df)
+  if (is_empty_qmo_section(qmo_obj$analysis_status)) {
+    return(data.frame())
+  }
+  qmo_obj$analysis_status |>
+    rename(metric = "x") |>
+    mutate(across(where(is.logical), ~ as.character(.x))) |> # otherwise pivot_longer will fail due to logical + character
+    pivot_longer(!"metric", names_to = "sample_id") |>
+    pivot_wider(names_from = "metric", values_from = "value")
 }
 
 #' Get dna qc metrics from combined.quality.metrics.output object
@@ -273,20 +332,8 @@ get_analysis_status.combined.quality.metrics.output <- function(qmo_obj, ...) {
 #' @method get_dna_qc_metrics combined.quality.metrics.output
 #'
 #' @export
-#'
-#' @importFrom tidyr pivot_longer pivot_wider
-#' @importFrom rlang .data
 get_dna_qc_metrics.combined.quality.metrics.output <- function(qmo_obj, ...) {
-  suppressWarnings(
-    if (all(is.na(qmo_obj$dna_qc_metrics))) {
-      dna_qc_metrics_df <- data.frame()
-    } else {
-      dna_qc_metrics_df <- qmo_obj$dna_qc_metrics |>
-        pivot_longer(!.data$metric_uom, names_to = "sample_id") |>
-        pivot_wider(names_from = .data$metric_uom)
-    }
-  )
-  return(dna_qc_metrics_df)
+  qmo_metrics_per_sample(qmo_obj$dna_qc_metrics)
 }
 
 #' Get dna qc metrics for small variants and tmb from combined.quality.metrics.output object
@@ -297,20 +344,8 @@ get_dna_qc_metrics.combined.quality.metrics.output <- function(qmo_obj, ...) {
 #' @method get_dna_qc_metrics_snvtmb combined.quality.metrics.output
 #'
 #' @export
-#'
-#' @importFrom tidyr pivot_longer pivot_wider
-#' @importFrom rlang .data
 get_dna_qc_metrics_snvtmb.combined.quality.metrics.output <- function(qmo_obj, ...) {
-  suppressWarnings(
-    if (all(is.na(qmo_obj$dna_qc_metrics_snvtmb))) {
-      dna_qc_metrics_snvtmb_df <- data.frame()
-    } else {
-      dna_qc_metrics_snvtmb_df <- qmo_obj$dna_qc_metrics_snvtmb |>
-        pivot_longer(!.data$metric_uom, names_to = "sample_id") |>
-        pivot_wider(names_from = .data$metric_uom)
-    }
-  )
-  return(dna_qc_metrics_snvtmb_df)
+  qmo_metrics_per_sample(qmo_obj$dna_qc_metrics_snvtmb)
 }
 
 #' Get dna qc metrics for msi from combined.quality.metrics.output object
@@ -321,20 +356,8 @@ get_dna_qc_metrics_snvtmb.combined.quality.metrics.output <- function(qmo_obj, .
 #' @method get_dna_qc_metrics_msi combined.quality.metrics.output
 #'
 #' @export
-#'
-#' @importFrom tidyr pivot_longer pivot_wider
-#' @importFrom rlang .data
 get_dna_qc_metrics_msi.combined.quality.metrics.output <- function(qmo_obj, ...) {
-  suppressWarnings(
-    if (all(is.na(qmo_obj$dna_qc_metrics_msi))) {
-      dna_qc_metrics_msi_df <- data.frame()
-    } else {
-      dna_qc_metrics_msi_df <- qmo_obj$dna_qc_metrics_msi |>
-        pivot_longer(!.data$metric_uom, names_to = "sample_id") |>
-        pivot_wider(names_from = .data$metric_uom)
-    }
-  )
-  return(dna_qc_metrics_msi_df)
+  qmo_metrics_per_sample(qmo_obj$dna_qc_metrics_msi)
 }
 
 #' Get dna qc metrics for cnv from combined.quality.metrics.output object
@@ -345,20 +368,8 @@ get_dna_qc_metrics_msi.combined.quality.metrics.output <- function(qmo_obj, ...)
 #' @method get_dna_qc_metrics_cnv combined.quality.metrics.output
 #'
 #' @export
-#'
-#' @importFrom tidyr pivot_longer pivot_wider
-#' @importFrom rlang .data
 get_dna_qc_metrics_cnv.combined.quality.metrics.output <- function(qmo_obj, ...) {
-  suppressWarnings(
-    if (all(is.na(qmo_obj$dna_qc_metrics_cnv))) {
-      dna_qc_metrics_cnv_df <- data.frame()
-    } else {
-      dna_qc_metrics_cnv_df <- qmo_obj$dna_qc_metrics_cnv |>
-        pivot_longer(!.data$metric_uom, names_to = "sample_id") |>
-        pivot_wider(names_from = .data$metric_uom)
-    }
-  )
-  return(dna_qc_metrics_cnv_df)
+  qmo_metrics_per_sample(qmo_obj$dna_qc_metrics_cnv)
 }
 
 #' Get expanded dna qc metrics from combined.quality.metrics.output object
@@ -369,20 +380,8 @@ get_dna_qc_metrics_cnv.combined.quality.metrics.output <- function(qmo_obj, ...)
 #' @method get_dna_expanded_metrics combined.quality.metrics.output
 #'
 #' @export
-#'
-#' @importFrom tidyr pivot_longer pivot_wider
-#' @importFrom rlang .data
 get_dna_expanded_metrics.combined.quality.metrics.output <- function(qmo_obj, ...) {
-  suppressWarnings(
-    if (all(is.na(qmo_obj$dna_expanded_metrics))) {
-      dna_expanded_metrics_df <- data.frame()
-    } else {
-      dna_expanded_metrics_df <- qmo_obj$dna_expanded_metrics |>
-        pivot_longer(!.data$metric_uom, names_to = "sample_id") |>
-        pivot_wider(names_from = .data$metric_uom)
-    }
-  )
-  return(dna_expanded_metrics_df)
+  qmo_metrics_per_sample(qmo_obj$dna_expanded_metrics)
 }
 
 #' Get rna qc metrics from combined.quality.metrics.output object
@@ -393,20 +392,8 @@ get_dna_expanded_metrics.combined.quality.metrics.output <- function(qmo_obj, ..
 #' @method get_rna_qc_metrics combined.quality.metrics.output
 #'
 #' @export
-#'
-#' @importFrom tidyr pivot_longer pivot_wider
-#' @importFrom rlang .data
 get_rna_qc_metrics.combined.quality.metrics.output <- function(qmo_obj, ...) {
-  suppressWarnings(
-    if (all(is.na(qmo_obj$rna_qc_metrics))) {
-      rna_qc_metrics_df <- data.frame()
-    } else {
-      rna_qc_metrics_df <- qmo_obj$rna_qc_metrics |>
-        pivot_longer(!.data$metric_uom, names_to = "sample_id") |>
-        pivot_wider(names_from = .data$metric_uom)
-    }
-  )
-  return(rna_qc_metrics_df)
+  qmo_metrics_per_sample(qmo_obj$rna_qc_metrics)
 }
 
 #' Get expanded rna qc metrics from combined.quality.metrics.output object
@@ -417,20 +404,37 @@ get_rna_qc_metrics.combined.quality.metrics.output <- function(qmo_obj, ...) {
 #' @method get_rna_expanded_metrics combined.quality.metrics.output
 #'
 #' @export
+get_rna_expanded_metrics.combined.quality.metrics.output <- function(qmo_obj, ...) {
+  qmo_metrics_per_sample(qmo_obj$rna_expanded_metrics)
+}
+
+#' Whether a parsed MetricsOutput.tsv section has no data
+#'
+#' @param section a section of a combined.quality.metrics.output object
+#'
+#' @return `TRUE` for missing (ctDNA or local app layouts), `NA` or empty sections
+#'
+#' @noRd
+is_empty_qmo_section <- function(section) {
+  !is.data.frame(section) || all(is.na(section))
+}
+
+#' Reshape a MetricsOutput.tsv metrics section to one row per sample and metric columns
+#'
+#' @param section a metrics section of a combined.quality.metrics.output object
+#'
+#' @return data frame with the rows `lsl_guideline`, `usl_guideline` and one per sample;
+#' an empty data frame for empty sections
 #'
 #' @importFrom tidyr pivot_longer pivot_wider
-#' @importFrom rlang .data
-get_rna_expanded_metrics.combined.quality.metrics.output <- function(qmo_obj, ...) {
-  suppressWarnings(
-    if (all(is.na(qmo_obj$rna_expanded_metrics))) {
-      rna_expanded_metrics_df <- data.frame()
-    } else {
-      rna_expanded_metrics_df <- qmo_obj$rna_expanded_metrics |>
-        pivot_longer(!.data$metric_uom, names_to = "sample_id") |>
-        pivot_wider(names_from = .data$metric_uom)
-    }
-  )
-  return(rna_expanded_metrics_df)
+#' @noRd
+qmo_metrics_per_sample <- function(section) {
+  if (is_empty_qmo_section(section)) {
+    return(data.frame())
+  }
+  section |>
+    pivot_longer(!"metric_uom", names_to = "sample_id") |>
+    pivot_wider(names_from = "metric_uom")
 }
 
 #' Helper function to parse key-value lines in MetricsOutput.tsv
@@ -453,7 +457,7 @@ parse_qmo_record <- function(record_string) {
   record <- map(intermediate, ~ .x[2])
   record_names <- map_chr(intermediate, ~ .x[1])
   names(record) <- make_clean_names(record_names)
-  return(record)
+  record
 }
 
 #' Helper function to parse tabular data in MetricsOutput.tsv
@@ -478,7 +482,7 @@ parse_qmo_table <- function(table_string) {
   }
 
   table_data <- intermediate |> handle_empty_qmo_table_values()
-  return(table_data)
+  table_data
 }
 
 #' Helper function to handle empty rows in MetricsOutput.tsv tabular data
@@ -488,17 +492,22 @@ parse_qmo_table <- function(table_string) {
 #' @return data.frame
 #'
 #' @importFrom stringr str_detect
-#' @importFrom utils read.table
-#' @importFrom janitor clean_names
 handle_empty_qmo_table_values <- function(intermediate_tbl) {
   if (str_detect(string = intermediate_tbl, pattern = "\\nNA$")) {
-    return(NA)
+    NA
   } else {
-    to_clean <- read.table(text = intermediate_tbl, sep = "\t", header = TRUE, fill = TRUE)
-    clean_name_df <- clean_names(to_clean)
-    return(clean_name_df)
+    # sample columns keep their IDs, so that they match the sample IDs of other files
+    df <- read_tso500_table(intermediate_tbl, clean = FALSE)
+    fixed <- match(names(df), qmo_fixed_columns)
+    names(df)[!is.na(fixed)] <- names(qmo_fixed_columns)[fixed[!is.na(fixed)]]
+    df
   }
 }
+
+qmo_fixed_columns <- c(
+  x = "", metric_uom = "Metric (UOM)", lsl_guideline = "LSL Guideline",
+  usl_guideline = "USL Guideline", value = "Value"
+)
 
 #' Helper function to remove header and footer from MetricsOutput.tsv
 #'
@@ -526,6 +535,9 @@ trim_qmo_header_and_footer <- function(string) {
 #' @importFrom rlang sym
 #'
 #' @export
+#' @examples
+#' qmo_obj <- qualitymetrics(file.path(tso500r_example("dragen_run"), "Results", "MetricsOutput.tsv"))
+#' make_qc_table(get_dna_qc_metrics(qmo_obj))
 make_qc_table <- function(qc_df, id_col = "sample_id", group_name = "samples") {
   # field names for contamination qc
   p_value_field <- "CONTAMINATION_P_VALUE (NA)"
@@ -589,23 +601,19 @@ make_qc_table <- function(qc_df, id_col = "sample_id", group_name = "samples") {
         columns = metric,
         rows = .data$group == group_name,
         fn = \(x) {
-          p_value_available <- p_value_field %in% metrics
-          if (p_value_available) {
-            case_when(
-              metric == p_value_field ~ "white",
-              (p_value_available && metric == contamination_field && (x > usl[[metric]] &&
-                run_metrics_df[[p_value_field]] <= usl[[p_value_field]])) ~ "#F5CDB9",
-              (metric != contamination_field && x < lsl[[metric]]) ~ "#D2F2F7",
-              (metric != contamination_field && x > usl[[metric]]) ~ "#F5CDB9",
-              .default = "white"
-            )
-          } else {
-            case_when(
-              x < lsl[[metric]] ~ "#D2F2F7",
-              x > usl[[metric]] ~ "#F5CDB9",
-              .default = "white"
-            )
+          if (metric == p_value_field) {
+            return(rep("white", length(x)))
           }
+          # a high contamination score only counts if its p-value is significant
+          above <- x > usl[[metric]]
+          if (metric == contamination_field && p_value_field %in% metrics) {
+            above <- above & run_metrics_df[[p_value_field]] <= usl[[p_value_field]]
+          }
+          case_when(
+            x < lsl[[metric]] ~ "#D2F2F7",
+            above ~ "#F5CDB9",
+            .default = "white"
+          )
         }
       )
   }

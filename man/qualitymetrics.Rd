@@ -19,3 +19,8 @@ A quality.metrics.output object
 \description{
 Read in a MetricsOutput.tsv file
 }
+\examples{
+qmo_file <- file.path(tso500r_example("dragen_run"), "Results", "MetricsOutput.tsv")
+qmo_obj <- qualitymetrics(qmo_file)
+names(qmo_obj)
+}

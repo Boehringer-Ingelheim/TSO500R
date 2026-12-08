@@ -9,4 +9,9 @@
 ^\.lintr$
 ^codecov\.yml$
 ^CODE_OF_CONDUCT\.md$
+^data-raw$
+^tools$
+^compare_out$
+^plot_out$
+^SampleSheet\.csv$
 ^CONTRIBUTING\.md$

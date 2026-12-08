@@ -4,15 +4,26 @@
 \alias{read_tmb_trace_data}
 \title{Read in a batch of TMB_trace.tsv files into a list}
 \usage{
-read_tmb_trace_data(tmb_directory)
+read_tmb_trace_data(tmb_directory, recursive = TRUE, pattern = NULL)
 }
 \arguments{
 \item{tmb_directory}{a file path to a directory containing one of more
 TMB_trace.tsv files}
+
+\item{recursive}{whether to search subdirectories of \code{tmb_directory} (default: TRUE)}
+
+\item{pattern}{optional regular expression to further restrict the files read.
+It is matched against the file path relative to \code{tmb_directory} (e.g. \code{"run1/"}).
+Use \code{\link[utils:glob2rx]{utils::glob2rx()}} to convert glob patterns.}
 }
 \value{
-A named list of data frame objects
+A data frame with the TMB trace data of all files; header-only files
+contribute no rows
 }
 \description{
 Read in a batch of TMB_trace.tsv files into a list
+}
+\examples{
+tmb_trace <- read_tmb_trace_data(tso500r_example("dragen_run"))
+table(tmb_trace$sample_id, tmb_trace$IncludedInTMBNumerator)
 }

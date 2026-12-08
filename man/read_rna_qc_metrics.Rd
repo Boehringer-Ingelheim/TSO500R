@@ -18,3 +18,7 @@ each combined.quality.metrics.output object, per timepoint
 Read in a list of combined.quality.metrics.output objects
 and return a data frame of rna qc metrics per timepoint
 }
+\examples{
+qmo_data <- read_qmo_data(file.path(tso500r_example("dragen_run"), "Results"))
+read_rna_qc_metrics(qmo_data)
+}

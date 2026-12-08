@@ -17,3 +17,7 @@ data frame with variant type statistics
 Extracts the counts of the different variant types from list of combined.variant.output
 objects, returning a data frame of counts per sample
 }
+\examples{
+cvo_data <- read_cvo_data(tso500r_example("dragen_run"))
+get_count_df(cvo_data)
+}

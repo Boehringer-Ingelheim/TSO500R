@@ -5,12 +5,10 @@
 \title{Constructor function for combined.cnv.output objects
 Not to be called directly}
 \usage{
-new_cnv_output(cnv_file_path, local_app = FALSE)
+new_cnv_output(cnv_file_path)
 }
 \arguments{
 \item{cnv_file_path}{a file path to a *CopyNumberVariants.vcf file}
-
-\item{local_app}{specifies whether the data is coming from local app}
 }
 \value{
 A combined.cnv.output object

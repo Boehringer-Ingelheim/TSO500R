@@ -17,3 +17,7 @@ data frame filtered by COSMIC ID
 Helper function to filter small variant data and keep
 only variants with annotated COSMIC ID(s)
 }
+\examples{
+variants <- data.frame(gene = c("GENEA", "GENEB"), CosmicIDs = c("COSM_FAKE01", NA))
+filter_for_cosmic_id(variants)
+}

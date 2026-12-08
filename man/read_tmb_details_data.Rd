@@ -4,15 +4,27 @@
 \alias{read_tmb_details_data}
 \title{Read in a batch of *tmb.json files into a list}
 \usage{
-read_tmb_details_data(tmb_directory)
+read_tmb_details_data(tmb_directory, recursive = FALSE, pattern = NULL)
 }
 \arguments{
 \item{tmb_directory}{a file path to a directory containing one of more
 *tmb.json files}
+
+\item{recursive}{whether to search subdirectories of \code{tmb_directory} (default: FALSE)}
+
+\item{pattern}{optional regular expression to further restrict the files read.
+It is matched against the file path relative to \code{tmb_directory} (e.g. \code{"run1/"}).
+Use \code{\link[utils:glob2rx]{utils::glob2rx()}} to convert glob patterns.}
 }
 \value{
 A named list of data frame objects
 }
 \description{
 Read in a batch of *tmb.json files into a list
+}
+\examples{
+\dontrun{
+# the example run contains no *tmb.json files
+read_tmb_details_data("path/to/dragen/output", recursive = TRUE)
+}
 }

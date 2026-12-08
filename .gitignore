@@ -9,7 +9,11 @@ vignettes/*.pdf
 
 # pkgdown site
 docs/
-pkgdown/
+
+# local outputs of tools/ and data files of real runs
+compare_out/
+plot_out/
+/SampleSheet.csv
 
 # IDE files
 .vscode/

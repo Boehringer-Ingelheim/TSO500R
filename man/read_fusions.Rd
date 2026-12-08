@@ -18,3 +18,7 @@ each combined.variant.output object, per sample
 Read in a list of combined.variant.output objects
 and return a data frame of fusions per sample
 }
+\examples{
+cvo_data <- read_cvo_data(tso500r_example("dragen_run"))
+read_fusions(cvo_data)
+}

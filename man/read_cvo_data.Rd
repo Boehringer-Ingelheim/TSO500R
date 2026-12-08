@@ -4,7 +4,13 @@
 \alias{read_cvo_data}
 \title{Read in a batch of CombinedVariantOutput.tsv files into a list}
 \usage{
-read_cvo_data(cvo_directory, local_app = FALSE, ctdna = FALSE)
+read_cvo_data(
+  cvo_directory,
+  local_app = FALSE,
+  ctdna = FALSE,
+  recursive = TRUE,
+  pattern = NULL
+)
 }
 \arguments{
 \item{cvo_directory}{a file path to a directory containing one of more CombinedVariantOutput.tsv files}
@@ -12,10 +18,21 @@ read_cvo_data(cvo_directory, local_app = FALSE, ctdna = FALSE)
 \item{local_app}{specifies whether data has been generated using the local app}
 
 \item{ctdna}{specifies whether data has been generated using ctdna workflow}
+
+\item{recursive}{whether to search subdirectories of \code{cvo_directory} (default: TRUE)}
+
+\item{pattern}{optional regular expression to further restrict the files read.
+It is matched against the file path relative to \code{cvo_directory} (e.g. \code{"run1/"}).
+Use \code{\link[utils:glob2rx]{utils::glob2rx()}} to convert glob patterns.}
 }
 \value{
-A named list of combined.variant.output objects
+A list of combined.variant.output objects named by Pair ID, or by
+DNA Sample ID for ctDNA data or if the Pair ID is missing
 }
 \description{
 Read in a batch of CombinedVariantOutput.tsv files into a list
+}
+\examples{
+cvo_data <- read_cvo_data(tso500r_example("dragen_run"))
+names(cvo_data)
 }

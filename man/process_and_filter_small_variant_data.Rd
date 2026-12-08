@@ -43,3 +43,8 @@ The following variant consequences are currently included:
 \item stop_lost
 }
 }
+\examples{
+small_variants <- read_small_variants(read_cvo_data(tso500r_example("dragen_run")))
+processed <- process_and_filter_small_variant_data(small_variants)
+table(processed$consequence_s)
+}

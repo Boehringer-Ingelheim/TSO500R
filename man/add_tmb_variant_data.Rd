@@ -17,3 +17,9 @@ joined data frame
 \description{
 Adds information from TMB trace table to small variant data
 }
+\examples{
+run_dir <- tso500r_example("dragen_run")
+small_variants <- read_small_variants(read_cvo_data(run_dir))
+with_tmb <- add_tmb_variant_data(small_variants, read_tmb_trace_data(run_dir))
+table(with_tmb$IncludedInTMBNumerator)
+}

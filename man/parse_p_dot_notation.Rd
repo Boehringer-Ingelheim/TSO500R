@@ -17,3 +17,7 @@ parsed protein notation
 Parses P-Dot notation column, splitting it into distinct NP ID and
 amino acid variant columns
 }
+\examples{
+small_variants <- read_small_variants(read_cvo_data(tso500r_example("dragen_run")))
+head(parse_p_dot_notation(small_variants)[c("p_dot_notation", "np_id", "protein")])
+}

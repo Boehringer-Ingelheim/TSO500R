@@ -23,3 +23,8 @@ Filters variant data for variant consequences. Removes
 any variant with a consequence matching the list of submitted consequences
 or an empty consequence field
 }
+\examples{
+small_variants <- read_small_variants(read_cvo_data(tso500r_example("dragen_run")))
+coding <- filter_consequences(small_variants, c("intron_variant", "upstream_gene_variant"))
+table(coding$consequence_s)
+}

@@ -8,7 +8,9 @@ prepare_dataframe_for_oncoprint(
   variant_data_frame,
   id_column = "sample_id",
   gene_column = "gene",
-  variant_type_column = "consequence_s"
+  variant_type_column = "consequence_s",
+  classify = TRUE,
+  classes = c("Missense", "InDel", "Amplification", "Deletion")
 )
 }
 \arguments{
@@ -19,10 +21,28 @@ prepare_dataframe_for_oncoprint(
 \item{gene_column}{Column holding genes}
 
 \item{variant_type_column}{Column holding variant types}
+
+\item{classify}{whether to convert consequences to variant classes (default: TRUE).
+If FALSE, all values of \code{variant_type_column} are kept as they are, separated by \verb{;}.}
+
+\item{classes}{variant classes to keep (default: \code{Missense}, \code{InDel},
+\code{Amplification}, \code{Deletion}). If NULL, all classes of
+\code{\link[=classify_variant_consequences]{classify_variant_consequences()}} are kept without combining indels.}
 }
 \value{
-data frame as needed for onocprint plot
+gene x sample matrix as needed for \code{\link[=plot_onco_print]{plot_onco_print()}}
 }
 \description{
-Transforms data frame holding variant information to a matrix that can be used as OncoPrint input
+Variants without a gene (e.g. intergenic variants) are skipped.
+By default, consequences are converted to variant classes with
+\code{\link[=classify_variant_consequences]{classify_variant_consequences()}}, frameshift and in-frame indels are combined
+into \code{InDel}, and only the classes in \code{classes} are kept. Copy number values
+(e.g. from \code{\link[=add_amplification_data]{add_amplification_data()}}) become \code{Amplification} and \code{Deletion}.
+All classes of a gene in one sample are kept, separated by \verb{;}.
+}
+\examples{
+cvo_data <- read_cvo_data(tso500r_example("dragen_run"))
+variants <- add_amplification_data(read_small_variants(cvo_data), read_gene_amplifications(cvo_data))
+oncoprint_matrix <- prepare_dataframe_for_oncoprint(variants, variant_type_column = "variant_type")
+oncoprint_matrix[1:4, ]
 }

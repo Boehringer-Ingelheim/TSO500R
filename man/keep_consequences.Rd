@@ -21,3 +21,8 @@ data frame with consequences kept as specified
 Filters for variant data for variant consequences. Keeps
 any variant with a consequence matching the list of submitted consequences
 }
+\examples{
+small_variants <- read_small_variants(read_cvo_data(tso500r_example("dragen_run")))
+missense <- keep_consequences(small_variants, "missense_variant")
+nrow(missense)
+}
