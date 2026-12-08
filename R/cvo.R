@@ -38,7 +38,7 @@ new_combined_variant_output <- function(cvo_file_path, local_app = FALSE, ctdna 
   GENE_AMP_STRING <- c("Gene Amplifications", "Copy Number Variants")
   PERCENT_MSI_STRING <- "Percent Unstable MSI Sites|SUM_JSD"
 
-  cvo_file <- read_file(cvo_file_path)
+  cvo_file <- gsub("\r\n", "\n", read_file(cvo_file_path), fixed = TRUE)
   split_cvo_string <- str_split(string = cvo_file, pattern = "\\[") |> unlist()
   section_titles <- str_extract(split_cvo_string, "^[^\\]]*")
 

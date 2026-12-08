@@ -153,3 +153,11 @@ test_that("summary helpers combine data across samples", {
     expect_identical(counts$number_of_fusions, c(0L, 0L))
     expect_identical(counts$number_of_splice_variants, c(0L, 0L))
 })
+
+test_that("cvo parses files with Windows line endings", {
+    root <- local_tempdir()
+    lf_file <- write_cvo(file.path(root, "lf.tsv"), "S1")
+    crlf_file <- write_lines_raw(readLines(lf_file), file.path(root, "crlf.tsv"), eol = "\r\n")
+
+    expect_equal(unclass(cvo(crlf_file)), unclass(cvo(lf_file)))
+})

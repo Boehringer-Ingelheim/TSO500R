@@ -172,3 +172,11 @@ test_that("plot_qc_overview selects metrics and combines runs", {
     expect_error(plot_qc_overview(qmo_data, analyte = "RNA"), "no numeric RNA QC metrics")
     expect_error(plot_qc_overview(qmo_data, metrics = "NOT_A_METRIC"), "None of the selected")
 })
+
+test_that("qualitymetrics parses files with Windows line endings", {
+    root <- local_tempdir()
+    lf_file <- write_qmo(file.path(root, "lf.tsv"))
+    crlf_file <- write_lines_raw(readLines(lf_file), file.path(root, "crlf.tsv"), eol = "\r\n")
+
+    expect_equal(unclass(qualitymetrics(crlf_file)), unclass(qualitymetrics(lf_file)))
+})

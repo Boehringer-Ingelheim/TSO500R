@@ -30,7 +30,7 @@ qualitymetrics <- function(metrics_file_path, local_app = FALSE, ctdna = FALSE) 
 #' @importFrom stringr str_split str_extract
 #' @importFrom purrr map
 new_combined_quality_metrics_output <- function(metrics_file_path, local_app = FALSE, ctdna = FALSE) {
-  qm_file <- read_file(metrics_file_path)
+  qm_file <- gsub("\r\n", "\n", read_file(metrics_file_path), fixed = TRUE)
   split_qmo_string <- str_split(string = qm_file, pattern = "\\[") |> unlist()
   section_titles <- str_extract(split_qmo_string, "^[^\\]]*")
 

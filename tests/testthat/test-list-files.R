@@ -69,4 +69,8 @@ test_that("name_tso500_files falls back to relative paths for duplicate file nam
     files <- list_tso500_files(root, "MetricsOutput\\.tsv$", recursive = TRUE)
 
     expect_equal(name_tso500_files(files, root, "\\.tsv$"), c("runA/MetricsOutput", "runB/MetricsOutput"))
+    expect_equal(
+        name_tso500_files(c("dir/runA/MetricsOutput.tsv", "dir//runB/MetricsOutput.tsv"), "dir", "\\.tsv$"),
+        c("runA/MetricsOutput", "runB/MetricsOutput")
+    )
 })

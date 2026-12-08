@@ -43,7 +43,8 @@ list_tso500_files <- function(directory, default_pattern, recursive, pattern = N
 name_tso500_files <- function(files, directory, ext_pattern) {
   ids <- str_remove(basename(files), ext_pattern)
   if (anyDuplicated(ids)) {
-    rel_paths <- substring(files, nchar(file.path(directory, "")) + 1)
+    # file.path() handles trailing separators differently on Windows
+    rel_paths <- sub("^[/\\\\]+", "", substring(files, nchar(directory) + 1))
     ids <- str_remove(rel_paths, ext_pattern)
   }
   ids
